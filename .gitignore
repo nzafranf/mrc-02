@@ -48,3 +48,10 @@ data/val/
 **/analysis/official_val/hard_examples.jsonl
 **/predictions_official_val/
 experiments/07-llm-offtheshelf-fewshot/result/*official_val*
+
+# Unlabeled official test questions, per-model predictions, and submissions remain local.
+data/test/
+data/raw/official_test.jsonl
+data/processed/official_test.jsonl
+**/preds_official_test*.jsonl
+**/preds_official_val_*.jsonl

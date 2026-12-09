@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from transformers import AutoModelForQuestionAnswering, AutoTokenizer
+from transformers import AutoConfig, AutoModelForQuestionAnswering, AutoTokenizer
 
 from mrc.evaluate import best_na_threshold, evaluate, load_jsonl, normalize_answer
 
@@ -303,8 +303,14 @@ def main():
             if k in ("model_name", "lora", "lora_r", "freeze_encoder", "max_len", "doc_stride"):
                 setattr(args, k, v)
         tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True)
-        model = build_model(args)
-        model.load_state_dict(ck["state"], strict=False)
+        if args.lora or args.freeze_encoder:
+            model = build_model(args)
+            model.load_state_dict(ck["state"], strict=False)
+        else:
+            # A full checkpoint already contains all model weights.
+            config = AutoConfig.from_pretrained(args.model_name, num_labels=2)
+            model = AutoModelForQuestionAnswering.from_config(config)
+            model.load_state_dict(ck["state"])
         model.to(device)
         rows = load_jsonl(args.split_file)
         preds = predict(model, tok, rows, args, device)
