@@ -1,11 +1,11 @@
-# Official test submissions · 12 December 2026
+# Local test predictions · 13 December 2026
 
 The teaching team's 11 December announcement sets the Codabench Test Phase deadline at **24 December 2026,
 12:00 WIB**. Test scores determine the evaluation component and competition bonus. The original brief lists
 30 December for the report and source. The final deliverable format is pending Addendum 2.
 
-Use the team organization on Codabench. Each ZIP contains one file named `submission.csv` at its root.
-The three current candidates are `lightgbm.zip` (02), `bidaf_f1.zip` (10 + 11), and
+**Local preparation only. Do not submit to Codabench or any other competition.** Each ZIP contains one file named `submission.csv` at its root.
+The three single-family candidates are `lightgbm.zip` (02), `bidaf_f1.zip` (10 + 11), and
 `indobert_f1_per_seed.zip` (04 + 11). Each represents a different family. The latter two are selected
 using grouped internal dev token F1. See [experiment 11](../../experiments/11-f1-verifier/summary.md)
 for the final combination commands after preparing the individual reader predictions below.
@@ -108,6 +108,7 @@ done
 | BiDAF, three variants | 45.93 | 52.03 | 48.98 |
 | IndoBERT, learned consensus | 63.31 | 69.53 | 66.42 |
 | IndoBERT, per-seed F1 verifier | 64.50 | 71.77 | 68.14 |
+| IndoBERT + XLM-R-base, F1 verifier | 66.60 | 73.93 | 70.26 |
 
 The course scorer returns fractions. The table multiplies scores by 100 and rounds only at display time.
 [Detailed validation metrics and hashes](../../experiments/09-plm-seed-consensus/runs/indobert_seed_consensus/metrics_course_validation.json)

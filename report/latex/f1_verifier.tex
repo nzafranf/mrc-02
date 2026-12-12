@@ -56,3 +56,24 @@ Pada pertanyaan tentang rilis pertama manga Naruto, pemilih per \textit{seed} me
 
 \paragraph{Eksperimen lanjutan.}
 Kami menguji transfer dari XLM-R-base yang telah dilatih untuk SQuAD~2.0 berbahasa Inggris \citep{deepsetxlmr} serta mmBERT-base \citep{marone2025mmbert}. Pilihan pertama menguji manfaat pengalaman ekstraksi dan abstain sebelum adaptasi bahasa Indonesia. Pilihan kedua didorong oleh hasil mmBERT pada XQuAD, MLQA, dan TyDiQA. Pemeriksaan data latih SQuAD~2.0 tidak menemukan pertanyaan, teks konteks, atau awalan konteks 120 karakter yang identik setelah normalisasi dengan partisi latih internal, \textit{dev}, validasi resmi, maupun uji. Pemeriksaan ini tidak menyingkirkan kemiripan semantik lintas bahasa. Tidak ada bobot hasil pelatihan IDK-MRC atau TyDiQA-ID yang digunakan pada kedua eksperimen ini.
+
+\paragraph{Hasil transfer sebelum adaptasi bahasa Indonesia.}
+Kami membekukan bobot XLM-R-base yang sudah dilatih pada SQuAD~2.0. Ambang abstain ditentukan dengan F1 resmi pada \textit{dev}. Model tunggal ini memperoleh $63{,}38$ F1 pada validasi. Kami lalu menerapkan pemilih berbobot yang sama pada tiga sumber IndoBERT dan satu sumber XLM-R.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & F1 lipatan & F1 validasi & Batas atas \\
+\midrule
+IndoBERT, fitur per \textit{seed} & 76,65 & 71,77 & 84,48 \\
+IndoBERT dengan sinyal XLM-R & 77,49 & 72,45 & 84,48 \\
+\rowcolor{paperblue}IndoBERT dan XLM-R, semua kandidat & \textbf{77,70} & \textbf{73,93} & 90,41 \\
+XLM-R dengan pemilih berbobot & 74,81 & 66,63 & 78,80 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Konfigurasi terpilih ($C=0{,}1$) memakai kandidat dari keempat pembaca. Hasil validasinya adalah EM $66{,}60$, F1 $73{,}93$, dan skor gabungan $70{,}26$. Dibandingkan dengan IndoBERT yang memakai fitur terpisah per \textit{seed}, F1 meningkat pada $137$ soal dan menurun pada $90$ soal. Kenaikan rata-ratanya $2{,}16$ poin dengan interval 95\% $[1{,}01;\,3{,}33]$. F1 pada soal berjawaban mencapai $63{,}48$, sedangkan akurasi abstain pada soal tanpa jawaban mencapai $92{,}51$.
+
+Dari $116$ potongan terpilih yang hanya diusulkan XLM-R, $36$ cocok tepat dengan acuan setelah normalisasi. Pada pertanyaan tentang wafatnya Zhang Liang, jawaban berubah dari \textit{186} menjadi \textit{186 SM} sesuai acuan. Pada pertanyaan tentang masa kekuasaan Majapahit, pilihan baru \textit{1350 hingga 1389} justru menggantikan rentang yang benar, \textit{1293 hingga 1500 M}. Keberagaman kandidat membantu memperbaiki batas jawaban, tetapi juga menambah pengecoh yang masuk akal.

@@ -119,3 +119,26 @@ done
 The zero-shot control uses frozen English QA weights and only calibrates its abstention threshold on
 Indonesian dev. The post-training evaluation uses the same course-F1 threshold procedure. The Kaggle
 run selects its epoch by the original repo's dev evaluator. See the [overlap audit](transfer_audit.json).
+
+## 5. Combining IndoBERT with the frozen English QA reader
+
+The [single reader](metrics_zero.json) reached 71.31 dev F1 and 63.38 validation F1 after threshold
+calibration. Five-fold dev selection favored including all four candidate spans before validation scoring.
+The [fusion comparison](fusion_zero.json) shows that adding only the XLM-R signals yields 72.45 validation F1.
+Allowing its spans as well gives **73.93 validation F1**, 66.60 EM, 70.26 mean, 63.48 HasAns F1 and 92.51
+NoAns accuracy. The change from the per-seed IndoBERT system is +2.16 F1 (95% passage bootstrap interval
++1.01 to +3.33). Of 116 selected strings proposed only by XLM-R, 36 matched a reference exactly after
+normalization. For example, the answer to the Zhang Liang question changed from “186” to “186 SM”.
+The Majapahit answer regressed from “1293 hingga 1500 M” to “1350 hingga 1389”.
+
+```sh
+.venv/bin/python -B "$e/fusion.py" zero --dev-only
+.venv/bin/python -B "$e/fusion.py" zero
+uv run --no-sync --with protobuf python -B "$e/transfer_eval.py" zero --device mps --predict-zero-test
+.venv/bin/python -B "$e/fusion.py" zero --predict-test
+.venv/bin/python experiments/global/run.py mrc.make_submission --split-file ../test.jsonl \
+  --pred "$e/out/fusion_zero_test.jsonl" --as-is --zip --out "$o/indobert_xlmr_squad.csv"
+.venv/bin/python -B "$k/check_submission.py" "$o/indobert_xlmr_squad.zip"
+```
+
+All exports are local. No experiment command submits to a competition.
