@@ -113,3 +113,15 @@ Kaggle version 1 links are [BiDAF](https://www.kaggle.com/code/aldofhrzy/pbm-mrc
 [XLM-R](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-xlmr/version/1) and
 [SEA models](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-sea/version/1).
 Only the completed BiDAF run and local IndoBERT calibration have scores in this snapshot.
+
+## Collecting private evaluation files
+
+The collector polls only the specified private kernels and downloads predictions, metrics
+and feature arrays on completion. It skips model weights. The optional --start-full-on-slot
+flag takes the SHA-256 of the reviewed experiment 14 script. It makes a single private
+kernel launch attempt when either existing GPU job finishes, only if the target kernel is
+absent. Leave the flag out for read-only monitoring.
+
+~~~sh
+.venv/bin/python -Bu experiments/10-aldo-kaggle/collect.py transfer mmbert adapt confidence xlmr sea
+~~~
