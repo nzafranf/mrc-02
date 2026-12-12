@@ -250,6 +250,17 @@ def trainable_state(model) -> dict:
     return {k: v.detach().cpu().clone() for k, v in model.state_dict().items() if k in names}
 
 
+def update_average(model, average, count):
+    """Online arithmetic mean over trainable weights, held on CPU for the full-data runs."""
+    if count == 1:
+        return trainable_state(model)
+    with torch.no_grad():
+        for name, param in model.named_parameters():
+            if param.requires_grad:
+                average[name].lerp_(param.detach().cpu(), 1.0 / count)
+    return average
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-name", default="indobenchmark/indobert-base-p1")
@@ -280,6 +291,7 @@ def main():
     ap.add_argument("--revision", help="pin a Hugging Face model and tokenizer revision")
     ap.add_argument("--lora", action="store_true")
     ap.add_argument("--lora-r", type=int, default=8)
+    ap.add_argument("--average-from", type=int, help="average checkpoints from this epoch and record each epoch's predictions")
     ap.add_argument("--save-checkpoint", action="store_true")
     ap.add_argument("--also-predict", "--predict-file", dest="also_predict", nargs="+", action="extend", default=[],
                     help="after training, predict these split files with the best epoch and write "
@@ -383,6 +395,9 @@ def main():
 
     gen = random.Random(args.seed)
     best = {"f1": -1.0}
+    if args.average_from is not None and not 1 <= args.average_from <= args.epochs:
+        ap.error("average-from must name a training epoch")
+    avg_state = None
     best_state, best_preds = None, None
     step = 0
     t0 = time.time()
@@ -419,6 +434,10 @@ def main():
                         f"elapsed {time.time() - t0:.0f}s ({(time.time() - t0) / step:.2f}s/step)")
         train_loss = run_loss / max(nb, 1)
         preds = predict(model, tok, dev_rows, args, device)
+        if args.average_from is not None:
+            write_preds(preds, dev_rows, out_dir / f"preds_epoch{epoch}.jsonl")
+            if epoch >= args.average_from:
+                avg_state = update_average(model, avg_state, 1 + epoch - args.average_from)
         thr, f1 = best_na_threshold(dev_rows, preds)
         log(f"== epoch {epoch} train_loss {train_loss:.4f} dev F1@best_thr {f1:.2f} (thr {thr:.3f}) "
             f"elapsed {time.time() - t0:.0f}s")
@@ -437,6 +456,14 @@ def main():
         torch.save({"args": vars(args), "state": best_state, "na_threshold": best["na_threshold"]},
                    out_dir / "checkpoint.pt")
         log("saved checkpoint.pt (trainable params only)")
+    if avg_state is not None:
+        model.load_state_dict(avg_state, strict=False)
+        averaged = predict(model, tok, dev_rows, args, device)
+        write_preds(averaged, dev_rows, out_dir / "preds_average.jsonl")
+        if args.save_checkpoint:
+            torch.save({"args": vars(args), "state": avg_state, "na_threshold": None},
+                       out_dir / "average.pt")
+        log(f"averaged epochs {args.average_from} through {args.epochs}")
     if args.also_predict:
         model.load_state_dict(best_state, strict=False)
         for sf in args.also_predict:

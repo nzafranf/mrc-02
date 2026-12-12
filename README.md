@@ -23,6 +23,7 @@ experiments/
   11-f1-verifier/               token F1 verification, multilingual transfer and reader combinations
   12-answerability-probe/       answerability probes and typography-aware pairwise span ranking
   13-span-scoring/              frozen multilingual QA logits and cross-reader span scoring
+  14-xlmr-full/                 full training set, XLM-R-large initialization and checkpoint averaging
 report/
   latex/              main.tex, references.bib
   assets/             cross-model tables and figures used by the report

@@ -62,3 +62,5 @@ experiments/10-aldo-kaggle/out/
 experiments/11-f1-verifier/out/
 experiments/12-answerability-probe/out/
 experiments/13-span-scoring/out/
+experiments/14-xlmr-full/build/
+experiments/14-xlmr-full/out/
