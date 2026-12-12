@@ -5,8 +5,11 @@ The teaching team's 11 December announcement sets the Codabench Test Phase deadl
 30 December for the report and source. The final deliverable format is pending Addendum 2.
 
 Use the team organization on Codabench. Each ZIP contains one file named `submission.csv` at its root.
-The core candidates are the LightGBM pipeline (02), BiDAF with typography (10), and the learned three-seed
-IndoBERT ensemble (04 + 09). The original BiDAF-lite (03) is retained as a fallback from the same family. The 10 December clarification allows an LLM
+The three current candidates are `lightgbm.zip` (02), `bidaf_f1.zip` (10 + 11), and
+`indobert_f1_per_seed.zip` (04 + 11). Each represents a different family. The latter two are selected
+using grouped internal dev token F1. See [experiment 11](../../experiments/11-f1-verifier/summary.md)
+for the final combination commands after preparing the individual reader predictions below.
+The original BiDAF and consensus exports remain available for comparison. The 10 December clarification allows an LLM
 to count toward the model minimum and excludes API-only calls from leaderboard competition. External data
 is allowed subject to leakage checks. These three runs use the course splits and the project's existing models.
 
@@ -81,7 +84,8 @@ pbm_style="$pbm_kaggle/bidaf/style"
 
 Each archive has 1,935 predictions. Blank answers are a model decision. There are 1,417 for LightGBM,
 1,614 for the original BiDAF, 1,554 for BiDAF with typography, and 1,399 for IndoBERT consensus.
-No test labels were used to set the thresholds. Use only one BiDAF variant toward the three model families.
+No test labels were used to set the thresholds. The F1-selected combinations abstain on 1,509
+(BiDAF) and 1,337 (IndoBERT) questions. Use only one variant of a family toward the model minimum.
 
 ## Validate with the course scorer
 
@@ -101,7 +105,9 @@ done
 | LightGBM, seed 13 | 43.83 | 47.36 | 45.60 |
 | BiDAF-lite, seed 13 | 41.49 | 45.00 | 43.24 |
 | BiDAF + typography, seed 42 | 42.79 | 47.47 | 45.13 |
+| BiDAF, three variants | 45.93 | 52.03 | 48.98 |
 | IndoBERT, learned consensus | 63.31 | 69.53 | 66.42 |
+| IndoBERT, per-seed F1 verifier | 64.50 | 71.77 | 68.14 |
 
 The course scorer returns fractions. The table multiplies scores by 100 and rounds only at display time.
 [Detailed validation metrics and hashes](../../experiments/09-plm-seed-consensus/runs/indobert_seed_consensus/metrics_course_validation.json)

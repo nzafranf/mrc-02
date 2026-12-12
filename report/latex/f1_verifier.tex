@@ -1,0 +1,58 @@
+\subsection{Memilih jawaban berdasarkan F1 token (eksperimen 11)}
+\label{sec:verifier}
+Pada pertanyaan tentang waktu Perang Dunia I, prediksi tanggal awal saja memperoleh sebagian kredit F1. Sasaran kecocokan eksak pada eksperimen~09 menyamakan prediksi itu dengan tanggal yang sama sekali keliru. Kami menguji apakah penggunaan kredit parsial saat melatih pemilih jawaban memperbaiki F1 pada validasi resmi.
+
+\paragraph{Keputusan per kandidat.}
+Pemisahan ekstraksi dari verifikasi mengikuti gagasan \citet{zhang2020retro} dan kalibrasi keputusan menjawab pada \citet{kamath2020selective}. Kami mengadaptasi prinsip tersebut dengan regresi logistik berbobot. Untuk setiap pertanyaan $i$ dan kandidat $j$ dari tiga model IndoBERT, misalkan $a_{ij}$ adalah F1 tertinggi kandidat terhadap semua jawaban acuan dan $b_i$ adalah F1 jawaban kosong. Jika $p_{ij}$ menyatakan skor logistik untuk mengembalikan kandidat, fungsi kerugian per kandidat adalah
+\[
+  \ell_{ij}=-a_{ij}\log p_{ij}-b_i\log(1-p_{ij}).
+\]
+Jika kedua keputusan tidak memperoleh kredit, contoh itu berbobot nol. Kami memilih kandidat dengan skor tertinggi jika skornya melebihi $0{,}5$. Jika seluruh kandidat berada di bawah atau tepat pada ambang itu, sistem abstain.
+
+Fitur dasar merangkum skor dan margin tiga model, kesepakatan eksak, tumpang tindih token antarkandidat, panjang jawaban serta kemiripannya dengan pertanyaan. Kami menambah dua ciri tipografi, lalu menguji tambahan skor regresi TF-IDF kata dan karakter yang hanya membaca pertanyaan. Regresi TF-IDF dilatih pada $6.435$ soal latih. Pada $803$ soal \textit{dev}, kami membandingkan tiga konfigurasi fitur serta $C\in\{0{,}01,0{,}1,1\}$ dengan lima lipatan yang mengelompokkan soal berdasarkan paragraf. Setiap lipatan menghitung standardisasi dari bagian pelatihannya sendiri.
+
+\begin{table}[htbp]
+  \centering\small
+  \renewcommand{\arraystretch}{1.13}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Pemilih IndoBERT & F1 lipatan & EM & F1 token & F1 berjawab & Skor \\
+    \midrule
+    Konsensus eksak (09) & --- & 63,31 & 69,53 & 56,92 & 66,42 \\
+    Verifikasi F1 & 73,02 & 63,01 & 69,65 & 59,37 & 66,33 \\
+    \rowcolor{paperblue} + tipografi & \textbf{75,75} & 64,55 & 71,32 & 60,58 & 67,94 \\
+    + tipografi dan TF-IDF & 75,11 & 64,75 & \textbf{71,50} & 60,62 & 68,13 \\
+    \bottomrule
+  \end{tabular}
+  \caption{F1 lipatan dihitung pada \textit{dev} dengan prediksi di luar lipatan pelatihan. Empat kolom terakhir memakai skrip resmi pada $2.003$ soal validasi. Baris berwarna menandai pilihan berdasarkan \textit{dev}.}
+  \label{tab:f1verifier}
+\end{table}
+
+\paragraph{Hasil dan batas perbaikan.}
+Pemilih dengan tipografi ($C=1$) memperbaiki F1 pada $125$ soal dan menurunkannya pada $81$ soal dibandingkan konsensus eksak. Kenaikan rata-ratanya $1{,}80$ poin dengan interval kepercayaan 95\% $[0{,}83;\,2{,}82]$ dari $5.000$ sampel \textit{bootstrap} berpasangan per paragraf. F1 pada soal berjawaban naik $3{,}66$ poin, sedangkan akurasi pada soal tanpa jawaban turun dari $91{,}96$ ke $90{,}43$. Tambahan TF-IDF memberi F1 validasi tertinggi di antara varian pada Tabel~\ref{tab:f1verifier}. Pada perbandingan ini, pemilihan untuk uji mengikuti peringkat \textit{dev}.
+
+Jika jawaban acuan selalu dipakai untuk memilih yang terbaik dari tiga kandidat dan opsi kosong, batas atas pada validasi adalah $84{,}48$ F1. Nilai ini hanya untuk diagnosis. Pada soal berjawaban, batas atasnya turun menjadi $75{,}76$. Untuk melampaui batas tersebut, setidaknya satu model perlu memberikan kandidat baru.
+
+\paragraph{Apakah model yang lebih beragam membantu?}
+Pada percobaan berikutnya, kami memisahkan fitur per model. Setiap kandidat menerima lima fitur dari tiap pembaca, yaitu margin abstain, skor potongan, kecocokan eksak dan F1 terhadap usulan pembaca tersebut, serta hasil kali F1 dengan margin. Kami mempertahankan dua indikator tipografi, panjang jawaban, dan F1 kandidat terhadap pertanyaan. Prosedur pemilihan lima lipatan tetap sama.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Sumber kandidat dan sinyal & F1 lipatan & F1 validasi & Batas atas \\
+\midrule
+\rowcolor{paperblue}IndoBERT, fitur per \textit{seed} & \textbf{76,65} & \textbf{71,77} & 84,48 \\
+IndoBERT, sinyal tambahan BiDAF & 74,98 & 71,07 & 84,48 \\
+Gabungan kandidat IndoBERT dan BiDAF & 75,12 & 71,28 & 87,28 \\
+Hanya tiga varian BiDAF & 61,76 & 52,03 & 69,76 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tambahan kandidat BiDAF meningkatkan batas atas, tetapi pemilih belum berhasil mengenali kapan usulan BiDAF lebih baik. Model dengan fitur terpisah per \textit{seed} IndoBERT menghasilkan kenaikan $2{,}24$ poin F1 terhadap eksperimen~09 (interval 95\% $[1{,}29;\,3{,}26]$). Dibandingkan pemilih sebelumnya yang mencapai $71{,}32$, selisihnya hanya $0{,}45$ poin dengan interval $[-0{,}35;\,1{,}25]$. Perbedaan kedua pemilih ini masih belum pasti.
+
+Pada pertanyaan tentang rilis pertama manga Naruto, pemilih per \textit{seed} mengembalikan \textit{Agustus 1997} sesuai acuan, sedangkan konsensus eksak hanya memilih tahunnya. Pada pertanyaan tentang jumlah saraf otak manusia, pemilih baru mengganti jawaban benar \textit{100 juta} dengan \textit{1.350cc}. Kesalahan satuan ini menunjukkan perlunya memeriksa kecocokan tipe besaran dengan pertanyaan.
+
+\paragraph{Eksperimen lanjutan.}
+Kami menguji transfer dari XLM-R-base yang telah dilatih untuk SQuAD~2.0 berbahasa Inggris \citep{deepsetxlmr} serta mmBERT-base \citep{marone2025mmbert}. Pilihan pertama menguji manfaat pengalaman ekstraksi dan abstain sebelum adaptasi bahasa Indonesia. Pilihan kedua didorong oleh hasil mmBERT pada XQuAD, MLQA, dan TyDiQA. Pemeriksaan data latih SQuAD~2.0 tidak menemukan pertanyaan, teks konteks, atau awalan konteks 120 karakter yang identik setelah normalisasi dengan partisi latih internal, \textit{dev}, validasi resmi, maupun uji. Pemeriksaan ini tidak menyingkirkan kemiripan semantik lintas bahasa. Tidak ada bobot hasil pelatihan IDK-MRC atau TyDiQA-ID yang digunakan pada kedua eksperimen ini.

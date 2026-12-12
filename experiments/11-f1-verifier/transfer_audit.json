@@ -1,0 +1,31 @@
+{
+  "sha256": "68dcfbb971bd3e96d5b46c7177b16c1a4e7d4bdef19fb204502738552dede002",
+  "n_passages": 19027,
+  "n_questions": 130133,
+  "splits": {
+    "train": {
+      "n": 6435,
+      "contexts": 0,
+      "prefix120": 0,
+      "questions": 0
+    },
+    "dev": {
+      "n": 803,
+      "contexts": 0,
+      "prefix120": 0,
+      "questions": 0
+    },
+    "official_val": {
+      "n": 2003,
+      "contexts": 0,
+      "prefix120": 0,
+      "questions": 0
+    },
+    "test": {
+      "n": 1935,
+      "contexts": 0,
+      "prefix120": 0,
+      "questions": 0
+    }
+  }
+}

@@ -59,3 +59,4 @@ data/processed/official_test.jsonl
 # Private experiment bundles, checkpoints and prediction exports
 experiments/10-aldo-kaggle/build/
 experiments/10-aldo-kaggle/out/
+experiments/11-f1-verifier/out/

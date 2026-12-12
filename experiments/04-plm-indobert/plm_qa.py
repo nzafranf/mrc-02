@@ -223,12 +223,22 @@ def write_preds(preds: dict, rows, path: Path):
 def build_model(args):
     # float32 master weights: transformers 5 keeps a checkpoint's stored dtype (mdeberta-v3-base is stored in fp16),
     # and GradScaler cannot unscale fp16 gradients. fp16 compute still comes from autocast.
-    model = AutoModelForQuestionAnswering.from_pretrained(args.model_name, num_labels=2, dtype=torch.float32)
+    model = AutoModelForQuestionAnswering.from_pretrained(args.model_name, num_labels=2, dtype=torch.float32,
+                                                         revision=getattr(args, "revision", None) or "main")
     if args.lora:
         from peft import LoraConfig, TaskType, get_peft_model
         cfg = LoraConfig(task_type=TaskType.QUESTION_ANS, r=args.lora_r, lora_alpha=2 * args.lora_r,
                          lora_dropout=0.1, target_modules=["query", "value"])
         model = get_peft_model(model, cfg)  # qa_outputs head stays trainable (modules_to_save)
+    elif getattr(args, "unfreeze_last", None):
+        base = model.base_model
+        layers = base.layers if hasattr(base, "layers") else base.encoder.layer
+        if not 1 <= args.unfreeze_last <= len(layers):
+            raise ValueError("Invalid trainable layer count")
+        base.requires_grad_(False)
+        layers[-args.unfreeze_last:].requires_grad_(True)
+        if hasattr(base, "final_norm"):
+            base.final_norm.requires_grad_(True)
     elif args.freeze_encoder:
         for n, p in model.named_parameters():
             p.requires_grad = n.startswith("qa_outputs")
@@ -265,6 +275,9 @@ def main():
     ap.add_argument("--max-train-samples", type=int, default=None)
     ap.add_argument("--max-eval-samples", type=int, default=None)
     ap.add_argument("--freeze-encoder", action="store_true")
+    ap.add_argument("--unfreeze-last", type=int, help="train the QA head and the last N encoder blocks")
+    ap.add_argument("--bucket-by-length", action="store_true", help="shuffle batches of similar-length sequences")
+    ap.add_argument("--revision", help="pin a Hugging Face model and tokenizer revision")
     ap.add_argument("--lora", action="store_true")
     ap.add_argument("--lora-r", type=int, default=8)
     ap.add_argument("--save-checkpoint", action="store_true")
@@ -278,6 +291,10 @@ def main():
     ap.add_argument("--out", default=None, help="predict-only: output preds jsonl")
     ap.add_argument("--check-offsets", action="store_true")
     args = ap.parse_args()
+    if sum((args.freeze_encoder, args.lora, args.unfreeze_last is not None)) > 1:
+        ap.error("choose only one encoder adaptation mode")
+    if args.unfreeze_last is not None and args.unfreeze_last <= 0:
+        ap.error("--unfreeze-last must be positive")
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     random.seed(args.seed)
@@ -290,7 +307,7 @@ def main():
         raise SystemExit("--device mps requested but MPS is unavailable")
 
     if args.check_offsets:
-        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True)
+        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, revision=args.revision or "main")
         rows = load_jsonl(ROOT / args.train_file)
         r = check_offsets(tok, rows, args.max_len, args.doc_stride)
         r["model"] = args.model_name
@@ -300,15 +317,19 @@ def main():
     if args.predict_only:
         ck = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
         for k, v in ck["args"].items():
-            if k in ("model_name", "lora", "lora_r", "freeze_encoder", "max_len", "doc_stride"):
+            if k in ("model_name", "lora", "lora_r", "freeze_encoder", "max_len", "doc_stride", "unfreeze_last", "revision"):
                 setattr(args, k, v)
-        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True)
-        if args.lora or args.freeze_encoder:
+        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, revision=args.revision or "main")
+        if args.lora or args.freeze_encoder or args.unfreeze_last:
             model = build_model(args)
+            if args.unfreeze_last:
+                names = {n for n, p in model.named_parameters() if p.requires_grad}
+                if names != ck["state"].keys():
+                    raise ValueError("Partial checkpoint does not match the trainable layers")
             model.load_state_dict(ck["state"], strict=False)
         else:
             # A full checkpoint already contains all model weights.
-            config = AutoConfig.from_pretrained(args.model_name, num_labels=2)
+            config = AutoConfig.from_pretrained(args.model_name, num_labels=2, revision=args.revision or "main")
             model = AutoModelForQuestionAnswering.from_config(config)
             model.load_state_dict(ck["state"])
         model.to(device)
@@ -327,7 +348,7 @@ def main():
         logf.write(msg + "\n")
         logf.flush()
 
-    tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True)
+    tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, revision=args.revision or "main")
     train_rows = pick_examples(load_jsonl(ROOT / args.train_file), args.train_frac, args.max_train_samples, args.seed)
     dev_all = load_jsonl(ROOT / args.dev_file)
     dev_rows = dev_all[: args.max_eval_samples] if args.max_eval_samples else dev_all
@@ -369,6 +390,13 @@ def main():
         model.train()
         idx = list(range(len(feats)))
         gen.shuffle(idx)
+        if args.bucket_by_length:
+            idx.sort(key=lambda i: len(feats[i]["input_ids"]))
+            chunks = [idx[i:i + args.batch_size] for i in range(0, len(idx), args.batch_size)]
+            # Keep a possible short last batch at the end when flattening.
+            full = chunks[:-1]
+            gen.shuffle(full)
+            idx = [i for chunk in full + chunks[-1:] for i in chunk]
         run_loss, nb = 0.0, 0
         for b in range(0, len(idx), args.batch_size):
             batch = collate([feats[i] for i in idx[b:b + args.batch_size]], tok.pad_token_id)

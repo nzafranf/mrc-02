@@ -20,4 +20,6 @@ for split, digest in HASHES.items():
     (work / name).parent.mkdir(exist_ok=True, parents=True)
     (work / name).symlink_to(source)
 os.chdir(work)
-subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], check=True)
+import shutil
+if shutil.which("nvidia-smi"):
+    subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], check=True)
