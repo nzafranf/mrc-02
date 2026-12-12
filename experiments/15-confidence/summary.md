@@ -90,3 +90,19 @@ The small observed gain does not establish an improvement over the simpler refer
 .venv/bin/python -B experiments/13-span-scoring/compare.py --selected "$e/out/boundaries_official_val.jsonl"
 mv experiments/13-span-scoring/comparison_boundaries.json "$e/"
 ~~~
+
+## Local test inference for the boundary ablation
+
+Start after both experiment 13 test exports have passed validation. The three variants
+preserve the same 861 blank answers across 1,935 test questions. Grounding and format checks
+passed for all three. The official test labels are unavailable and no score is inferred.
+
+~~~sh
+set -e
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+e=experiments/15-confidence
+o=experiments/global/submissions/official_test/aldo
+.venv/bin/python -B "$e/boundaries.py" --test
+.venv/bin/python -B experiments/global/run.py mrc.make_submission --split-file ../test.jsonl --pred "$e/out/boundaries_test.jsonl" --as-is --zip --out "$o/indobert_xlmr_edges.csv"
+.venv/bin/python -B experiments/10-aldo-kaggle/check_submission.py "$o/indobert_xlmr_edges.zip"
+~~~
