@@ -1,0 +1,38 @@
+{
+  "six_readers": {
+    "exact_match": 0.734,
+    "token_f1": 0.8035376269208996,
+    "score": 0.7687688134604498,
+    "has_ans_count": 640,
+    "has_ans_exact_match": 0.6234375,
+    "has_ans_token_f1": 0.7320900420639058,
+    "no_ans_count": 360,
+    "no_ans_exact_match": 0.9305555555555556,
+    "no_ans_token_f1": 0.9305555555555556
+  },
+  "reference_sha256": "4708d96038a4da736217e163adb3512df637dab2f0f35b6d37f93710447a860d",
+  "seallms": {
+    "invalid_with_answer": 488,
+    "invalid_unanswerable": 285,
+    "six_reader_gain_mean": {
+      "delta": 0.3908111152355866,
+      "ci95": [
+        0.3602862858863024,
+        0.4213128766482078
+      ],
+      "changed": 604
+    }
+  },
+  "sealion": {
+    "invalid_with_answer": 46,
+    "invalid_unanswerable": 11,
+    "six_reader_gain_mean": {
+      "delta": 0.1731534239923331,
+      "ci95": [
+        0.14317569890481954,
+        0.20357816423082103
+      ],
+      "changed": 537
+    }
+  }
+}

@@ -109,10 +109,24 @@ expects a separate CLI downloader and waits for the local log file written at th
 cp report/latex/build/main.pdf report/main.pdf
 ```
 
-Kaggle version 1 links are [BiDAF](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-bidaf/version/1),
-[XLM-R](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-xlmr/version/1) and
-[SEA models](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-sea/version/1).
-Only the completed BiDAF run and local IndoBERT calibration have scores in this snapshot.
+The retained private runs are [BiDAF](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-bidaf/version/1),
+[XLM-R](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-xlmr/version/4) and
+[SEA models](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-sea/version/3).
+Earlier XLM-R versions 1–3 and SEA versions 1–2 were canceled in the queue before training.
+The GPU runs used the same scripts after restart.
+
+## Southeast Asian language models
+
+[Results on the same 1,000 questions](runs/sea/metrics.json) include 640 with answers and 360
+without. SeaLLMs achieved 35.90 EM and 39.69 F1. SEA-LION reached 52.70 EM and 66.42 F1.
+The [matched comparison](runs/sea/matched.json) gives 73.40 EM and 80.35 F1 for experiment 13
+with the adapted base reader. Run sea_compare.py after generating all three sets of predictions.
+
+Of the 773 invalid SeaLLMs generations, 285 were for unanswerable questions and earned full
+credit after being mapped to the empty answer. Only one generation explicitly abstained.
+SEA-LION produced 57 invalid outputs, including 11 on unanswerable questions. It explicitly
+abstained 285 times. Invalid generations confound interpretation of no-answer accuracy.
+Neither generative model replaces our extractive readers under this prompt and decoding policy.
 
 ## Collecting private evaluation files
 

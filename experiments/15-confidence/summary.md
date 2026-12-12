@@ -106,3 +106,12 @@ o=experiments/global/submissions/official_test/aldo
 .venv/bin/python -B experiments/global/run.py mrc.make_submission --split-file ../test.jsonl --pred "$e/out/boundaries_test.jsonl" --as-is --zip --out "$o/indobert_xlmr_edges.csv"
 .venv/bin/python -B experiments/10-aldo-kaggle/check_submission.py "$o/indobert_xlmr_edges.zip"
 ~~~
+
+## Confidence classifier results
+
+The [completed comparison](calibration.json) selected gradient boosted trees at
+83.06 grouped dev F1, ahead of the linear model (82.73), baseline (82.72) and direct
+distribution features (82.59). Validation F1 reached 78.79 and EM 71.09. Thirteen answers
+improved and ten worsened over experiment 13 MBR. The paired delta was +0.14 points
+(95% CI −0.29 to +0.59). This small change did not establish a benefit. The six-reader
+transfer system was stronger overall, so we did not export a test file for this ablation.

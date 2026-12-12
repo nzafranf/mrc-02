@@ -38,7 +38,7 @@ Hasil berikut memakai $2.003$ soal validasi resmi dan ambang yang dipilih pada \
 }{Pekerjaan sudah dikirim ke Kaggle dan masih mengantre saat laporan ini disusun. Skor XLM-R-large dari eksperimen~08 berasal dari pelatihan sebelumnya.}
 
 \paragraph{Evaluasi SeaLLMs dan SEA-LION.}
-\IfFileExists{../../experiments/10-aldo-kaggle/runs/sea/results.tex}{
-Hasil berikut memakai $1.000$ soal validasi dengan instruksi yang sama.
+Kedua model menerima instruksi yang sama untuk $1.000$ soal, termasuk $640$ soal berjawaban dan $360$ soal tanpa jawaban.
 \input{../../experiments/10-aldo-kaggle/runs/sea/results.tex}
-}{Pekerjaan sudah dikirim ke Kaggle. Kami menunggu keluaran kedua model pada sampel yang sama sebelum membandingkan hasilnya.}
+
+Dari $286$ soal tanpa jawaban yang dinilai benar untuk SeaLLMs, $285$ berasal dari keluaran tidak valid yang diubah menjadi jawaban kosong. Dengan demikian, akurasi kosong $79{,}44\%$ kurang mencerminkan kemampuan model mengenali ketiadaan bukti. Pada SEA-LION, hanya $11$ keluaran tidak valid memperoleh poin dengan cara ini. Pada ID yang sama, sistem enam pembaca di Bagian~\ref{sec:transfer} meraih EM $73{,}40$ dan F1 $80{,}35$. Kami memilih pembaca ekstraktif karena lebih tepat dan selalu menghasilkan potongan paragraf atau jawaban kosong.

@@ -1,0 +1,36 @@
+{
+  "oof_f1": {
+    "baseline": 0.8271822644042427,
+    "distribution": 0.8258912722913329,
+    "linear": 0.8272860419052805,
+    "trees": 0.8306159460690143
+  },
+  "selected": "trees",
+  "scores": {
+    "exact_match": 0.7109335996005991,
+    "token_f1": 0.7879378638577366,
+    "score": 0.7494357317291678,
+    "has_ans_count": 1282,
+    "has_ans_exact_match": 0.5920436817472698,
+    "has_ans_token_f1": 0.7123553364329527,
+    "no_ans_count": 721,
+    "no_ans_exact_match": 0.9223300970873787,
+    "no_ans_token_f1": 0.9223300970873787
+  },
+  "errors": {
+    "false_abstentions": 134,
+    "false_answers": 56,
+    "wrong_span": 110,
+    "partial": 279,
+    "correct": 1424
+  },
+  "vs_13": {
+    "delta_f1": 0.0013586845838468404,
+    "ci95": [
+      -0.0028544435125625917,
+      0.005899997259574712
+    ],
+    "improved": 13,
+    "worse": 10
+  }
+}

@@ -2,6 +2,9 @@
 \label{sec:transfer}
 Kami menguji dua cara untuk mengurangi kesalahan setelah eksperimen 13. Sebanyak 277 jawaban hanya cocok sebagian dengan acuan. Pada 137 soal lain, model mengosongkan jawaban padahal acuan tersedia. Sebanyak 87 dari 137 soal itu sudah memiliki kandidat yang tepat di antara lima usulan. Memperbaiki batas saja tidak dapat memulihkan jawaban yang telanjur dikosongkan.
 
+\paragraph{Keyakinan pembaca (eksperimen 15).}
+Dua pembaca beku menghasilkan fitur berupa selisih skor, entropi distribusi kandidat, dan proporsi probabilitas pada potongan yang saling bertumpang tindih. Pada $6.435$ soal latih, kami melatih regresi logistik dan pohon keputusan dengan \textit{gradient boosting} untuk memperkirakan apakah soal dapat dijawab. Kami memasukkan skor klasifikasi itu ke verifikator. Lima lipatan \textit{dev} memilih pohon dengan F1 $83{,}06$ dibandingkan $82{,}72$ untuk kontrol. Di validasi, F1 mencapai $78{,}79$. Selisih $0{,}14$ poin memiliki interval 95\% $[-0{,}29;\,0{,}59]$. Manfaat tambahan fitur ini belum meyakinkan.
+
 \paragraph{Mempelajari batas frasa (eksperimen 15).}
 Kami menggeser salah satu ujung jawaban latih ke batas kata atau tanda baca terdekat, lalu membuang potongan yang cocok dengan alias acuan. Regresi logistik membedakan $3.662$ potongan benar dari $24.777$ hasil pergeseran berdasarkan bentuk token, kata di kedua ujung, tanda baca, panjang, dan jenis pertanyaan. Skornya menjadi fitur tambahan untuk pemeringkat. F1 validasi naik $0{,}02$ poin dengan interval 95\% $[-0{,}32;\,0{,}36]$. Kami tidak mempertahankan komponen ini dalam percobaan enam pembaca.
 

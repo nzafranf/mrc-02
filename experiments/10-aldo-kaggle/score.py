@@ -54,7 +54,9 @@ def evaluate(job):
     record = dict(scorer_sha256=sha(scorer.__file__), validation_sha256=sha(VAL), n=len(rows), models={})
     predictions = {}
     for variant in JOBS[job]:
-        folder = HERE / "out" / job / (variant if job == "bidaf" else "")
+        folder = HERE / "out" / (variant if job == "sea" else job)
+        if job == "bidaf":
+            folder = folder / variant
         raw_path = folder / "preds_official_val.jsonl"
         raw = load_jsonl(raw_path)
         if [r["id"] for r in raw] != sample:
