@@ -115,7 +115,9 @@ done
 | Five readers, cross-scoring | 71.34 | 78.64 | 74.99 |
 | Five readers, cross-scoring and minimum Bayes risk | 71.04 | 78.66 | 74.85 |
 | Five readers, MBR and learned boundaries | 70.99 | 78.68 | 74.84 |
+| Six readers including adapted XLM-R-base | 73.34 | 80.59 | 76.96 |
 
+The six-reader file is indobert_xlmr_large_transfer.zip. Its 1,935 predictions include 934 empty answers.
 See [experiment 13](../../experiments/13-span-scoring/summary.md) for the five-reader commands and [experiment 15](../../experiments/15-confidence/summary.md) for the boundary ablation.
 The course scorer returns fractions. The table multiplies scores by 100 and rounds only at display time.
 [Detailed validation metrics and hashes](../../experiments/09-plm-seed-consensus/runs/indobert_seed_consensus/metrics_course_validation.json)

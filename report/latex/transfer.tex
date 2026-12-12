@@ -1,0 +1,27 @@
+\subsection{Memperbaiki batas jawaban atau melatih pembaca?}
+\label{sec:transfer}
+Kami menguji dua cara untuk mengurangi kesalahan setelah eksperimen 13. Sebanyak 277 jawaban hanya cocok sebagian dengan acuan. Pada 137 soal lain, model mengosongkan jawaban padahal acuan tersedia. Sebanyak 87 dari 137 soal itu sudah memiliki kandidat yang tepat di antara lima usulan. Memperbaiki batas saja tidak dapat memulihkan jawaban yang telanjur dikosongkan.
+
+\paragraph{Mempelajari batas frasa (eksperimen 15).}
+Kami menggeser salah satu ujung jawaban latih ke batas kata atau tanda baca terdekat, lalu membuang potongan yang cocok dengan alias acuan. Regresi logistik membedakan $3.662$ potongan benar dari $24.777$ hasil pergeseran berdasarkan bentuk token, kata di kedua ujung, tanda baca, panjang, dan jenis pertanyaan. Skornya menjadi fitur tambahan untuk pemeringkat. F1 validasi naik $0{,}02$ poin dengan interval 95\% $[-0{,}32;\,0{,}36]$. Kami tidak mempertahankan komponen ini dalam percobaan enam pembaca.
+
+\paragraph{Menyesuaikan XLM-R-base.}
+Kami melatih enam blok teratas dan kepala ekstraksi XLM-R-base SQuAD2 dengan $6.435$ soal latih. Blok bawah tetap menyandikan pasangan pertanyaan dan konteks menjadi vektor per token. Kepala ekstraksi menghasilkan satu skor awal dan satu skor akhir untuk setiap posisi. Dengan membekukan separuh blok, kami dapat menguji transfer pada CPU Kaggle. Dari $277{,}5$ juta parameter, $42{,}5$ juta diperbarui selama tiga \textit{epoch} dengan AdamW, laju belajar $2\times10^{-5}$, ukuran kelompok efektif 16 dan \textit{seed} 42. Data \textit{dev} memilih \textit{epoch} ketiga. Untuk prediksi tunggal, ambang selisih skor kosong terhadap kandidat terbaik dipilih di \textit{dev} menggunakan F1 resmi.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Sistem & EM & F1 token & Rerata \\
+\midrule
+XLM-R-base SQuAD2 beku & 55,72 & 63,38 & 59,55 \\
+XLM-R-base SQuAD2 setelah pelatihan & 68,60 & 75,35 & 71,97 \\
+Lima pembaca dengan risiko Bayes minimum & 71,04 & 78,66 & 74,85 \\
+Lima pembaca dengan fitur batas & 70,99 & 78,68 & 74,84 \\
+\rowcolor{paperblue}Enam pembaca dengan penilaian silang & 73,34 & \textbf{80,59} & 76,96 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\textit{Validasi resmi, $2.003$ soal. Seluruh skor dihitung dengan skrip pengajar dan dikalikan 100. Pemilihan metode menggunakan \textit{dev} internal.}
+\end{center}
+
+Kami mempertahankan pembaca beku dan menambahkan hasil pelatihan sebagai usulan keenam. Lima lipatan \textit{dev} memilih penggunaan bukti silang saat menentukan peringkat, sementara keputusan menjawab memakai fitur pembaca. Dibandingkan sistem lima pembaca dengan risiko Bayes minimum, F1 membaik pada 138 soal dan memburuk pada 74 soal. Kenaikan rata-rata mencapai $1{,}93$ poin dengan interval 95\% $[0{,}93;\,2{,}87]$ dari $5.000$ sampel ulang berpasangan per paragraf. Jumlah jawaban salah tanpa irisan token turun dari 108 menjadi 89, sedangkan jumlah soal berjawaban yang dikosongkan naik dari 137 menjadi 140. Dengan penilai repositori, sistem enam pembaca memperoleh F1 $80{,}39$.

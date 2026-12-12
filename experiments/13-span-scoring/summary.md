@@ -175,3 +175,41 @@ export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 .venv/bin/python -B experiments/global/run.py mrc.make_submission --split-file ../test.jsonl --pred "$e/out/mbr_zero_large_test.jsonl" --as-is --zip --out "$o/indobert_xlmr_large_mbr.csv"
 .venv/bin/python -B experiments/10-aldo-kaggle/check_submission.py "$o/indobert_xlmr_large_mbr.zip"
 ~~~
+
+## Adding an adapted SQuAD2 reader
+
+The [private Kaggle CPU run](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-transfer/version/1)
+fine-tuned the top six blocks and span head (42,528,770 parameters) of XLM-R-base SQuAD2
+on 6,435 examples. Dev selected epoch 3. The [single reader](comparison_transfer.json) reached
+75.35 validation F1, compared with 63.38 for the same frozen reader, with a separate dev
+threshold in each case. Both figures use the released scorer.
+
+Keep the five earlier readers and add the adapted one. Five passage-grouped dev folds
+selected the pairwise ranker with cross-reader evidence and an unaugmented verifier,
+at 82.97 dev F1. Across 2,003 official validation examples [the combination](metrics_zero_large_transfer.json)
+scored 73.34 EM, 80.59 token F1 and 76.96 mean. The [original scorer](comparison_zero_large_transfer.json)
+gave 80.39 F1. Compared with the earlier five-reader MBR system, the paired change was
+[+1.93 F1, 95% CI +0.93 to +2.87](paired_transfer.json). This compares two selected
+systems. It does not isolate a causal effect of adding the reader, as the decoding rule
+also changed. Repeated use of validation for research limits inference.
+
+~~~sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+e=experiments/13-span-scoring
+k=experiments/10-aldo-kaggle
+o=experiments/global/submissions/official_test/aldo
+kaggle kernels output aldofhrzy/pbm-mrc-aldo-transfer -p "$k/out"
+.venv/bin/python -B experiments/11-f1-verifier/transfer_eval.py transfer
+.venv/bin/python -B "$e/compare.py" --reader transfer
+.venv/bin/python -B "$e/score_spans.py" --extra large transfer --dev-only
+.venv/bin/python -B "$e/score_spans.py" --extra large transfer
+.venv/bin/python -B "$e/compare.py" --selected "$e/out/zero_large_transfer_official_val.jsonl"
+.venv/bin/python -B experiments/11-f1-verifier/fusion.py transfer large zero
+uv run --no-sync --with protobuf python -B experiments/04-plm-indobert/plm_qa.py --predict-only --device mps --eval-batch-size 4 --checkpoint "$k/out/transfer/checkpoint.pt" --split-file ../test.jsonl --out "$o/raw/transfer.jsonl"
+.venv/bin/python -B "$e/score_spans.py" --extra large transfer --test
+.venv/bin/python -B experiments/global/run.py mrc.make_submission --split-file ../test.jsonl --pred "$e/out/zero_large_transfer_test.jsonl" --as-is --zip --out "$o/indobert_xlmr_large_transfer.csv"
+.venv/bin/python -B "$k/check_submission.py" "$o/indobert_xlmr_large_transfer.zip"
+~~~
+
+All 1,935 local predictions passed the released parser, order and grounding checks.
+There are 934 empty answers. No score is available on the unlabeled file.

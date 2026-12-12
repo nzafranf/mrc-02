@@ -60,3 +60,24 @@ export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 .venv/bin/python -B "$e/assess.py" --check-only
 .venv/bin/python -B "$e/assess.py" --historical
 ~~~
+
+## Local pilot and CUDA replication
+
+The local MPS run completed epoch 1 (514 updates), then slowed under memory pressure
+and was stopped in epoch 2. The saved epoch 1 checkpoint reached 80.08 F1 on the
+released scorer and 79.94 on the repository scorer using passage-held-out thresholds.
+The paired change from experiment 13 MBR was +1.42 points (95% CI −0.10 to +2.93).
+The pilot was not used to change the declared schedule. Retain the local checkpoint
+separately. The complete Kaggle run starts from the pinned model again with seed 42.
+GPU results need not match MPS exactly.
+
+The private runner also performs experiment 17 on validation. Inputs are restricted
+to the two existing private datasets and the frozen reader output required to verify
+offsets. The bundle contains no test data. Keep the interrupted MPS files separate
+when reading back the actual CUDA run.
+
+~~~sh
+.venv/bin/python -B experiments/16-cached-xlmr/prepare_gpu.py
+# Launch manually only if the GPU queue manager is not already handling this job.
+kaggle kernels push -p experiments/16-cached-xlmr/build
+~~~

@@ -1,0 +1,36 @@
+{
+  "train": {
+    "n": 8042,
+    "median_question": 37.0,
+    "median_context": 490.0,
+    "long": 551,
+    "lower_initial": 1279,
+    "space_before_mark": 1440
+  },
+  "official_val": {
+    "n": 2003,
+    "median_question": 38.0,
+    "median_context": 502.0,
+    "long": 169,
+    "lower_initial": 371,
+    "space_before_mark": 426
+  },
+  "test": {
+    "n": 1935,
+    "median_question": 60.0,
+    "median_context": 753.0,
+    "long": 976,
+    "lower_initial": 170,
+    "space_before_mark": 212
+  },
+  "empty_counts": {
+    "indobert_consensus": {
+      "all": 1399,
+      "long": 927
+    },
+    "indobert_xlmr_large_mbr": {
+      "all": 861,
+      "long": 516
+    }
+  }
+}
