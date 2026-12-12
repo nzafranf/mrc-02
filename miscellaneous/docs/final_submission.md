@@ -9,6 +9,8 @@ The three single-family candidates are `lightgbm.zip` (02), `bidaf_f1.zip` (10 +
 `indobert_f1_per_seed.zip` (04 + 11). Each represents a different family. The latter two are selected
 using grouped internal dev token F1. See [experiment 11](../../experiments/11-f1-verifier/summary.md)
 for the final combination commands after preparing the individual reader predictions below.
+The [pairwise ranker](../../experiments/12-answerability-probe/summary.md) combines IndoBERT with frozen XLM-R-base.
+Its local archive is indobert_xlmr_rank.zip. It uses the same abstention rule as the four-reader verifier.
 The original BiDAF and consensus exports remain available for comparison. The 10 December clarification allows an LLM
 to count toward the model minimum and excludes API-only calls from leaderboard competition. External data
 is allowed subject to leakage checks. These three runs use the course splits and the project's existing models.
@@ -109,6 +111,7 @@ done
 | IndoBERT, learned consensus | 63.31 | 69.53 | 66.42 |
 | IndoBERT, per-seed F1 verifier | 64.50 | 71.77 | 68.14 |
 | IndoBERT + XLM-R-base, F1 verifier | 66.60 | 73.93 | 70.26 |
+| IndoBERT + XLM-R-base, pairwise ranking | 66.70 | 74.23 | 70.47 |
 
 The course scorer returns fractions. The table multiplies scores by 100 and rounds only at display time.
 [Detailed validation metrics and hashes](../../experiments/09-plm-seed-consensus/runs/indobert_seed_consensus/metrics_course_validation.json)

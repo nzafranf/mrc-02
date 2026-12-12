@@ -21,6 +21,8 @@ experiments/
   09-plm-seed-consensus/        learned abstention and span selection from three saved IndoBERT runs
   10-aldo-kaggle/               BiDAF typography and self-attention, XLM-R fine-tuning, SeaLLMs and SEA-LION
   11-f1-verifier/               token F1 verification, multilingual transfer and reader combinations
+  12-answerability-probe/       answerability probes and typography-aware pairwise span ranking
+  13-span-scoring/              frozen multilingual QA logits and cross-reader span scoring
 report/
   latex/              main.tex, references.bib
   assets/             cross-model tables and figures used by the report

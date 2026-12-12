@@ -1,0 +1,91 @@
+# Experiment 13 · Cross-reader scoring
+
+## Question
+
+Does a multilingual QA model assign high probability to a span from another reader even when
+it prefers a different answer? [Zhu et al.'s answer aggregation work](https://aclanthology.org/2022.findings-emnlp.457/)
+motivates scoring proposed answers with a separate QA model. We adapt the idea to reader predictions.
+The frozen model supplies start and end logits for candidate strings already obtained in experiment 12.
+
+## Design
+
+Use [deepset XLM-R-base](https://huggingface.co/deepset/xlm-roberta-base-squad2/tree/a5fab9908c8d856e8c583fd41ba6d92444e46477)
+and [deepset XLM-R-large](https://huggingface.co/deepset/xlm-roberta-large-squad2/tree/dafe59921a75cdffc06ed3ad6e45c581b22b85cc).
+Both model cards list English SQuAD 2.0 training and CC BY 4.0 terms.
+See [the SQuAD overlap check](../11-f1-verifier/transfer_audit.json) for its scope and limits.
+The large model is frozen here. The XLM-R-large job in experiment 10 fine-tunes a pretrained encoder
+on course data and has a different initialization.
+
+1. Cache both token logits and offsets for all windows. Locate each proposed span at its own original
+   character offset. Both endpoints must belong to a single window. For overlapping windows use the
+   strongest sum. Expand partial tokens outwards for scoring only and record an exact-alignment flag.
+2. Add three features for each scoring reader. Use the difference against its top span, the exact-alignment
+   flag and the clipped difference against the minimum null score. Missing spans receive a low score.
+3. Keep the candidate strings unchanged. On the same five grouped dev folds compare the experiment 11
+   verifier, experiment 12 style ranker and adding token evidence to the gate, ranker or both.
+   Fix C at 0.1. Only the top grouped dev variant proceeds to validation within each reader pool.
+
+## Reproduction
+
+Use the reader files prepared by [experiment 12](../12-answerability-probe/summary.md).
+Run these commands at the repository root. The private kernel uses dev and validation only.
+The local smoke check used 16 dev examples. The complete base run uses batch size 12 to reproduce 11.
+
+~~~sh
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+e=experiments/13-span-scoring
+k=experiments/10-aldo-kaggle
+uv run --no-sync --with protobuf python -B "$e/extract.py" --reader zero \
+  --device mps --batch 12 --out "$e/out/zero"
+.venv/bin/python -B "$e/score_spans.py" --dev-only
+.venv/bin/python -B "$e/score_spans.py"
+.venv/bin/python -B "$k/push.py" large
+# Retrieve completed private kernel v1
+kaggle kernels output aldofhrzy/pbm-mrc-aldo-large -p "$k/out"
+.venv/bin/python -B "$e/score_spans.py" --extra large --dev-only
+.venv/bin/python -B "$e/score_spans.py" --extra large
+~~~
+
+## Results
+
+On the 803 development questions, the new extractor reproduced every original XLM-R-base span
+and its score exactly. Cross-scoring the four proposals in the ranker gave 78.31 F1, versus 78.32
+with the style features alone. Adding evidence to just the gate gave 78.08 and adding it to both
+gave 78.20. Dev selection keeps the experiment 12 ranker.
+
+## XLM-R-large benchmark
+
+The [08 metrics](../08-plm-encoder-screen/runs/xlmr_large/seed13/metrics_official_val.json) record
+**82.4092 F1**, 74.3884 EM, 76.4943 HasAns F1 and 92.9265 NoAns accuracy for seed 13, epoch 6.
+The team used 8,042 training examples, selected the epoch and threshold on official validation and
+disabled checkpoint saving. The old scorer drops wiki citations and deletes punctuation. The released
+scorer uses Unicode normalization, replaces punctuation with spaces and handles thousands dots separately.
+The original 08 prediction file was unavailable, so the released score for 08 is unknown.
+
+For the same 2,003 [ranker outputs](comparison_rank.json), the repository scorer gives 74.0575 F1
+and the released scorer gives 74.2330 F1. The 8.3517-point shortfall relative to 08 is a historical
+comparison with different training and selection protocols. It cannot be explained by switching scorers
+on the ranker. We keep the sealed internal split excluded. The [adaptation run](adapt_run.py)
+starts from the English SQuAD2 QA model, updating the last eight XLM-R-large blocks and span head
+on 6,435 examples with seed 42, effective batch 16, four epochs and peak learning rate 1.5e-5.
+This tests whether prior QA training helps when the lower blocks remain fixed. In contrast, the
+independent GPU job in experiment 10 updates all blocks from the general pretrained encoder.
+
+~~~sh
+.venv/bin/python -B "$e/compare.py"
+.venv/bin/python -B "$k/push.py" adapt
+# After the private CPU training run finishes
+kaggle kernels output aldofhrzy/pbm-mrc-aldo-adapt -p "$k/out"
+.venv/bin/python -B experiments/11-f1-verifier/transfer_eval.py adapt
+.venv/bin/python -B "$e/compare.py" --reader adapt
+.venv/bin/python -B "$e/score_spans.py" --extra adapt --dev-only
+.venv/bin/python -B "$e/score_spans.py" --extra adapt
+.venv/bin/python -B "$e/compare.py" --selected "$e/out/zero_adapt_official_val.jsonl"
+~~~
+
+Private Kaggle CLI scripts, all version 1, with their SHA-256 digests
+
+| Kernel | SHA-256 |
+|---|---|
+| [Large, frozen](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-large/version/1) | e885e1fd8cc480152dc99dc17460a4aa61d462d60f480ac6cc92eee23964cdce |
+| [Large, adapted](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-adapt/version/1) | ba8f13b93ef1ca3dfb9c2919daf02ef7c432779d4870176205d4450f9ae5a76a |

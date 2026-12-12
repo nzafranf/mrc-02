@@ -97,7 +97,7 @@ def evaluate(out, mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["zero", "transfer", "mmbert"])
+    parser.add_argument("mode", choices=["zero", "transfer", "mmbert", "adapt"])
     parser.add_argument("--device", choices=["cpu", "mps", "cuda"], default="cpu")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--predict-zero", action="store_true")

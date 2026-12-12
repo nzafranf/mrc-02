@@ -60,3 +60,5 @@ data/processed/official_test.jsonl
 experiments/10-aldo-kaggle/build/
 experiments/10-aldo-kaggle/out/
 experiments/11-f1-verifier/out/
+experiments/12-answerability-probe/out/
+experiments/13-span-scoring/out/

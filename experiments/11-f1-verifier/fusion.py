@@ -10,7 +10,7 @@ from verify_f1 import (DATA, HERE, SUB, SEEDS, PLM, ROOT, answers, choose, cours
 KAGGLE = HERE.parent / "10-aldo-kaggle/out"
 SOURCES = {f"seed{s}": PLM / f"seed{s}" for s in SEEDS}
 SOURCES.update({k: KAGGLE / "bidaf" / k for k in ["base", "style", "attention"]})
-SOURCES.update({k: KAGGLE / k for k in ["xlmr", "mmbert", "transfer"]})
+SOURCES.update({k: KAGGLE / k for k in ["xlmr", "mmbert", "transfer", "large", "adapt"]})
 SOURCES["zero"] = HERE / "out/zero"
 INDO = [f"seed{s}" for s in SEEDS]
 BIDAF = ["base", "style", "attention"]
@@ -76,7 +76,7 @@ def tune(rows, spans, x):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("extra", choices=["bidaf", "zero", "transfer", "xlmr", "mmbert"], nargs="+")
+    ap.add_argument("extra", choices=["bidaf", "zero", "transfer", "xlmr", "mmbert", "large", "adapt"], nargs="+")
     phase = ap.add_mutually_exclusive_group()
     phase.add_argument("--predict-test", action="store_true")
     phase.add_argument("--dev-only", action="store_true")
