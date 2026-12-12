@@ -11,11 +11,13 @@ from score_spans import (DATA, HERE, ROOT, INDO, LOGITS, answers, course, decide
                          load_preds, paired, rewards)
 
 
-def top_spans(rows, split, reader, n=20):
+def top_spans(rows, split, reader, n=20, *, archive_dir=None):
     """Keep up to n distinct normalized strings with the strongest within-window logit sums."""
     folder, rev = LOGITS[reader]
     if split == "test":
         folder = HERE / f"out/{reader}"
+    if archive_dir is not None:
+        folder = archive_dir
     with np.load(folder / f"{split}.npz", allow_pickle=False) as archive:
         if archive["ids"].tolist() != [r["id"] for r in rows] or str(archive["revision"]) != rev:
             raise ValueError("Logits do not match split")

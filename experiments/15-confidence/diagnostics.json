@@ -1,0 +1,32 @@
+{
+  "partial": {
+    "n": 277,
+    "lost_f1_points": 6.2147730361656786,
+    "recoverable_f1_points": 3.8023545039121784,
+    "with_full_credit_option": 124
+  },
+  "full_credit": {
+    "n": 1423,
+    "lost_f1_points": 0.0,
+    "recoverable_f1_points": 0.0,
+    "with_full_credit_option": 1423
+  },
+  "false_answer": {
+    "n": 58,
+    "lost_f1_points": 2.8956565152271594,
+    "recoverable_f1_points": 2.8956565152271594,
+    "with_full_credit_option": 58
+  },
+  "false_blank": {
+    "n": 137,
+    "lost_f1_points": 6.839740389415876,
+    "recoverable_f1_points": 5.5812945523130395,
+    "with_full_credit_option": 87
+  },
+  "wrong_span": {
+    "n": 108,
+    "lost_f1_points": 5.391912131802297,
+    "recoverable_f1_points": 2.7865053451089037,
+    "with_full_credit_option": 42
+  }
+}

@@ -51,7 +51,7 @@ def extract(rows, model, tok, split, args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="cpu", choices=["mps", "cpu", "cuda"])
-    parser.add_argument("--splits", choices=["dev", "official_val", "test"], nargs="+",
+    parser.add_argument("--splits", choices=["train", "dev", "official_val", "test"], nargs="+",
                         default=["dev", "official_val"])
     parser.add_argument("--reader", choices=MODELS, default="large")
     parser.add_argument("--batch", type=int, default=8)

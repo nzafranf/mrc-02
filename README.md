@@ -24,6 +24,7 @@ experiments/
   12-answerability-probe/       answerability probes and typography-aware pairwise span ranking
   13-span-scoring/              frozen multilingual QA logits and cross-reader span scoring
   14-xlmr-full/                 full training set, XLM-R-large initialization and checkpoint averaging
+  15-confidence/                confidence calibration with candidate distributions and training-only labels
 report/
   latex/              main.tex, references.bib
   assets/             cross-model tables and figures used by the report
