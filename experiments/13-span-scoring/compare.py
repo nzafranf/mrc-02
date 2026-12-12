@@ -46,7 +46,15 @@ def main():
             parser.error("Expected frozen validation predictions")
         name = source.name.removesuffix("_official_val.jsonl")
     result = compare(rows, course.read_reference(gold_path), load_preds(source), threshold)
-    result.update(historical_08_repository_f1=old_result["f1"],
+    current = result["repository_percent"]
+    if (current["n"], current["HasAns_n"]) != (old_result["n"], old_result["HasAns_n"]):
+        raise ValueError("Historical and current validation subgroup sizes differ")
+    contributions = {group: (current[key] - old_result[key]) * current[group + "_n"] / current["n"]
+                     for group, key in [("HasAns", "HasAns_f1"), ("NoAns", "NoAns_acc")]}
+    if abs(sum(contributions.values()) - (current["f1"] - old_result["f1"])) > 1e-8:
+        raise ValueError("Invalid subgroup decomposition")
+    result.update(delta_repository_f1_by_group=contributions,
+                  historical_08_repository_f1=old_result["f1"],
                   delta_repository_f1=result["repository_percent"]["f1"] - old_result["f1"],
                   note="08 used the whole train file and picked its epoch and threshold on validation.")
     print(name, result["repository_percent"]["f1"], result["released_fraction"]["token_f1"] * 100,

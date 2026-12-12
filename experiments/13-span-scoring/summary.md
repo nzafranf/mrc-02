@@ -89,3 +89,28 @@ Private Kaggle CLI scripts, all version 1, with their SHA-256 digests
 |---|---|
 | [Large, frozen](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-large/version/1) | e885e1fd8cc480152dc99dc17460a4aa61d462d60f480ac6cc92eee23964cdce |
 | [Large, adapted](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-adapt/version/1) | ba8f13b93ef1ca3dfb9c2919daf02ef7c432779d4870176205d4450f9ae5a76a |
+
+Using the old metric on both sides, answerable cases account for 8.20 points of the gap
+(63.68 vs 76.49 HasAns F1 on 1,282 questions). No-answer accuracy accounts for 0.15 points
+(92.51 vs 92.93 on 721 questions). This decomposition includes mistaken abstentions on
+answerable questions. It does not isolate the effect of architecture or training size.
+
+## Minimum Bayes risk decoding
+
+Following [minimum Bayes risk decoding](https://aclanthology.org/2024.emnlp-main.1255/),
+we let each nonempty selection compete with up to 20 distinct normalized spans from the frozen
+reader. Each candidate maximizes expected token F1 under a mixture of the original answer and
+a softmax over logit sums of the alternatives. Search over temperatures 1 and 2 and alternative
+weights 0.25, 0.5 and 0.75 on grouped dev. A blank stays blank. Inputs are the cached logits
+from the earlier steps. Raw strings always come from the context.
+
+~~~sh
+.venv/bin/python -B "$e/mbr.py" --dev-only
+.venv/bin/python -B "$e/mbr.py"
+~~~
+
+The [base-model run](mbr_zero.json) raised the theoretical dev ceiling from 93.08 to 97.74
+if a perfect selector could choose among all proposals and the empty answer. With temperature
+1 and weight 0.5, actual grouped dev F1 rose from 78.32 to 78.38. Validation F1 was 74.21
+versus 74.23, with 3 improvements and 13 regressions. The 95% paired interval for the
+difference spans −0.12 to +0.11 points. Keep the original ranker as the simpler reference.
