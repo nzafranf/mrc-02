@@ -80,3 +80,26 @@ The selected ranker reaches 66.70 EM, 70.47 mean, 63.95 HasAns F1 and 92.51 NoAn
 
 All 1,935 local test outputs passed ID, order, archive and literal-context checks. There are
 1,224 blanks, as for experiment 11. No test score is known. Nothing was submitted.
+
+## 5. Hidden-state probe outcome
+
+Private [feature extraction v1](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-probe/version/1)
+completed on 13 December. Script SHA-256 was
+17eed1043e14c271f51c6128e7a6f2d0039b04e8e324d0e6f79615dfacc83544.
+The local evaluator checked the pinned revision, ordered IDs, complete window coverage and
+feature dimensions before fitting. [Metrics](metrics.json) compare signals added to the
+four-reader verifier, before the separate pairwise ranking experiment.
+
+| Additional signal | Dev probe AUC | Grouped dev F1 | Validation F1 | False abstentions |
+|---|---:|---:|---:|---:|
+| None | — | 77.70 | **73.93** | 188 |
+| Question only | 0.8945 | 77.88 | 73.49 | 221 |
+| Layer 7 | 0.8630 | 77.60 | 73.20 | 232 |
+| Layer 12 | **0.9425** | **78.07** | 73.20 | 225 |
+| Both layers | — | 77.87 | 73.19 | 229 |
+
+Layer 12 won the dev comparison, yet relative to the baseline it produced 37 more false
+abstentions with the same 54 false answers. Its validation change was −0.73 F1 points
+(95% paired interval −1.53 to +0.04). The AUC measures ranking of answerability on dev.
+It does not show that the fixed answering threshold transfers to another distribution.
+We did not generate a separate local test archive for the probe.
