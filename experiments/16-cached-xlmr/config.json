@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "epochs": 5,
+  "average_from": 2,
+  "lr": 1.5e-05,
+  "batch": 16,
+  "microbatch": 4,
+  "device": "mps",
+  "revision": "dafe59921a75cdffc06ed3ad6e45c581b22b85cc",
+  "top_blocks": 6,
+  "parameters": 75579394,
+  "train": {
+    "revision": "dafe59921a75cdffc06ed3ad6e45c581b22b85cc",
+    "split": "train",
+    "frozen": 18,
+    "width": 1024,
+    "dtype": "float16",
+    "rows": 8042,
+    "windows": 8223,
+    "tokens": 1136990,
+    "file_sha256": "0f8908f415d77da862373df1ad4f9df54d13da1ca0acd0bef6058b236da5dcdb",
+    "token_sha256": "fe524b3bc34b0a4cb4f53d5214b19a08521c777d47912871a2987381241e2160"
+  },
+  "validation": {
+    "revision": "dafe59921a75cdffc06ed3ad6e45c581b22b85cc",
+    "split": "official_val",
+    "frozen": 18,
+    "width": 1024,
+    "dtype": "float16",
+    "rows": 2003,
+    "windows": 2036,
+    "tokens": 282740,
+    "file_sha256": "38a829e2b3a383128d127dd0bfda3f160e51409c44e4ed37f5a9ebb09813c12b",
+    "token_sha256": "b781c2692f0cc1397c2ea91669c609d7738444c267b1cc2f1a0d1ff9cdd65173"
+  }
+}
