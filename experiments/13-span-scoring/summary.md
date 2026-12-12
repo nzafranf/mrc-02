@@ -114,3 +114,64 @@ if a perfect selector could choose among all proposals and the empty answer. Wit
 1 and weight 0.5, actual grouped dev F1 rose from 78.32 to 78.38. Validation F1 was 74.21
 versus 74.23, with 3 improvements and 13 regressions. The 95% paired interval for the
 difference spans −0.12 to +0.11 points. Keep the original ranker as the simpler reference.
+
+## Frozen XLM-R-large results
+
+[Large alone](comparison_large.json) with a threshold selected on dev scored 70.11 validation F1.
+Adding large to the three IndoBERT readers in [the experiment 11 verifier](../11-f1-verifier/fusion_large.json)
+gave 76.97 F1. With both XLM-R models and three IndoBERT seeds, five grouped dev folds favored
+token evidence for both abstention and ranking. Each decision is specific to a question and its passage.
+
+| Method | Grouped dev F1 | Released validation F1 | EM | Mean | Repository F1 |
+|---|---:|---:|---:|---:|---:|
+| Four readers, experiment 12 | 78.32 | 74.23 | 66.70 | 70.47 | 74.06 |
+| [Five readers](metrics_zero_large.json) | 82.58 | 78.64 | **71.34** | **74.99** | 78.40 |
+| [Five plus MBR](mbr_zero_large.json) | **82.72** | **78.66** | 71.04 | 74.85 | 78.42 |
+
+Adding the larger model and cross-scoring brought +4.40 F1 relative to experiment 12
+(95% paired passage bootstrap +3.08 to +5.76). Of 2,003 validation questions, 221 improved
+and 109 worsened. False abstentions fell from 188 to 137. Wrong nonempty spans on answerable
+questions fell from 148 to 110. F1 on answerable questions rose to 71.15 while NoAns accuracy
+fell to 91.96. For the date when Gugghiermu I's reign began, 1154 replaced 7 Mei 1166.
+For the Geneva Convention question, the model lost the correct answer Henry Dunant by abstaining.
+
+MBR picked the same temperature 1 and weight 0.5 on dev. The extra 0.02 validation F1
+(95% interval −0.08 to +0.15) came with lower EM, so we retain both variants for comparison.
+The highest F1 variant still trails the 08 historical number by 3.99 points on the
+[same scorer](comparison_mbr_zero_large.json). The 82.72 development score uses a different
+set of questions and is not a win against the 82.41 validation result.
+
+~~~sh
+.venv/bin/python -B "$e/compare.py" --reader large
+.venv/bin/python -B experiments/11-f1-verifier/fusion.py large --dev-only
+.venv/bin/python -B experiments/11-f1-verifier/fusion.py large
+.venv/bin/python -B "$e/mbr.py" --reader large --dev-only
+.venv/bin/python -B "$e/mbr.py" --reader large
+.venv/bin/python -B "$e/compare.py" --selected "$e/out/zero_large_official_val.jsonl"
+.venv/bin/python -B "$e/compare.py" --selected "$e/out/mbr_zero_large_official_val.jsonl"
+~~~
+
+## Local inference only
+
+The following uses the experiment 11 IndoBERT and base XLM-R raw outputs already on disk.
+Only pretrained weights are downloaded. The unlabeled course test file remains local.
+
+~~~sh
+set -e
+export PYTORCH_ENABLE_MPS_FALLBACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DOWNLOAD_TIMEOUT=120 HF_HUB_DISABLE_XET=1 TOKENIZERS_PARALLELISM=false
+e=experiments/13-span-scoring
+o=experiments/global/submissions/official_test/aldo
+for reader in zero large; do
+  batch=12
+  if [ "$reader" = large ]; then batch=4; fi
+  uv run --no-sync --with protobuf python -B "$e/extract.py" --reader "$reader" --device mps --batch "$batch" --out "$e/out/$reader" --splits test
+done
+cp "$e/out/large/preds_test.jsonl" "$o/raw/large.jsonl"
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+.venv/bin/python -B "$e/score_spans.py" --extra large --test
+.venv/bin/python -B experiments/global/run.py mrc.make_submission --split-file ../test.jsonl --pred "$e/out/zero_large_test.jsonl" --as-is --zip --out "$o/indobert_xlmr_large.csv"
+.venv/bin/python -B experiments/10-aldo-kaggle/check_submission.py "$o/indobert_xlmr_large.zip"
+.venv/bin/python -B "$e/mbr.py" --reader large --test
+.venv/bin/python -B experiments/global/run.py mrc.make_submission --split-file ../test.jsonl --pred "$e/out/mbr_zero_large_test.jsonl" --as-is --zip --out "$o/indobert_xlmr_large_mbr.csv"
+.venv/bin/python -B experiments/10-aldo-kaggle/check_submission.py "$o/indobert_xlmr_large_mbr.zip"
+~~~

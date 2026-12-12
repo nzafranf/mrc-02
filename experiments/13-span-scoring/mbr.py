@@ -7,13 +7,15 @@ import numpy as np
 from scipy.special import softmax
 from sklearn.model_selection import GroupKFold
 
-from score_spans import (DATA, HERE, INDO, LOGITS, answers, course, decide, inputs, load_jsonl,
+from score_spans import (DATA, HERE, ROOT, INDO, LOGITS, answers, course, decide, inputs, load_jsonl,
                          load_preds, paired, rewards)
 
 
 def top_spans(rows, split, reader, n=20):
     """Keep up to n distinct normalized strings with the strongest within-window logit sums."""
     folder, rev = LOGITS[reader]
+    if split == "test":
+        folder = HERE / f"out/{reader}"
     with np.load(folder / f"{split}.npz", allow_pickle=False) as archive:
         if archive["ids"].tolist() != [r["id"] for r in rows] or str(archive["revision"]) != rev:
             raise ValueError("Logits do not match split")
@@ -81,12 +83,30 @@ def decode(rows, predictions, proposals):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reader", choices=LOGITS, default="zero")
-    parser.add_argument("--dev-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dev-only", action="store_true")
+    mode.add_argument("--test", action="store_true")
     a = parser.parse_args()
     readers = INDO + ["zero"] + ([] if a.reader == "zero" else ["large"])
     scorers = [k for k in readers if k in LOGITS]
     tag = "_".join(scorers)
     cfg = json.loads((HERE / f"metrics_{tag}.json").read_text())
+    if a.test:
+        locked = json.loads((HERE / f"mbr_{tag}.json").read_text())
+        rows = load_jsonl(ROOT.parent / "test.jsonl")
+        pred = load_preds(HERE / f"out/{tag}_test.jsonl")
+        if set(pred) != {r["id"] for r in rows} or len(pred) != len(rows):
+            raise ValueError("Missing or duplicated IDs")
+        ref = {i: p["pred"] for i, p in pred.items()}
+        chosen = decode(rows, ref, top_spans(rows, "test", a.reader))[locked["selected"]]
+        with (HERE / f"out/mbr_{tag}_test.jsonl").open("w") as f:
+            for row in rows:
+                i = row["id"]
+                t = chosen[i]
+                if bool(ref[i]) != bool(t) or t not in row["context"]:
+                    raise ValueError("Invalid span or changed abstention")
+                f.write(json.dumps(dict(id=i, pred=t), ensure_ascii=False) + "\n")
+        return
     dev = load_jsonl(DATA / "dev.jsonl")
     spans, x = inputs(dev, "dev", readers, scorers)
     credit = rewards(dev, spans)

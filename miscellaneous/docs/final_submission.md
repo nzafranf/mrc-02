@@ -112,7 +112,10 @@ done
 | IndoBERT, per-seed F1 verifier | 64.50 | 71.77 | 68.14 |
 | IndoBERT + XLM-R-base, F1 verifier | 66.60 | 73.93 | 70.26 |
 | IndoBERT + XLM-R-base, pairwise ranking | 66.70 | 74.23 | 70.47 |
+| Five readers, cross-scoring | 71.34 | 78.64 | 74.99 |
+| Five readers, cross-scoring and minimum Bayes risk | 71.04 | 78.66 | 74.85 |
 
+See [experiment 13](../../experiments/13-span-scoring/summary.md) for the five-reader commands.
 The course scorer returns fractions. The table multiplies scores by 100 and rounds only at display time.
 [Detailed validation metrics and hashes](../../experiments/09-plm-seed-consensus/runs/indobert_seed_consensus/metrics_course_validation.json)
 
