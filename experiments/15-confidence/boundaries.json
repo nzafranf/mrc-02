@@ -1,0 +1,35 @@
+{
+  "selected": "edges",
+  "oof_f1": {
+    "support": 0.8271822644042427,
+    "edges": 0.8301454007631974,
+    "nearby": 0.8296970819587142
+  },
+  "scores": {
+    "exact_match": 0.7099350973539691,
+    "token_f1": 0.786784413082568,
+    "score": 0.7483597552182686,
+    "has_ans_count": 1282,
+    "has_ans_exact_match": 0.5920436817472698,
+    "has_ans_token_f1": 0.7121132444651965,
+    "no_ans_count": 721,
+    "no_ans_exact_match": 0.9195561719833565,
+    "no_ans_token_f1": 0.9195561719833565
+  },
+  "errors": {
+    "false_abstentions": 137,
+    "false_answers": 58,
+    "wrong_span": 112,
+    "partial": 274,
+    "correct": 1422
+  },
+  "vs_13": {
+    "delta_f1": 0.00020523380867803359,
+    "ci95": [
+      -0.003169039099809507,
+      0.0036342277594596443
+    ],
+    "improved": 19,
+    "worse": 21
+  }
+}

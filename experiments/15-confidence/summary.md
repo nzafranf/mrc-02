@@ -64,3 +64,29 @@ kaggle kernels output aldofhrzy/pbm-mrc-aldo-confidence -p "$k/out"
 
 The [direct control](distribution.json) gave 82.59 grouped dev F1 versus the reproduced
 82.72 for the experiment 13 gate. It did not proceed to validation.
+
+## Boundary ranking ablation
+
+The [training-only boundary model](boundaries.py) tests whether annotated span edges form
+predictable patterns. For every annotated answer, perturb one endpoint toward four nearby
+word or punctuation boundaries. Reject aliases and answers that normalize to empty. Each
+question contributes equal total positive and negative weight. The logistic model with
+C = 0.5 uses the characters and words at both edges, token shapes, punctuation balance,
+length and question-type interactions. Its training data contain 3,662 positive spans
+and 24,777 shifted negatives.
+
+Append this model's logit to the pairwise ranker. The second variant adds position, overlap
+between adjacent context and the question, and flags for edges inside a word. The gate and
+MBR parameters remain fixed. Grouped dev F1 was 82.72 for the reference, 83.01 for the
+learned boundary score and 82.97 with additional context. The selected boundary model reached
+[78.68 validation F1](boundaries.json), 70.99 EM and 74.84 mean. Nineteen answers improved and
+21 regressed relative to experiment 13, giving +0.02 points with a 95% passage bootstrap
+interval from −0.32 to +0.36. Its [repository F1](comparison_boundaries.json) was 78.46.
+The small observed gain does not establish an improvement over the simpler reference.
+
+~~~sh
+.venv/bin/python -B "$e/boundaries.py" --dev-only
+.venv/bin/python -B "$e/boundaries.py"
+.venv/bin/python -B experiments/13-span-scoring/compare.py --selected "$e/out/boundaries_official_val.jsonl"
+mv experiments/13-span-scoring/comparison_boundaries.json "$e/"
+~~~
