@@ -55,3 +55,7 @@ data/raw/official_test.jsonl
 data/processed/official_test.jsonl
 **/preds_official_test*.jsonl
 **/preds_official_val_*.jsonl
+
+# Private experiment bundles, checkpoints and prediction exports
+experiments/10-aldo-kaggle/build/
+experiments/10-aldo-kaggle/out/

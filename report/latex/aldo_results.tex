@@ -1,0 +1,44 @@
+\subsection{Dampak tipografi dan perhatian tambahan}
+\label{sec:hasil-aldo}
+Tabel~\ref{tab:aldo} memisahkan dua cara memanfaatkan tipografi. Pada BiDAF, fitur memengaruhi pelatihan jaringan sejak awal. Pada encoder, fitur hanya menentukan apakah kandidat yang sudah dipilih akan dikembalikan. Semua angka validasi dalam bagian ini menggunakan skrip resmi.
+
+\begin{table}[htbp]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.13}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Model dan keputusan & EM & F1 & Skor & F1 berjawab & Akurasi kosong \\
+    \midrule
+    BiDAF kontrol & 41,19 & 44,39 & 42,79 & 16,16 & 94,59 \\
+    BiDAF + perhatian residual & 41,84 & 45,84 & 43,84 & 22,71 & 86,96 \\
+    \rowcolor{paperblue}BiDAF + tipografi & 42,79 & 47,47 & \textbf{45,13} & 22,53 & 91,82 \\
+    \quad Fitur dimatikan saat inferensi & 40,69 & 44,23 & 42,46 & 17,15 & 92,37 \\
+    \midrule
+    IndoBERT, margin & 61,56 & 69,40 & 65,48 & 60,37 & 85,44 \\
+    IndoBERT, margin + tipografi & 62,41 & 70,35 & 66,38 & 60,85 & 87,24 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ablasi pada $2.003$ pertanyaan. BiDAF memakai \textit{seed} 42 dan IndoBERT memakai \textit{seed} 13. Dua kolom terakhir memisahkan $1.282$ pertanyaan berjawaban dan $721$ pertanyaan tanpa jawaban.}
+  \label{tab:aldo}
+\end{table}
+
+\paragraph{Kapan tipografi membantu?}
+Pada BiDAF, penambahan dua indikator menurunkan jumlah prediksi kosong dari $1.548$ menjadi $1.274$. F1 pada soal berjawaban naik $6{,}37$ poin, sedangkan akurasi pada soal tanpa jawaban turun $2{,}77$ poin. Skor gabungan naik $2{,}34$ poin dengan interval kepercayaan 95\% $[1{,}03;\,3{,}68]$. Interval dihitung dengan $5.000$ sampel \textit{bootstrap} berpasangan per paragraf. Interval ini mengukur variasi sampel validasi dan belum mencakup variasi antar-\textit{seed}.
+
+Kedua indikator mempelajari bobot negatif pada logit awal dan akhir \texttt{NULL}. Mematikan keduanya pada jaringan yang sama mengubah $211$ prediksi dan menurunkan skor sebesar $2{,}67$ poin. Temuan ini memperlihatkan ketergantungan pada kebiasaan penulisan. Jika pertanyaan disunting menjadi seragam, manfaat fitur dapat menyusut. Pada varian perhatian residual, kenaikan $1{,}05$ poin terhadap kontrol memiliki interval $[-0{,}26;\,2{,}37]$, sehingga bukti kenaikannya lebih lemah.
+
+\paragraph{Kalibrasi IndoBERT.}
+Tipografi mengubah $165$ keputusan dan menaikkan skor sebesar $0{,}90$ poin, dengan interval $[-0{,}03;\,1{,}80]$. Hasil ini mendekati konsensus tiga \textit{seed} ($66{,}42$) dengan hanya satu kali inferensi encoder. Selisih kecil tersebut belum cukup untuk menyimpulkan keunggulan salah satu metode.
+
+\paragraph{Fine-tuning XLM-R-large.}
+\IfFileExists{../../experiments/10-aldo-kaggle/runs/xlmr/results.tex}{
+Hasil berikut memakai $2.003$ soal validasi resmi dan ambang yang dipilih pada \textit{dev}.
+\input{../../experiments/10-aldo-kaggle/runs/xlmr/results.tex}
+}{Pekerjaan sudah dikirim ke Kaggle dan masih mengantre saat laporan ini disusun. Skor XLM-R-large dari eksperimen~08 berasal dari pelatihan sebelumnya.}
+
+\paragraph{Evaluasi SeaLLMs dan SEA-LION.}
+\IfFileExists{../../experiments/10-aldo-kaggle/runs/sea/results.tex}{
+Hasil berikut memakai $1.000$ soal validasi dengan instruksi yang sama.
+\input{../../experiments/10-aldo-kaggle/runs/sea/results.tex}
+}{Pekerjaan sudah dikirim ke Kaggle. Kami menunggu keluaran kedua model pada sampel yang sama sebelum membandingkan hasilnya.}

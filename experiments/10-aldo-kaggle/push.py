@@ -1,0 +1,48 @@
+"""Bundle local source only for a private Kaggle CLI script. No course records in this bundle."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SHARED = ["global/mrc/paths.py", "global/mrc/__init__.py", "global/mrc/evaluate.py"]
+FILES = {
+    "xlmr": SHARED + ["04-plm-indobert/plm_qa.py"],
+    "bidaf": SHARED + ["03-nn-bidaf/bidaf.py", "03-nn-bidaf/nn_common.py"],
+    "sea": SHARED + ["global/mrc/eval_order.py"],
+}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("job", choices=FILES)
+    parser.add_argument("--owner", default="aldofhrzy")
+    parser.add_argument("--push", action="store_true")
+    args = parser.parse_args()
+    target = HERE / "build" / args.job
+    target.mkdir(parents=True, exist_ok=True)
+    slug = "pbm-mrc-aldo-" + args.job
+    meta = dict(id=f"{args.owner}/{slug}", title=slug, code_file="run.py", language="python",
+                kernel_type="script", is_private=True, enable_gpu=True, enable_internet=args.job != "bidaf",
+                dataset_sources=[f"{args.owner}/pbm-mrc-proj"], competition_sources=[], kernel_sources=[])
+    sources = {"experiments/" + f: (ROOT / "experiments" / f).read_text() for f in FILES[args.job]}
+    hashes = {s: hashlib.sha256((ROOT / f"data/processed/{s}.jsonl").read_bytes()).hexdigest()
+              for s in ("train", "dev", "official_val")}
+    code = f"SOURCES = {sources!r}\nHASHES = {hashes!r}\n"
+    code += (HERE / "setup_kernel.py").read_text() + "\n" + (HERE / f"{args.job}_run.py").read_text()
+    compile(code, str(target / "run.py"), "exec")
+    (target / "run.py").write_text(code)
+    (target / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
+    print(meta["id"], hashlib.sha256(code.encode()).hexdigest(), flush=True)
+    if args.push:
+        result = subprocess.run(["kaggle", "kernels", "push", "-p", str(target)],
+                                check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(result.stdout)
+        if "push error" in result.stdout.lower():
+            raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -70,3 +70,20 @@ zero. The learned decision abstained on 48.93% of validation cases, compared wit
 | apakah warna makara Universitas Indonesia? | Abstain | Abstain | kuning terang | The model attached the jacket's color to the emblem. |
 
 The ensemble can select only top spans supplied by its members and requires three encoder inference passes.
+
+## Course scorer · 12 December 2026
+
+The newly released `scoring_script.py` scores the existing predictions on the same 2,003 validation questions.
+The learned model and the two dev EM thresholds are frozen. Scores below use the course normalization and are
+shown as percentages. The confidence intervals above refer to the original repository evaluator.
+
+| Decision | EM | Token F1 | (EM + F1) / 2 |
+|---|---:|---:|---:|
+| Seed 13, dev EM threshold | 61.36 | 68.14 | 64.75 |
+| Vote | 62.91 | 69.59 | 66.25 |
+| Learned consensus | 63.31 | 69.53 | 66.42 |
+
+The learned model gained 0.17 points over voting on the combined measure. Voting scored slightly higher on F1.
+The separate seed 13 run with the original dev F1 threshold scored 65.59 overall.
+[Full scoring results](runs/indobert_seed_consensus/metrics_course_validation.json) ·
+[Test inference commands](../../miscellaneous/docs/final_submission.md)

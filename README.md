@@ -19,6 +19,7 @@ experiments/
   07-llm-offtheshelf-fewshot/   off-the-shelf LLMs with a task instruction and frozen few-shot demos (Kaggle/Colab GPU)
   08-plm-encoder-screen/        other encoders in the 04 harness (m-BERT, mDeBERTa, XLM-R-large, ...), full train (Kaggle T4)
   09-plm-seed-consensus/        learned abstention and span selection from three saved IndoBERT runs
+  10-aldo-kaggle/               BiDAF typography and self-attention, XLM-R fine-tuning, SeaLLMs and SEA-LION
 report/
   latex/              main.tex, references.bib
   assets/             cross-model tables and figures used by the report

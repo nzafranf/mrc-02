@@ -1,70 +1,113 @@
-# Final submission
+# Official test submissions · 12 December 2026
 
-The course requires model predictions from at least three models, reproducible source code, and a report. The
-three-family set below is LightGBM (traditional pipeline), BiDAF-lite (neural end-to-end), and IndoBERT
-(pretrained transformer). Each Codabench upload is one ZIP with a single root-level `submission.csv`, with
-`id,answer` columns and an empty answer for abstention. Upload using the team organization.
+The teaching team's 11 December announcement sets the Codabench Test Phase deadline at **24 December 2026,
+12:00 WIB**. Test scores determine the evaluation component and competition bonus. The original brief lists
+30 December for the report and source. The final deliverable format is pending Addendum 2.
 
-The live Codabench phase starts on **12 December 2026 at 00:00 WIB** and closes on **23 December 2026 at 23:59 WIB**.
-The course brief lists **30 December 2026** for the report and source. Codabench ranks by the mean of EM and Token
-F1, then by EM and Token F1. The local evaluator uses different punctuation normalization; its results are
-labeled local in the report.
+Use the team organization on Codabench. Each ZIP contains one file named `submission.csv` at its root.
+The core candidates are the LightGBM pipeline (02), BiDAF with typography (10), and the learned three-seed
+IndoBERT ensemble (04 + 09). The original BiDAF-lite (03) is retained as a fallback from the same family. The 10 December clarification allows an LLM
+to count toward the model minimum and excludes API-only calls from leaderboard competition. External data
+is allowed subject to leakage checks. These three runs use the course splits and the project's existing models.
 
-## Reproduce the three official-test prediction files
+## Reproduce test inference
 
-Run from the repository root using Bash or Zsh. Put the unlabeled course file at `data/test/test.jsonl` and the
-course sample, if supplied, at `data/test/sample_submission.csv`.
+Use Bash or Zsh at the repository root. Keep the course files `test.jsonl` and `scoring_script.py` one directory
+above the checkout. The BiDAF checkpoint is in Git LFS. The three full IndoBERT checkpoints are in the team's
+Kaggle output. The download step needs an authenticated Kaggle CLI with access to that output.
 
 ```sh
 uv sync --locked --no-dev
 git lfs install --local
 git lfs pull --include 'experiments/03-nn-bidaf/runs/bidaf/seed13/model.pt'
 kaggle kernels output aldofhrzy/pbm-mrc-indobert-full \
-  --file-pattern 'seed13/checkpoint\.pt$' \
+  --file-pattern 'seed(13|42|87)/checkpoint\.pt$' \
   -p experiments/04-plm-indobert/kaggle/out/aldo-existing
-
-pbm_test=data/test/test.jsonl
-pbm_out=experiments/global/submissions/official_test/three_models
-pbm_bidaf=experiments/03-nn-bidaf/runs/bidaf/seed13
-pbm_bert=experiments/04-plm-indobert/runs/plm_indobert_full/seed13
-pbm_checkpoint=experiments/04-plm-indobert/kaggle/out/aldo-existing/runs/plm_indobert_full/seed13/checkpoint.pt
-pbm_device=mps  # use cpu on a machine without an Apple GPU, or cuda with PyTorch CUDA
-mkdir -p "$pbm_out"
-pbm_sample=()
-if [[ -f data/test/sample_submission.csv ]]; then
-  pbm_sample=(--sample data/test/sample_submission.csv)
-fi
-
-uv run --no-sync python experiments/02-classical-pipeline-lgbm/classical_pipeline.py \
-  --seed 13 --predict-only --split-file "$pbm_test" --out "$pbm_out/preds_official_test_classical.jsonl"
-uv run --no-sync python experiments/03-nn-bidaf/bidaf.py \
-  --predict-only --checkpoint "$pbm_bidaf/model.pt" --split-file "$pbm_test" \
-  --out "$pbm_out/preds_official_test_bidaf.jsonl"
-PYTORCH_ENABLE_MPS_FALLBACK=1 uv run --no-sync python experiments/04-plm-indobert/plm_qa.py \
-  --predict-only --checkpoint "$pbm_checkpoint" --device "$pbm_device" --eval-batch-size 16 \
-  --split-file "$pbm_test" --out "$pbm_out/preds_official_test_indobert.jsonl"
-
-uv run --no-sync python experiments/global/run.py mrc.make_submission --split-file "$pbm_test" \
-  --pred "$pbm_out/preds_official_test_classical.jsonl" --as-is --zip "${pbm_sample[@]}" \
-  --out "$pbm_out/classical.csv"
-uv run --no-sync python experiments/global/run.py mrc.make_submission --split-file "$pbm_test" \
-  --pred "$pbm_out/preds_official_test_bidaf.jsonl" --dev-metrics "$pbm_bidaf/metrics_dev.json" \
-  --zip "${pbm_sample[@]}" --out "$pbm_out/bidaf.csv"
-uv run --no-sync python experiments/global/run.py mrc.make_submission --split-file "$pbm_test" \
-  --pred "$pbm_out/preds_official_test_indobert.jsonl" --dev-metrics "$pbm_bert/metrics_dev.json" \
-  --zip "${pbm_sample[@]}" --out "$pbm_out/indobert.csv"
 ```
 
-The exporters check complete ID coverage and literal grounding. The optional sample check also validates ID order.
-Each method uses an abstention threshold estimated on internal dev. Test labels are unnecessary.
+Run the models below. Use `cpu` for a CPU-only host or `cuda` for a CUDA-enabled PyTorch installation.
+IndoBERT needs its Hugging Face model configuration and tokenizer in cache or available to download.
 
-## Report and individual work
+```sh
+set -e
+pbm_test=../test.jsonl
+pbm_out=experiments/global/submissions/official_test/aldo
+pbm_raw="$pbm_out/raw"
+pbm_bidaf=experiments/03-nn-bidaf/runs/bidaf/seed13
+pbm_bert=experiments/04-plm-indobert/kaggle/out/aldo-existing/runs/plm_indobert_full
+pbm_device=mps
+mkdir -p "$pbm_raw"
 
-The report sources are in [`report/latex`](../../report/latex) and the independent consensus experiment is
-[experiment 09](../../experiments/09-plm-seed-consensus/summary.md). The report records local validation scores and
-the scope of Codex assistance. Complete the test section after the team's Codabench scores are available, and
-reconcile the AI disclosure with the rest of the team's work.
+uv run --no-sync python experiments/02-classical-pipeline-lgbm/classical_pipeline.py \
+  --seed 13 --predict-only --split-file "$pbm_test" --out "$pbm_raw/classical.jsonl"
+uv run --no-sync python experiments/03-nn-bidaf/bidaf.py \
+  --predict-only --checkpoint "$pbm_bidaf/model.pt" --split-file "$pbm_test" --out "$pbm_raw/bidaf.jsonl"
+for seed in 13 42 87
+do
+  PYTORCH_ENABLE_MPS_FALLBACK=1 uv run --no-sync python experiments/04-plm-indobert/plm_qa.py \
+    --predict-only --checkpoint "$pbm_bert/seed$seed/checkpoint.pt" --device "$pbm_device" \
+    --eval-batch-size 16 --split-file "$pbm_test" --out "$pbm_raw/indobert_seed$seed.jsonl"
+done
+uv run --no-sync python experiments/09-plm-seed-consensus/consensus.py \
+  --split "$pbm_test" --preds "$pbm_raw"/indobert_seed{13,42,87}.jsonl \
+  --predict-only --out-dir "$pbm_raw/consensus"
 
-The individual log should record the actual calibration fit, model and seed dependencies, held-out result,
-comparison with voting, and the reviewed error cases. The course requires each member to write their own
+uv run --no-sync python experiments/global/run.py mrc.make_submission --split-file "$pbm_test" \
+  --pred "$pbm_raw/classical.jsonl" --as-is --zip --out "$pbm_out/lightgbm.csv"
+uv run --no-sync python experiments/global/run.py mrc.make_submission --split-file "$pbm_test" \
+  --pred "$pbm_raw/bidaf.jsonl" --dev-metrics "$pbm_bidaf/metrics_dev.json" --zip --out "$pbm_out/bidaf.csv"
+uv run --no-sync python experiments/global/run.py mrc.make_submission --split-file "$pbm_test" \
+  --pred "$pbm_raw/consensus/preds_test_learned.jsonl" --as-is --zip --out "$pbm_out/indobert_consensus.csv"
+```
+
+The LightGBM pipeline fits its own dev threshold. BiDAF uses its saved dev threshold. The ensemble learns
+candidate selection and abstention from internal dev predictions. All three exporters preserve input order
+and reject missing, duplicate, extra, or ungrounded predictions. Keep prediction files and ZIPs local.
+
+## Use the new private Kaggle runs
+
+Follow [experiment 10](../../experiments/10-aldo-kaggle/summary.md) to train and download the models.
+Continue in the same shell as above. The typography checkpoint uses its own dev threshold.
+
+```sh
+pbm_kaggle=experiments/10-aldo-kaggle/out
+pbm_style="$pbm_kaggle/bidaf/style"
+.venv/bin/python experiments/03-nn-bidaf/bidaf.py --predict-only --checkpoint "$pbm_style/model.pt" \
+  --split-file "$pbm_test" --out "$pbm_raw/bidaf_style.jsonl"
+.venv/bin/python experiments/global/run.py mrc.make_submission --split-file "$pbm_test" \
+  --pred "$pbm_raw/bidaf_style.jsonl" --dev-metrics "$pbm_style/metrics_dev.json" --zip --out "$pbm_out/bidaf_style.csv"
+.venv/bin/python -B experiments/10-aldo-kaggle/check_submission.py "$pbm_out"/*.zip
+```
+
+Each archive has 1,935 predictions. Blank answers are a model decision. There are 1,417 for LightGBM,
+1,614 for the original BiDAF, 1,554 for BiDAF with typography, and 1,399 for IndoBERT consensus.
+No test labels were used to set the thresholds. Use only one BiDAF variant toward the three model families.
+
+## Validate with the course scorer
+
+Use the labeled validation set for scoring. The official test file contains only IDs, passages and questions.
+With the previously generated validation CSVs available, the following commands reproduce the course scores.
+
+```sh
+for model in aldo_lightgbm aldo_bidaf aldo_indobert_consensus
+do
+  uv run --no-sync python ../scoring_script.py data/processed/official_val.jsonl \
+    "experiments/global/submissions/official_val/$model/submission.csv"
+done
+```
+
+| Model | EM (%) | Token F1 (%) | Mean (%) |
+|---|---:|---:|---:|
+| LightGBM, seed 13 | 43.83 | 47.36 | 45.60 |
+| BiDAF-lite, seed 13 | 41.49 | 45.00 | 43.24 |
+| BiDAF + typography, seed 42 | 42.79 | 47.47 | 45.13 |
+| IndoBERT, learned consensus | 63.31 | 69.53 | 66.42 |
+
+The course scorer returns fractions. The table multiplies scores by 100 and rounds only at display time.
+[Detailed validation metrics and hashes](../../experiments/09-plm-seed-consensus/runs/indobert_seed_consensus/metrics_course_validation.json)
+
+## Remaining course deliverables
+
+Record the team's Codabench results in the [report](../../report/latex/main.tex) once available. Check the
+final packaging instructions and confirm the team's AI disclosure. Each member maintains their own log,
 reflection and peer review.

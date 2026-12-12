@@ -1,0 +1,40 @@
+\subsection{Eksperimen mandiri di Kaggle (10)}
+\label{sec:aldo}
+Eksperimen ini memakai akun Kaggle Aldo dengan partisi latih internal ($6.435$), \textit{dev} ($803$), dan validasi resmi ($2.003$). Skrip memeriksa sidik berkas ketiga partisi sebelum dijalankan. Pemilihan parameter menggunakan data latih atau \textit{dev}. Hasil skrining terdahulu turut memengaruhi pilihan keluarga model, sehingga validasi resmi sudah pernah diamati pada tahap perancangan.
+
+\paragraph{Mengapa tipografi dapat mengubah keputusan.}
+Pertimbangkan pasangan buatan \textit{Siapa penulisnya?} dan \textit{siapa penulisnya ?}. Keduanya membutuhkan bukti yang sama. Namun, pada data latih, hanya $7{,}14\%$ dari $2.045$ soal dengan huruf kecil di awal atau spasi sebelum tanda tanya yang tak terjawab. Angka itu mencapai $61{,}07\%$ pada $4.390$ soal tanpa kedua ciri tersebut. Tokenisasi BiDAF menghilangkan spasi ini, sedangkan CNN karakter masih dapat membaca kapitalisasi.
+
+\paragraph{Aliran informasi BiDAF.}
+Mengikuti \citet{seo2017bidirectional}, untuk setiap token konteks $c_i$ dan token pertanyaan $q_j$ kami menghitung
+\[
+ S_{ij}=w^\top[c_i\,;\,q_j\,;\,c_i\odot q_j]+b,\qquad
+ g_i=[c_i\,;\,u_i\,;\,c_i\odot u_i\,;\,c_i\odot h].
+\]
+Vektor $u_i$ merangkum pertanyaan dengan bobot \textit{softmax} pada baris $S_{i:}$. Vektor $h$ merangkum konteks dengan bobot \textit{softmax} atas skor maksimum setiap baris. Setiap posisi menyimpan informasi lokal serta petunjuk dari seluruh pertanyaan.
+
+\begin{center}
+\setlength{\fboxsep}{7pt}
+\colorbox{paperblue}{\parbox{0.94\linewidth}{\small
+\textbf{Masukan}\quad Kata (100) $+$ CNN karakter (50) $\to$ Highway $\to$ BiLSTM (128)\\[3pt]
+\textbf{Penyelarasan}\quad Perhatian dua arah $\to$ $g_i$ (512) $\to$ proyeksi (128) $\to$ BiLSTM\\[3pt]
+\textbf{Keluaran}\quad Skor awal dan akhir $\to$ potongan terbaik atau \texttt{NULL}
+}}
+\end{center}
+
+\noindent Kami melatih tiga varian dari awal dengan \textit{seed} 42, Adam, laju belajar $0{,}002$, ukuran batch 32, dan delapan \textit{epoch}. Empat contoh latih kehilangan posisi jawaban setelah pemotongan konteks sehingga tersisa $6.431$ contoh. Pemilihan \textit{epoch} memakai F1 \textit{dev} pada ambang $0{,}5$. Kami lalu mencari ambang F1 terbaik pada \textit{dev} dengan menyimpan kandidat sebelum abstain.
+\begin{itemize}
+\item \textbf{Kontrol} memakai BiDAF-lite tanpa fitur eksplisit tambahan.
+\item \textbf{Tipografi} menambahkan $zW$ ke dua logit \texttt{NULL}, dengan $z$ berisi indikator spasi dan huruf kecil serta $W\in\mathbb{R}^{2\times2}$ yang mula-mula nol. Untuk mengukur efeknya saat inferensi, kami juga menonaktifkan $z$ dengan bobot dan ambang yang sama.
+\item \textbf{Perhatian antartoken konteks} mengadaptasi gagasan residual dari \citet{clark2018}. Setelah BiLSTM pemodelan pertama, empat kepala perhatian menghubungkan posisi dalam paragraf. Hasilnya dijumlahkan dengan representasi semula sebelum prediksi batas. Varian ini menguji apakah bukti yang berjauhan dapat dihubungkan tanpa menambah fitur tipografi.
+\end{itemize}
+
+\paragraph{Fine-tuning dan kalibrasi encoder.}
+Konfigurasi pelatihan memperbarui seluruh bobot XLM-R-large dan kepala ekstraksinya dengan AdamW selama tiga \textit{epoch} (\textit{seed} 42, laju belajar $1{,}5\times10^{-5}$, batch $8\times2$, FP16, \textit{warmup} $10\%$). Jendela masukan memuat maksimal 384 subkata dengan tumpang tindih 128. F1 pada \textit{dev} menentukan \textit{epoch} dan ambang. Perubahan jumlah data, durasi, dan \textit{seed} membatasi perbandingan langsung dengan eksperimen~08.
+
+Untuk mengisolasi peran tipografi pada encoder, kami membekukan kandidat jawaban dan melatih regresi logistik pada \textit{dev}. Versi pertama memakai selisih skor kosong dan skor kandidat terbaik. Versi kedua menambahkan dua indikator yang sama dengan BiDAF. Standardisasi dan regresi L2 ($C=1$) dipelajari dari $803$ soal. Keduanya abstain ketika probabilitas pertanyaan tak terjawab melebihi $0{,}5$.
+
+\paragraph{Model generatif Asia Tenggara.}
+SeaLLMs-v3-1.5B-Chat \citep{zhang2024sea} dan Qwen-SEA-LION-v4-4B-VL \citep{sealion4} mendukung bahasa Indonesia. Protokol evaluasi memakai jalur teks pada keduanya. SeaLLMs mewakili model percakapan kecil, sedangkan SEA-LION menguji model regional yang lebih besar dengan penyesuaian instruksi. Perbedaan ukuran dan arsitektur membatasi kesimpulan tentang pengaruh bahasa pralatih saja.
+
+Sampel evaluasi mencakup $1.000$ ID pertama dalam urutan terstratifikasi eksperimen~07. Kedua model menerima instruksi Indonesia yang sama tanpa contoh dan menghasilkan maksimal 32 token secara \textit{greedy}. Hanya salinan literal dari konteks yang diterima. Penanda \texttt{unanswerable} dan keluaran tidak valid sama-sama menghasilkan jawaban kosong, tetapi dicatat terpisah. Ini penting karena keluaran tidak valid dapat memperoleh poin pada soal tanpa jawaban. Qwen 14B pada eksperimen~07 memakai tujuh contoh serta prosedur pemetaan teks yang berbeda.

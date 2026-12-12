@@ -7,11 +7,18 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{colortbl}
+\usepackage{titlesec}
+\definecolor{inkblue}{HTML}{16435B}
+\definecolor{paperblue}{HTML}{EBF3F6}
+\titleformat{\section}{\large\sffamily\bfseries\color{inkblue}}{\thesection}{0.65em}{}[\vspace{-0.35em}\titlerule]
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{inkblue}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries}{\thesubsubsection}{0.6em}{}
+\setlength{\emergencystretch}{1.5em}
 \usepackage{pdflscape}
 \usepackage{longtable}
 % light tints per error category (error-analysis tables)
@@ -36,13 +43,13 @@ Classical Pipeline, BiDAF, Pretrained Encoders and LLMs}
 \author{Muhammad Aldo Fahrezy \\
 Naufal Zafran Fadil \\
 Fernando Lawrence}
-\date{9 Desember 2026}
+\date{12 Desember 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Laporan ini menyajikan pengembangan dan evaluasi sistem \textit{extractive Machine Reading Comprehension} (MRC) berbahasa Indonesia bergaya SQuAD~2.0, di mana model harus mengekstrak \textit{span} jawaban literal dari paragraf konteks atau memilih abstain (\textit{no-answer}) apabila pertanyaan tidak dapat dijawab. Dataset terdiri atas paragraf Wikipedia berbahasa Indonesia dengan proporsi pertanyaan \textit{unanswerable} sebesar $43{,}9\%$ pada data latih ($6.435$ pertanyaan), $46{,}2\%$ pada \textit{dev} internal ($803$ pertanyaan), dan $36{,}0\%$ pada \textit{official validation} ($2.003$ pertanyaan). Kami membangun dan membandingkan spektrum pendekatan secara sistematis: \textit{baseline} trivial, \textit{pipeline} klasik berbasis \textit{feature engineering} dan LightGBM, arsitektur neural \textit{end-to-end} BiDAF-lite beserta ablasi tanpa \textit{attention}, \textit{fine-tuning} \textit{pre-trained language model} (termasuk IndoBERT, mDeBERTa-v3, dan XLM-R), serta \textit{few-shot prompting} pada \textit{large language model} (Qwen2.5-14B-Instruct). Pada \textit{dev} internal, IndoBERT mencapai F1 $73{,}55 \pm 0{,}43$ (EM $69{,}45$), unggul signifikan atas BiDAF ($56{,}61$) dan \textit{pipeline} klasik ($53{,}36$). Pada \textit{official validation}, Qwen2.5-14B-Instruct 7-\textit{shot} memperoleh EM $63{,}0$ / F1 $75{,}1$ pada $1.000$ pertanyaan pertama, sementara skrining \textit{encoder} pada seluruh data latih ($8.042$ pertanyaan) menghasilkan EM $74{,}4$ dan F1 $82{,}4$ untuk XLM-R-large, dengan pemilihan \textit{epoch} dan ambang abstain pada set validasi yang sama. Analisis error menunjukkan bahwa model non-PLM didominasi oleh \textit{over-abstention} (\texttt{false\_no\_answer}), IndoBERT masih menyisakan kesalahan batas dan penentuan \textit{span}, sedangkan Qwen2.5-14B paling sering gagal akibat \texttt{boundary\_too\_long} karena menjawab dengan frasa lengkap yang melebihi inti jawaban \textit{gold}.
+Laporan ini menyajikan pengembangan dan evaluasi sistem \textit{extractive Machine Reading Comprehension} (MRC) berbahasa Indonesia bergaya SQuAD~2.0, di mana model harus mengekstrak \textit{span} jawaban literal dari paragraf konteks atau memilih abstain (\textit{no-answer}) apabila pertanyaan tidak dapat dijawab. Dataset terdiri atas paragraf Wikipedia berbahasa Indonesia dengan proporsi pertanyaan \textit{unanswerable} sebesar $43{,}9\%$ pada data latih ($6.435$ pertanyaan), $46{,}2\%$ pada \textit{dev} internal ($803$ pertanyaan), dan $36{,}0\%$ pada \textit{official validation} ($2.003$ pertanyaan). Kami membangun dan membandingkan spektrum pendekatan secara sistematis: \textit{baseline} trivial, \textit{pipeline} klasik berbasis \textit{feature engineering} dan LightGBM, arsitektur neural \textit{end-to-end} BiDAF-lite beserta ablasi tanpa \textit{attention}, \textit{fine-tuning} \textit{pre-trained language model} (termasuk IndoBERT, mDeBERTa-v3, dan XLM-R), serta \textit{few-shot prompting} pada \textit{large language model} (Qwen2.5-14B-Instruct). Pada validasi resmi, penambahan dua indikator tipografi ke BiDAF memperbaiki skor gabungan sebesar $2{,}34$ poin dalam satu pelatihan berpasangan. Pada \textit{dev} internal, IndoBERT mencapai F1 $73{,}55 \pm 0{,}43$ (EM $69{,}45$), unggul signifikan atas BiDAF ($56{,}61$) dan \textit{pipeline} klasik ($53{,}36$). Dengan skrip penilaian resmi pada seluruh data validasi, konsensus tiga \textit{seed} IndoBERT mencapai EM $63{,}31$ dan F1 $69{,}53$. Pada \textit{official validation}, Qwen2.5-14B-Instruct 7-\textit{shot} memperoleh EM $63{,}0$ / F1 $75{,}1$ pada $1.000$ pertanyaan pertama, sementara skrining \textit{encoder} pada seluruh data latih ($8.042$ pertanyaan) menghasilkan EM $74{,}4$ dan F1 $82{,}4$ untuk XLM-R-large, dengan pemilihan \textit{epoch} dan ambang abstain pada set validasi yang sama. Analisis error menunjukkan bahwa model non-PLM didominasi oleh \textit{over-abstention} (\texttt{false\_no\_answer}), IndoBERT masih menyisakan kesalahan batas dan penentuan \textit{span}, sedangkan Qwen2.5-14B paling sering gagal akibat \texttt{boundary\_too\_long} karena menjawab dengan frasa lengkap yang melebihi inti jawaban \textit{gold}.
 \end{abstract}
 
 \section{Pendahuluan}
@@ -61,7 +68,7 @@ Diberikan konteks $C = \{c_0, \dots, c_k, \dots, c_{lc}\}$, pertanyaan $Q = \{q_
 
 \subsection{Dataset dan Leaderboard}
 
-~\cite{Zeng2020} menjabarkan beberapa data \textit{open source} beserta taksonomi jenis-jenisnya. Berhubung data MRC pad atugas ini berupa pertanyaan 'Natural' dan jawaban 'Span', ada beberapa dataset yang dapat menjadi refernsi dan perbandingan hasil atau EDA seperti pada Gambar~\ref{fig:zeng_taxonomy}. Selain itu, kami menggunakan \textit{leaderboard} yang dipublikasikan oleh dataset tersebut sebagai target dan inspirasi untuk epngembangan model kami. Sebagai contoh, pada \textit{leaderboard} SQuAD2.0 \footnote{https://rajpurkar.github.io/SQuAD-explorer/}, terlihat bahwa \textit{human-level performance} (HLP) memiliki EM $86{,}831$ dan F1 $89{.}452$ dan terdapat $30$ model yang berhasil melampaui HLP. Hal ini bisa menjadi target \textit{upper-bound} hasil model kami serta inspirasi untuk memperbaiki error pada model kami. Beberapa di antara model yang melampaui HLP sering kali memakai model yang sama seperti ALBERTA dan ELECTRA dan peringkat $10$ teratas \textit{leaderboard} merupakan \textit{ensemble}.
+~\cite{Zeng2020} menjabarkan beberapa data \textit{open source} beserta taksonomi jenis-jenisnya. Berhubung data MRC pada tugas ini berupa pertanyaan 'Natural' dan jawaban 'Span', ada beberapa dataset yang dapat menjadi referensi dan perbandingan hasil atau EDA seperti pada Gambar~\ref{fig:zeng_taxonomy}. Selain itu, kami menggunakan \textit{leaderboard} yang dipublikasikan oleh dataset tersebut sebagai target dan inspirasi untuk pengembangan model kami. Sebagai contoh, pada \textit{leaderboard} SQuAD2.0 \footnote{https://rajpurkar.github.io/SQuAD-explorer/}, terlihat bahwa \textit{human-level performance} (HLP) memiliki EM $86{,}831$ dan F1 $89{.}452$ dan terdapat $30$ model yang berhasil melampaui HLP. Hal ini bisa menjadi target \textit{upper-bound} hasil model kami serta inspirasi untuk memperbaiki error pada model kami. Beberapa di antara model yang melampaui HLP sering kali memakai model yang sama seperti ALBERT dan ELECTRA dan peringkat $10$ teratas \textit{leaderboard} merupakan \textit{ensemble}.
 
 \begin{figure}[t]
   \centering
@@ -118,6 +125,8 @@ Dari $1.631$ konteks dengan tepat dua pertanyaan pada \textit{train}+\textit{dev
 % Each model maps to one experiment folder; its summary.md has architecture, input and prediction details.
 Kami mengembangkan rangkaian model yang mencakup arsitektur \textit{pipeline} maupun \textit{end-to-end}, serta pendekatan \textit{machine learning} tradisional hingga neural, PLM, dan LLM.
 
+\input{selection}
+
 \subsection{Baseline (Eksperimen 01)}
 Tiga \textit{baseline} tanpa pembelajaran digunakan sebagai batas bawah: \texttt{no\_answer} yang selalu memprediksi kosong (memanfaatkan proporsi \textit{unanswerable} dataset), \texttt{sliding\_window} \citep{richardson2013mctest} yang memilih \textit{chunk} kandidat (entitas kapital, angka, atau tanggal) di dalam jendela teks dengan skor tumpang tindih kata berbobot IDF tertinggi, serta \texttt{sliding\_window\_thr} yang menambahkan skor abstain $1 - \text{overlap}$ dengan \textit{threshold} yang di-\textit{tune} pada \textit{dev}.
 
@@ -146,8 +155,10 @@ Kami mengevaluasi LLM secara \textit{off-the-shelf} tanpa \textit{fine-tuning} m
 
 Untuk mengatasi hal tersebut, eksperimen \texttt{07} merancang instruksi khusus \textit{span} MRC berbahasa Indonesia (\texttt{fs\_id}) beserta $7$ demonstrasi beku dari data latih ($4$ \textit{answerable}, $3$ \textit{unanswerable}, berselang-seling) dengan string abstain \texttt{unanswerable}. Evaluasi berjalan dalam urutan pertanyaan tetap yang terstratifikasi berdasarkan \textit{answerability} dan dapat dilanjutkan (\textit{resumable}), sehingga hasil parsial tetap dapat dibandingkan secara adil. Untuk skor abstain, digunakan metode \texttt{seqlogprob} berbasis \textit{teacher forcing}: $\sigma(\log p(\texttt{unanswerable}) - \log p(\text{span terbaik}))$. Model \texttt{Qwen2.5-14B-Instruct} (kuantisasi 4-bit, \textit{greedy decoding}) telah dijalankan pada $1.000$ pertanyaan pertama \textit{official validation}.
 
+\input{aldo_methods}
+
 \section{Pengaturan Eksperimen}
-Evaluasi lokal melaporkan \textbf{Exact Match (EM)} dan \textbf{Token-level F1}, serta HasAns F1 (F1 pada pertanyaan dengan jawaban) dan NoAns accuracy (akurasi abstain pada pertanyaan tanpa jawaban). Evaluator repositori mengubah huruf ke huruf kecil dan menghapus tanda baca serta penanda sitasi \texttt{[n]}. Jika tersedia beberapa jawaban acuan, skor maksimum dipakai. Pada Codabench, kolom peringkat utama adalah rata-rata EM dan Token F1, diikuti EM dan Token F1. Dokumen evaluasi Codabench menyebut penggantian tanda baca dengan spasi, sehingga skor lokal dalam laporan ini dapat berbeda dari skor resmi.
+Evaluasi lokal melaporkan \textbf{Exact Match (EM)} dan \textbf{Token-level F1}, serta HasAns F1 (F1 pada pertanyaan dengan jawaban) dan NoAns accuracy (akurasi abstain pada pertanyaan tanpa jawaban). Evaluator repositori mengubah huruf ke huruf kecil dan menghapus tanda baca serta penanda sitasi \texttt{[n]}. Jika tersedia beberapa jawaban acuan, skor maksimum dipakai. Hasil eksperimen awal menggunakan evaluator tersebut. Tabel~\ref{tab:course} menyajikan penilaian ulang dengan \texttt{scoring\_script.py} dari tim pengajar. Skrip ini menerapkan normalisasi Unicode NFKC, menghapus karakter format tak terlihat serta titik pemisah ribuan, melakukan \textit{casefolding}, mengganti tanda baca dan simbol dengan spasi, lalu merapikan spasi. Skor Codabench adalah rata-rata EM dan F1 token.
 
 Eksperimen utama (\texttt{02}, \texttt{03}, dan \texttt{04}) dijalankan dengan tiga \textit{random seed} ($13$, $42$, dan $87$) dan dilaporkan sebagai rata-rata $\pm$ simpangan baku. \textit{Threshold} abstain (\textit{no-answer}) di-\textit{tune} pada \textit{dev} internal untuk evaluasi \textit{dev} (bersifat optimistis terhadap \textit{dev}) dan diterapkan tanpa perubahan pada \textit{official validation}; sebagai pembanding batas atas, kami juga melaporkan skor dengan \textit{threshold} yang di-\textit{tune} langsung pada \textit{official validation} (skrip \textit{submission} juga mendukung pemilihan ambang berdasarkan EM lokal). Uji signifikansi antarmodel pada \textit{dev} menggunakan \textit{two-sided paired bootstrap} atas skor F1 rata-rata \textit{seed} per pertanyaan. Seluruh eksperimen \texttt{01}--\texttt{03} dijalankan pada CPU lokal, sedangkan \texttt{04}, \texttt{07}, dan \texttt{08} dijalankan pada GPU Kaggle T4 ($16$~GB).
 
@@ -222,6 +233,32 @@ Tanpa \textit{fine-tuning}, \texttt{Qwen2.5-14B-Instruct} 7-\textit{shot} (\text
 
 \paragraph{Konsensus IndoBERT.}
 Dibandingkan dengan \textit{seed}~13, konsensus terlatih menambah $1{,}95$ poin EM (95\% CI $[0{,}80;\,3{,}10]$) dan $1{,}39$ poin F1 (95\% CI $[0{,}38;\,2{,}44]$) pada Tabel~\ref{tab:consensus}. Interval diperoleh dari \textit{paired bootstrap} per paragraf. Perbandingan konsensus terlatih dengan voting belum menunjukkan perbedaan yang jelas ($+0{,}40$ EM, 95\% CI $[-0{,}30;\,1{,}11]$). Kedua konsensus membutuhkan inferensi tiga \textit{checkpoint} dan abstain pada sekitar $49\%$ soal, sedangkan proporsi pertanyaan tanpa jawaban adalah $36\%$.
+
+\subsection{Penilaian ulang dengan skrip resmi}
+Kami mengevaluasi ulang prediksi yang sudah tersimpan untuk $2.003$ pertanyaan validasi. Parameter dan ambang prediksi tetap sama. Tabel~\ref{tab:course} memakai skala $0$--$100$ dan menghitung skor gabungan sebelum pembulatan.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Model dan keputusan & EM & F1 token & Skor gabungan \\
+    \midrule
+    LightGBM, \textit{seed} 13 & 43,83 & 47,36 & 45,60 \\
+    BiDAF-lite, \textit{seed} 13 & 41,49 & 45,00 & 43,24 \\
+    IndoBERT, \textit{seed} 13, ambang F1 & 61,86 & 69,31 & 65,59 \\
+    IndoBERT, \textit{seed} 13, ambang EM & 61,36 & 68,14 & 64,75 \\
+    IndoBERT, voting & 62,91 & 69,59 & 66,25 \\
+    IndoBERT, konsensus terlatih & 63,31 & 69,53 & 66,42 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Skor validasi dengan skrip resmi. Ambang dan regresi dipelajari pada \textit{dev} internal. Dua baris IndoBERT satu \textit{seed} menunjukkan pengaruh tujuan pemilihan ambang.}
+  \label{tab:course}
+\end{table}
+
+Pada prediksi konsensus yang sama, normalisasi resmi menaikkan F1 dari $69{,}32$ menjadi $69{,}53$. Dengan skrip resmi, konsensus terlatih memperoleh keunggulan kecil sebesar $0{,}17$ poin atas voting pada skor gabungan. EM yang lebih tinggi mengimbangi sedikit penurunan F1. Interval kepercayaan pada pembahasan sebelumnya berlaku untuk evaluator awal.
+
+\input{aldo_results}
 
 \section{Analisis Error}
 % Per experiment: experiments/NN-*/analysis/ (outcomes, slices, error samples for manual labels).
@@ -375,6 +412,16 @@ mencapai EM $67{,}4$--$67{,}5$ serta F1 $76{,}6$--$77{,}0$. Kedua aturan dipilih
 angkanya masih optimistis dan perlu diuji pada 1003 pertanyaan \textit{official validation} lainnya sebelum dipakai
 untuk leaderboard.
 
+\subsection{Ketika tipografi dan perhatian mengubah hasil}
+Keempat contoh berikut diambil dari validasi resmi. Kami membandingkan tiga jaringan yang dilatih dengan \textit{seed} yang sama. Untuk memisahkan efek langsung tipografi dari perbedaan bobot antarmodel, kami juga menjalankan jaringan tipografi dengan kedua indikator dinonaktifkan.
+
+\begin{description}
+\item[Keputusan abstain.] Pada \textit{Apa warna bendera Italia ?}, kontrol abstain. Jaringan tipografi menghasilkan jawaban acuan \textit{merah, putih, dan hijau}. Ketika indikator dimatikan, jaringan yang sama kembali abstain. Dalam contoh ini, spasi sebelum tanda tanya membantu meloloskan kandidat yang benar.
+\item[Batas waktu.] Pada \textit{Kapan Perang Dunia I terjadi?}, kontrol dan varian tipografi hanya menjawab \textit{28 Juli 1914}. Varian perhatian residual mencakup rentang lengkap sesuai acuan, \textit{28 Juli 1914 sampai 11 November 1918}. Kesalahan awal terletak pada batas akhir.
+\item[Angka pengecoh.] Pada \textit{berapakah luas provinsi Aceh?}, kontrol menjawab tepat \textit{5.677.081 ha}. Varian tipografi memilih luas lahan industri \textit{3.928 ha}, sedangkan perhatian residual memilih luas perkebunan \textit{800.553 ha}. Semua angka memiliki satuan yang sama. Indikator yang dimatikan tetap menghasilkan angka industri, sehingga kekeliruan ini berasal dari pemilihan kandidat.
+\item[Tipe jawaban.] Pada \textit{Hari apa Telegrafi dibuat pertama kali?}, acuan kosong karena paragraf hanya menyebut tahun. Varian tipografi menjawab \textit{Baron Schilling}, nama yang muncul di dekat kata \textit{membuat}. Kedua indikator bernilai nol. Kegagalan ini menunjukkan bahwa kedekatan dengan verba tidak cukup untuk memastikan tipe jawaban.
+\end{description}
+
 \subsection{Perubahan Jawaban akibat Konsensus}
 Pada pertanyaan tentang sistem politik Afrika Selatan, voting memilih \textit{demokrasi konstitusional dengan sistem tiga tingkat dan institusi kehakiman yang bebas}. Regresi memilih \textit{demokrasi konstitusional}, sesuai batas jawaban acuan. Pada pertanyaan tentang lama pemerintahan Yustinus II, voting sudah menemukan \textit{565 hingga 578} tetapi regresi memilih abstain. Pada pertanyaan warna Makara UI, keluaran regresi \textit{kuning terang} mengambil warna jaket dalam konteks. Informasi warna lambang yang diminta tidak dinyatakan secara spesifik. Konsensus dapat memperbaiki batas jawaban, tetapi tetap dapat salah mengaitkan atribut atau menolak kandidat yang benar.
 
@@ -390,9 +437,9 @@ Perbandingan lintas eksperimen memperlihatkan transisi pola kesalahan yang jelas
 \section{Diskusi dan Kesimpulan}
 Untuk partisi internal yang sama, IndoBERT mengungguli BiDAF sebesar $16{,}93$ poin F1. Pada skrining dengan data latih penuh, \textit{encoder} multilingual mengungguli IndoBERT-base, dengan peningkatan paling besar pada pertanyaan berjawaban untuk XLM-R-large. Kedua perbandingan memakai protokol pelatihan dan seleksi yang berbeda. Sementara itu, perbedaan proporsi pertanyaan tanpa jawaban ($46{,}2\%$ pada \textit{dev}, $36{,}0\%$ pada validasi resmi) menunjukkan pentingnya melaporkan HasAns F1 dan akurasi abstain secara terpisah.
 
-Bias tipografi masih dapat memberi jalan pintas pada model. Hasil Qwen dari $1.000$ pertanyaan belum mencakup seluruh validasi. Kesalahan batas pada IndoBERT dan Qwen serta contoh konteks yang ambigu pada Lampiran~\ref{app:examples} menunjukkan bahwa menemukan kalimat relevan baru menyelesaikan sebagian tugas ekstraksi.
+Penambahan dua ciri tipografi pada BiDAF menaikkan skor gabungan dari $42{,}79$ ke $45{,}13$. Manfaat tersebut bergantung pada kebiasaan penulisan pertanyaan dan perlu diperiksa kembali jika gaya penyuntingan berubah. Hasil Qwen dari $1.000$ pertanyaan belum mencakup seluruh validasi. Kesalahan batas pada IndoBERT dan Qwen serta contoh konteks yang ambigu pada Lampiran~\ref{app:examples} menunjukkan bahwa menemukan kalimat relevan baru menyelesaikan sebagian tugas ekstraksi.
 
-\paragraph{Status evaluasi resmi.} Hasil pada laporan ini berasal dari \textit{dev} dan validasi resmi. Tanggal pembukaan fase \textit{test} pada konfigurasi Codabench adalah 12 Desember 2026 (WIB). Paket prediksi \textit{test} memerlukan berkas pertanyaan tanpa label dari tim pengajar.
+\paragraph{Prediksi pada data uji.} Berkas uji dari tim pengajar memuat $1.935$ pertanyaan dengan ID unik dan tanpa label. Pemeriksaan terhadap data latih internal, \textit{dev}, serta validasi resmi tidak menemukan ID atau teks konteks yang identik dengan data uji. Inferensi lokal mencakup pipeline LightGBM, BiDAF-lite, BiDAF dengan tipografi, dan konsensus terlatih IndoBERT. Setiap berkas prediksi mengikuti urutan ID pada data uji dan memuat potongan literal dari konteks atau jawaban kosong. Skor yang dilaporkan pada Tabel~\ref{tab:course} berasal dari validasi. Penilaian data uji dilakukan di Codabench.
 
 \appendix
 \begin{landscape}
@@ -469,10 +516,10 @@ Bias tipografi masih dapat memberi jalan pintas pada model. Hasil Qwen dari $1.0
 }
 \end{landscape}
 \section{Sumber Eksternal}
-Kami menggunakan data dari tim pengajar untuk pelatihan dan evaluasi lokal. Audit repositori menemukan banyak pasangan pertanyaan dan konteks yang sama dengan IDK-MRC. Korpus eksternal tersebut tidak ditambahkan ke pelatihan untuk menghindari kebocoran. Eksperimen encoder menggunakan IndoBERT, m-BERT, mDeBERTa-v3, XLM-R, NusaBERT, dan IndoBERT-lite. Eksperimen generatif menggunakan Qwen2.5 dan uji terbatas Gemini serta Nemotron. Nama \textit{checkpoint}, versi dependensi, dan konfigurasi tersedia di ringkasan eksperimen, \texttt{pyproject.toml}, dan \texttt{uv.lock}. Implementasi memanfaatkan LightGBM, scikit-learn, PyTorch, dan Hugging Face Transformers.
+Kami menggunakan data dari tim pengajar untuk pelatihan dan evaluasi lokal. Audit repositori menemukan banyak pasangan pertanyaan dan konteks yang sama dengan IDK-MRC. Korpus eksternal tersebut tidak ditambahkan ke pelatihan untuk menghindari kebocoran. Eksperimen encoder menggunakan IndoBERT, m-BERT, mDeBERTa-v3, XLM-R, NusaBERT, dan IndoBERT-lite. Eksperimen generatif menggunakan Qwen2.5 dan uji terbatas Gemini serta Nemotron. Protokol eksperimen 10 mencakup SeaLLMs dan SEA-LION. Nama \textit{checkpoint}, versi dependensi, dan konfigurasi tersedia di ringkasan eksperimen, \texttt{pyproject.toml}, dan \texttt{uv.lock}. Implementasi memanfaatkan LightGBM, scikit-learn, PyTorch, dan Hugging Face Transformers.
 
 \section{Deklarasi Penggunaan AI}
-OpenAI Codex membantu merancang dan mengimplementasikan eksperimen konsensus IndoBERT, memeriksa keluaran terhadap pertanyaan dan konteks, menyiapkan pengemasan prediksi, dan menyunting versi laporan ini. Angka eksperimen konsensus ditarik dari hasil eksekusi pada data validasi dan diperiksa terhadap keluaran evaluator repositori. Deklarasi ini mencatat bantuan pada perubahan tanggal 9 Desember 2026.
+OpenAI Codex membantu merancang dan mengimplementasikan eksperimen konsensus IndoBERT, memeriksa keluaran terhadap pertanyaan dan konteks, menyiapkan pengemasan prediksi, dan menyunting versi laporan ini. Angka eksperimen konsensus ditarik dari hasil eksekusi pada data validasi dan diperiksa terhadap keluaran evaluator repositori. Codex juga membantu menulis kode eksperimen 10, menjalankan eksperimen melalui CLI Kaggle, menelusuri literatur BiDAF dan model regional, menjalankan inferensi data uji, memeriksa format arsip, dan menghitung ulang hasil validasi dengan skrip resmi dari tim pengajar.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

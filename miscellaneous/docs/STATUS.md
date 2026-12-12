@@ -1,3 +1,5 @@
+> **12 December 2026.** See the [current runbook](final_submission.md) and [Aldo’s Kaggle experiments](../../experiments/10-aldo-kaggle/summary.md). The November plan below is historical.
+
 # Status (2026-11-23)
 
 ## Done
