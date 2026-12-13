@@ -68,3 +68,6 @@ experiments/15-confidence/out/
 experiments/16-cached-xlmr/out/
 experiments/17-robustness/out/
 experiments/16-cached-xlmr/build/
+
+experiments/18-xlmr-seeds/out/
+experiments/18-xlmr-seeds/build/
