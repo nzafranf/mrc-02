@@ -239,3 +239,23 @@ for pool in 'large transfer xlmr' 'large transfer xlmr mmbert'; do
     .venv/bin/python -B "$e/compare.py" --selected "$e/out/zero_${pool// /_}_official_val.jsonl"
 done
 ~~~
+
+## Partial fine-tuning of the large QA reader
+
+[Private CPU run](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-adapt)
+completed four epochs. The best dev epoch was the fourth. The [individual model](comparison_adapt.json)
+reached 81.84 released validation F1. Combining it with three IndoBERTs and the
+two frozen readers gave [83.26](comparison_zero_large_adapt.json). Adding it to
+the full eight-reader configuration above gave [83.93 F1 and 76.14 EM](comparison_zero_large_transfer_xlmr_mmbert_adapt.json).
+The dev folds chose the support features for both decisions. This is our best observed
+result with thresholds and verifier weights fitted entirely on internal dev. The
+architecture comparisons still reuse official validation. The nine-reader procedure
+reaches 83.74 on the repository scorer. It is expensive to deploy compared with
+the full-data reader in experiment 14.
+
+~~~sh
+e=experiments/13-span-scoring
+.venv/bin/python -B "$e/score_spans.py" --extra large transfer xlmr mmbert adapt --dev-only
+.venv/bin/python -B "$e/score_spans.py" --extra large transfer xlmr mmbert adapt
+.venv/bin/python -B "$e/compare.py" --selected "$e/out/zero_large_transfer_xlmr_mmbert_adapt_official_val.jsonl"
+~~~
