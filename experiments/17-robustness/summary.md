@@ -28,3 +28,28 @@ a reader's confidence is reliable under a change of domain. Our task and metric 
    inner folds by mean token F1 over the three views. Compare to unmodified validation
    F1 separately. Results are exploratory because of prior validation analysis. All
    models use only original text when applied to the unlabeled file.
+
+## Observations
+
+Use the GPU output downloaded in [experiment 16](../16-cached-xlmr/summary.md).
+
+~~~sh
+.venv/bin/python -B experiments/17-robustness/evaluate_views.py --val-dir experiments/16-cached-xlmr/out/replication/robust
+~~~
+
+[Held-out F1](metrics.json) in percent. Flips count changes between a blank and
+a nonempty answer when adding the prefix and normalizing the question.
+
+| System | Original | Normalized | With prefix | Flips |
+|---|---:|---:|---:|---:|
+| Frozen | 70.85 | 70.29 | 69.46 | 100 |
+| Adapted | 81.36 | 80.46 | 72.26 | 373 |
+| Mixed logits | 80.98 | 79.98 | 75.68 | 238 |
+| Verifier with typography | 81.29 | 80.13 | 71.82 | 375 |
+| Verifier without typography | 81.50 | 80.41 | 72.32 | 361 |
+| Augmented verifier without typography | 80.91 | 80.20 | 78.48 | 195 |
+
+The inner procedure chose augmentation in all five folds. It recovered 6.17 F1 points
+relative to the plain verifier under the prefix intervention but lost 0.60 on the original
+questions. The extra style indicators did not improve the plain verifier here. A fixed
+prefix probes one perturbation and does not establish performance on unseen questions.

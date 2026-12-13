@@ -1,0 +1,51 @@
+{
+  "readers": [
+    "seed13",
+    "seed42",
+    "seed87",
+    "zero",
+    "large",
+    "transfer",
+    "xlmr"
+  ],
+  "scorers": [
+    "zero",
+    "large"
+  ],
+  "oof_f1": {
+    "verifier": 0.8539069268338965,
+    "style": 0.8554400377767978,
+    "style_gate": 0.8565542804195193,
+    "support": 0.8552450273078146,
+    "support_gate": 0.856359269950536
+  },
+  "selected": "style_gate",
+  "scores": {
+    "exact_match": 0.7428856714927609,
+    "token_f1": 0.81739375010576,
+    "score": 0.7801397107992605,
+    "has_ans_count": 1282,
+    "has_ans_exact_match": 0.6372854914196567,
+    "has_ans_token_f1": 0.7536970994242086,
+    "no_ans_count": 721,
+    "no_ans_exact_match": 0.9306518723994452,
+    "no_ans_token_f1": 0.9306518723994452
+  },
+  "errors": {
+    "false_abstentions": 109,
+    "false_answers": 50,
+    "wrong_span": 97,
+    "partial": 259,
+    "correct": 1488
+  },
+  "vs_rank": {
+    "delta_f1": 0.07506371229537248,
+    "ci95": [
+      0.05959016155343684,
+      0.09015124010006319
+    ],
+    "improved": 318,
+    "worse": 113
+  },
+  "oracle": 0.9493354269344175
+}

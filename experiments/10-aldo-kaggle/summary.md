@@ -139,3 +139,12 @@ absent. Leave the flag out for read-only monitoring.
 ~~~sh
 .venv/bin/python -Bu experiments/10-aldo-kaggle/collect.py transfer mmbert adapt confidence xlmr sea
 ~~~
+
+## Completed XLM-R-large run
+
+[GPU version 4](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-xlmr/version/4)
+trained all layers on the 6,435 internal training questions. Epoch 3 was selected
+on internal dev. The [validation scores](runs/xlmr/metrics.json) on 2,003 questions
+are 72.79 EM and 80.57 F1. [Logistic calibration](runs/xlmr/calibration.json)
+using the span margin alone scored 80.55 F1. Adding typography yielded 80.80.
+The gain is small. Experiment 17 shows why style changes deserve separate testing.

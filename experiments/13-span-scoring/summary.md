@@ -213,3 +213,29 @@ uv run --no-sync --with protobuf python -B experiments/04-plm-indobert/plm_qa.py
 
 All 1,935 local predictions passed the released parser, order and grounding checks.
 There are 934 empty answers. No score is available on the unlabeled file.
+
+## Additional readers on the internal split
+
+For [mmBERT-base](../11-f1-verifier/metrics_mmbert.json) we updated the last 16 blocks
+and QA head (80.8M of 307.5M parameters) on Kaggle CPU. Four epochs of AdamW at 3e-5
+and effective batch 16 gave 79.78 released validation F1 with the dev threshold. This
+adds a different multilingual token representation to the XLM-R and IndoBERT pool.
+The three-epoch general XLM-R-large from experiment 10 scored 80.57 alone. Adding it to
+the six-reader pool gave [81.74](comparison_zero_large_transfer_xlmr.json). Including
+mmBERT as well reached [82.81](comparison_zero_large_transfer_xlmr_mmbert.json), with
+74.79 EM and 78.80 mean. These are exploratory comparisons of independently calibrated
+systems. Method selection used the same grouped internal dev folds each time.
+
+~~~sh
+e=experiments/13-span-scoring
+.venv/bin/python -B experiments/11-f1-verifier/transfer_eval.py mmbert
+.venv/bin/python -B "$e/compare.py" --reader mmbert
+.venv/bin/python -B "$e/compare.py" --reader xlmr
+for pool in 'large transfer xlmr' 'large transfer xlmr mmbert'; do
+    # In bash, pass one argument per reader
+    read -ra extra <<< "$pool"
+    .venv/bin/python -B "$e/score_spans.py" --extra "${extra[@]}" --dev-only
+    .venv/bin/python -B "$e/score_spans.py" --extra "${extra[@]}"
+    .venv/bin/python -B "$e/compare.py" --selected "$e/out/zero_${pool// /_}_official_val.jsonl"
+done
+~~~

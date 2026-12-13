@@ -63,10 +63,13 @@ def statistics(rows, gold, pred, ref):
 
 
 def main():
+    global OUT
     parser = argparse.ArgumentParser()
     parser.add_argument("--check-only", action="store_true", help="dry-run using only preexisting readers")
     parser.add_argument("--historical", action="store_true", help="also reproduce the 08 evaluation procedure")
+    parser.add_argument("--run-dir", type=Path, default=OUT, help="Directory containing a single complete run")
     a = parser.parse_args()
+    OUT = a.run_dir.resolve()
     if a.check_only and a.historical:
         parser.error("No historical score for a dry-run")
     path = DATA / "official_val.jsonl"
@@ -95,7 +98,7 @@ def main():
     extra, stats = ensembles(rows, folds, groups, readers)
     outputs.update(extra)
     reference = {i: p["pred"] for i, p in load_preds(REFERENCE).items()}
-    report = dict(readers=readers, n=len(rows), n_groups=len(set(groups)),
+    report = dict(device=cfg["device"] if not a.check_only else None, readers=readers, n=len(rows), n_groups=len(set(groups)),
                   calibration=details, ensemble=stats, scores={})
     for name, pred in outputs.items():
         m = statistics(rows, gold, pred, reference)

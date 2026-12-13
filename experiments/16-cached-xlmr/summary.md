@@ -81,3 +81,22 @@ when reading back the actual CUDA run.
 # Launch manually only if the GPU queue manager is not already handling this job.
 kaggle kernels push -p experiments/16-cached-xlmr/build
 ~~~
+
+## Completed GPU run
+
+[Private job](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-cached) and
+[metrics](metrics.json). The frozen reader scored 70.85 F1. Selecting one epoch inside
+each calibration fold yielded 82.02 and averaging weights yielded 81.36. In this run the
+last epoch still improved, so averaging in earlier checkpoints may hurt. The original
+historical procedure selected epoch 5 with repository F1 82.20 on its calibration data.
+
+The nested combination scored 83.05, compared with 79.16 for the corresponding five-reader
+control. The paired increase is 3.89 points (95% interval 2.69 to 5.07). It still falls
+short of experiment 14 with all layers updated. The two training schedules also differ
+in duration, so this is an operational comparison.
+
+~~~sh
+e=experiments/16-cached-xlmr
+kaggle kernels output aldofhrzy/pbm-mrc-aldo-cached --page-size 100 --file-pattern '.*\.(json|jsonl|npz|txt)$' -p "$e/out/replication"
+.venv/bin/python -B "$e/assess.py" --run-dir "$e/out/replication/cached" --historical
+~~~

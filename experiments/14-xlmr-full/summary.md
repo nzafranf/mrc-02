@@ -56,3 +56,35 @@ The offline check uses a tiny random BERT to verify arithmetic averaging, per-ep
 and exact prediction recovery for both saved checkpoints. It does not test GPU memory or
 predict XLM-R-large quality. The launcher checks input hashes before training. No command
 sends predictions to any competition.
+
+## Results on the 2,003 validation questions
+
+[Private GPU version 2](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-full/version/2)
+completed both readers. [Per-fold choices and scores](metrics_general_squad.json) give the
+following percentages. The first three metrics use the course script. The last column applies
+the original evaluator to exactly the same predictions.
+
+| Reader | EM | F1 | Mean | Repository F1 |
+|---|---:|---:|---:|---:|
+| General, selected epoch | 75.44 | 82.95 | 79.19 | 82.82 |
+| General, average | 75.54 | 83.00 | 79.27 | 82.84 |
+| SQuAD2, selected epoch | 75.89 | 83.75 | 79.82 | 83.57 |
+| SQuAD2, average | **77.28** | **84.78** | **81.03** | **84.53** |
+| Two averages with verifier | 77.13 | 84.36 | 80.75 | 84.09 |
+
+Run `.venv/bin/python -B experiments/14-xlmr-full/contrasts.py` after evaluate.py to
+reproduce the [matched comparisons and error counts](contrasts.json). Relative to
+the general average, the SQuAD2 average improves F1 by 1.78 points (95% paired interval
+0.64 to 2.91). Relative to the SQuAD2 selected epoch, the difference is 1.04 points
+(0.25 to 1.82). These use 5,000 bootstrap draws of contexts, conditional on the predictions.
+The difference from the two-reader verifier is inconclusive (+0.42, −0.18 to +1.02).
+We prefer the single averaged reader for replication. F1 on the 169 questions of at
+least 60 characters is 83.82, versus 84.87 on the 1,834 shorter questions. This is a
+descriptive subgroup analysis. We do not assume the test score will match it.
+
+For a historical comparison only, the original evaluator with epoch and threshold tuned
+on all validation data gives 82.92 (general, epoch 8) and 84.62 (SQuAD2, epoch 6) versus
+82.41 in experiment 08. The difference of 2.21 points includes a change in seed. Fitting
+the released F1 threshold to all validation examples for the fixed SQuAD2 average gives
+0.8020172 and an in-sample 85.05 F1. Do not report this as held-out performance.
+[Experiment 18](../18-xlmr-seeds/summary.md) tests the same schedule across seeds.
