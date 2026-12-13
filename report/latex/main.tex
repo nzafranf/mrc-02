@@ -49,7 +49,7 @@ Fernando Lawrence}
 \maketitle
 
 \begin{abstract}
-Kami membandingkan sistem pemahaman bacaan bahasa Indonesia yang harus menyalin jawaban dari paragraf atau mengosongkannya bila bukti tidak cukup. Pada $2.003$ soal validasi resmi, dua indikator tipografi menaikkan rerata EM dan F1 BiDAF sebesar $2{,}34$ poin. Manfaatnya lebih kecil pada XLM-R-large. Dengan $6.435$ soal latih dan $803$ soal kalibrasi internal, gabungan sembilan pembaca mencapai F1 $83{,}93$. Kami kemudian melatih XLM-R-large pada seluruh $8.042$ soal latih dengan inisialisasi SQuAD~2.0 dan merata-ratakan bobot tujuh \textit{epoch} terakhir. Dengan ambang yang dikalibrasi silang menurut paragraf, satu model ini mencapai EM $77{,}28$ dan F1 $84{,}78$ menurut skrip pengajar. Pada jadwal yang sama, inisialisasi SQuAD~2.0 menaikkan F1 sebesar $1{,}78$ poin dibanding inisialisasi umum. Uji perubahan bentuk pertanyaan memperlihatkan bahwa instruksi tambahan dapat mengubah keputusan menjawab meskipun isi paragraf tetap. Pemilihan model menggunakan hasil validasi berulang sehingga skor ini masih bersifat eksploratif.
+Kami membandingkan sistem pemahaman bacaan bahasa Indonesia yang harus menyalin jawaban dari paragraf atau mengosongkannya bila bukti tidak cukup. Pada $2.003$ soal validasi resmi, dua indikator tipografi menaikkan rerata EM dan F1 BiDAF sebesar $2{,}34$ poin. Manfaatnya lebih kecil pada XLM-R-large. Dengan $6.435$ soal latih dan $803$ soal kalibrasi internal, gabungan sembilan pembaca mencapai F1 $83{,}93$. Kami kemudian melatih XLM-R-large pada seluruh $8.042$ soal latih dengan inisialisasi SQuAD~2.0 dan merata-ratakan bobot tujuh \textit{epoch} terakhir. Dengan ambang yang dikalibrasi silang menurut paragraf, satu model ini mencapai EM $77{,}28$ dan F1 $84{,}78$ menurut skrip pengajar. Pada jadwal yang sama, inisialisasi SQuAD~2.0 menaikkan F1 sebesar $1{,}78$ poin dibanding inisialisasi umum. Rata-rata logit tiga \textit{seed} mencapai F1 $85{,}55$ dan EM $78{,}23$. Uji perubahan bentuk pertanyaan memperlihatkan bahwa instruksi tambahan dapat mengubah keputusan menjawab meskipun isi paragraf tetap. Pemilihan model menggunakan hasil validasi berulang sehingga skor ini masih bersifat eksploratif.
 \end{abstract}
 
 \section{Pendahuluan}
@@ -264,6 +264,7 @@ Pada prediksi konsensus yang sama, normalisasi resmi menaikkan F1 dari $69{,}32$
 \input{cross_scoring}
 \input{transfer}
 \input{full_training}
+\input{replication}
 
 \section{Analisis Error}
 % Per experiment: experiments/NN-*/analysis/ (outcomes, slices, error samples for manual labels).
@@ -440,13 +441,13 @@ Perbandingan lintas eksperimen memperlihatkan transisi pola kesalahan yang jelas
 \end{itemize}
 
 \section{Diskusi dan Kesimpulan}
-Pada \textit{dev} internal, IndoBERT mengungguli BiDAF sebesar $16{,}93$ poin F1. XLM-R-large memimpin skrining dengan data latih penuh, tetapi pemilihan \textit{epoch} dan ambang memakai validasi yang sama. Hasil Qwen mencakup separuh validasi. Kedua hasil perlu ditafsirkan sesuai protokol masing-masing.
-
-Pada validasi resmi, dua ciri tipografi menaikkan skor gabungan BiDAF dari $42{,}79$ ke $45{,}13$. Verifikasi berbobot menaikkan F1 IndoBERT dari $69{,}53$ ke $71{,}77$. Kandidat tambahan XLM-R-base meningkatkan F1 menjadi $73{,}93$. Pemeringkatan berpasangan mencapai $74{,}23$, tetapi interval kenaikan F1 masih mencakup nol. Penambahan XLM-R-large dengan penilaian silang menghasilkan F1 $78{,}64$. Pemilihan berbasis risiko Bayes mencapai $78{,}66$ dengan penurunan EM. Penambahan XLM-R-base yang dilatih pada data internal menghasilkan F1 $80{,}59$ dan EM $73{,}34$ dengan penilai resmi. Perbaikan terutama terjadi pada soal berjawaban. Manfaat tipografi dapat berubah jika pertanyaan disunting secara seragam.
+Pada \textit{dev} internal, IndoBERT mengungguli BiDAF sebesar $16{,}93$ poin F1. Dua ciri tipografi menaikkan skor gabungan BiDAF dari $42{,}79$ ke $45{,}13$ pada validasi resmi. Namun, perubahan cara penulisan dapat melemahkan manfaatnya. Dengan kalibrasi pada \textit{dev} internal, verifikasi berbobot menaikkan F1 IndoBERT dari $69{,}53$ ke $71{,}77$ dan gabungan sembilan pembaca meraih $83{,}93$.
 
 Pada data latih penuh, XLM-R-large dengan inisialisasi SQuAD2 dan rata-rata bobot mencapai F1 $84{,}78$ pada validasi resmi. Dibandingkan model umum dengan satu \textit{epoch} terpilih, jumlah jawaban yang salah tanpa irisan token berkurang dari 105 menjadi 86 dan jumlah jawaban yang hanya cocok sebagian turun dari 263 menjadi 253. Keduanya keliru mengosongkan 69 soal berjawaban. Perbaikan terutama muncul pada pemilihan potongan teks.
 
-\paragraph{Prediksi uji.} Tidak ada ID atau konteks yang identik antara $1.935$ soal uji dan partisi latih internal, \textit{dev}, maupun validasi resmi. Prediksi lokal LightGBM, BiDAF dan IndoBERT mengikuti urutan ID uji dan berisi potongan literal atau jawaban kosong. Median panjang pertanyaan naik dari 38 karakter pada validasi menjadi 60 pada uji. Sebanyak $169/2.003$ pertanyaan validasi dan $976/1.935$ pertanyaan uji memiliki sedikitnya 60 karakter. Karena distribusi masukan berubah, hasil validasi perlu ditafsirkan secara hati-hati. Kami tidak menggunakan label uji atau mengirim prediksi ke kompetisi dalam rangkaian eksperimen ini.
+Kami memilih rata-rata logit tiga pembaca XLM-R-large SQuAD2 dengan kalibrasi silang (F1 $85{,}55$ dan rerata EM serta F1 $81{,}89$). Kenaikan terhadap satu pembaca masih kecil dan belum meyakinkan secara statistik. Prioritas perbaikan berikutnya adalah penentuan batas pada 251 jawaban yang hanya cocok sebagian.
+
+\paragraph{Prediksi uji.} Tidak ada ID atau konteks yang identik antara $1.935$ soal uji dan partisi latih internal, \textit{dev}, maupun validasi resmi. Prediksi lokal LightGBM, BiDAF, IndoBERT dan XLM-R mengikuti urutan ID uji dan berisi potongan literal atau jawaban kosong. Median panjang pertanyaan naik dari 38 karakter pada validasi menjadi 60 pada uji. Sebanyak $169/2.003$ pertanyaan validasi dan $976/1.935$ pertanyaan uji memiliki sedikitnya 60 karakter. Karena distribusi masukan berubah, hasil validasi perlu ditafsirkan secara hati-hati. Kami tidak menggunakan label uji atau mengirim prediksi ke kompetisi dalam rangkaian eksperimen ini.
 
 \appendix
 \begin{landscape}

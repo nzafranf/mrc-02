@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from compare_seeds import align, MODELS, postprocess, select
+from compare_seeds import align, check_decode, MODELS, postprocess, select
 
 
 class TestAlignment(unittest.TestCase):
@@ -31,6 +31,20 @@ class TestAlignment(unittest.TestCase):
         pred = postprocess(self.rows, feats, avg[:, :, 0], avg[:, :, 1])
         self.assertEqual(pred["a"]["pred"], "dua")
         self.assertEqual(pred["b"]["na_prob"], -9.0)
+
+    def test_tied_spans_only(self):
+        feats, _ = align(self.rows, {"a": self.a})
+        self.z[0, 2] = 3
+        pred = postprocess(self.rows, feats, self.z[:, :, 0], self.z[:, :, 1])
+        alt = "dua" if pred["a"]["pred"] == "satu" else "satu"
+        orig = dict(pred, a=dict(pred["a"], pred=alt, start_char=5 if alt == "dua" else 0))
+        self.assertEqual(check_decode(self.rows, feats, self.z, pred, orig), 1)
+        orig["a"]["score"] -= 1
+        with self.assertRaises(ValueError):
+            check_decode(self.rows, feats, self.z, pred, orig)
+        orig["a"].update(score=pred["a"]["score"], pred="atu", start_char=1)
+        with self.assertRaises(ValueError):
+            check_decode(self.rows, feats, self.z, pred, orig)
 
     def test_reject(self):
         changed = self.data["offsets"].copy()

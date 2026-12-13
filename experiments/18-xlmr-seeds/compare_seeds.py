@@ -48,6 +48,39 @@ def align(rows, files):
     return feats, scores
 
 
+def check_decode(rows, feats, z, pred, original):
+    # Different NumPy versions can order equal start/end logits differently.
+    # Accept a different proposal only if the archived one also attains the maximum.
+    if set(pred) != set(original):
+        raise ValueError("Missing decoded IDs")
+    ties = 0
+    for ex, row in enumerate(rows):
+        a, b = pred[row["id"]], original[row["id"]]
+        if a["score"] != b["score"] or a["na_prob"] != b["na_prob"]:
+            raise ValueError("Changed span score or null margin")
+        start, t = b["start_char"], b["pred"]
+        if (start, t) == (a["start_char"], a["pred"]):
+            continue
+        if not t or start < 0 or row["context"][start:start+len(t)] != t:
+            raise ValueError("Archived span not grounded")
+        tied = False
+        for n, f in enumerate(feats):
+            if f["ex"] != ex:
+                continue
+            offsets = f["offsets"]
+            for j, pair in enumerate(offsets):
+                if pair is None or pair[0] != start:
+                    continue
+                for k in range(j, min(j+30, len(offsets))):
+                    if (offsets[k] and offsets[k][1] == start + len(t) and
+                            float(z[n, j, 0] + z[n, k, 1]) == a["score"]):
+                        tied = True
+        if not tied:
+            raise ValueError("Unexplained change in decoded answer")
+        ties += 1
+    return ties
+
+
 def prepare(rows, split, keys):
     archives = {k: OUT / k / "archive" for k in keys}
     feats, scores = align(rows, {k: v / f"{split}.npz" for k, v in archives.items()})
@@ -58,9 +91,8 @@ def prepare(rows, split, keys):
         pred = postprocess(rows, feats, z[:, :, 0], z[:, :, 1])
         if key in archives:
             original = load_preds(archives[key] / f"preds_{split}.jsonl")
-            if set(pred) != set(original) or any(
-                    p[f] != original[i][f] for i, p in pred.items() for f in p):
-                raise ValueError(f"Decoding discrepancy for {key}")
+            ties = check_decode(rows, feats, z, pred, original)
+            print(key, split, "equivalent ties", ties)
         texts, margins, raw = [], [], []
         for r in rows:
             p = pred[r["id"]]

@@ -247,7 +247,7 @@ completed four epochs. The best dev epoch was the fourth. The [individual model]
 reached 81.84 released validation F1. Combining it with three IndoBERTs and the
 two frozen readers gave [83.26](comparison_zero_large_adapt.json). Adding it to
 the full eight-reader configuration above gave [83.93 F1 and 76.14 EM](comparison_zero_large_transfer_xlmr_mmbert_adapt.json).
-The dev folds chose the support features for both decisions. This is our best observed
+The dev folds chose cross-reader support for ranking with the original answerability gate. This is our best observed
 result with thresholds and verifier weights fitted entirely on internal dev. The
 architecture comparisons still reuse official validation. The nine-reader procedure
 reaches 83.74 on the repository scorer. It is expensive to deploy compared with
