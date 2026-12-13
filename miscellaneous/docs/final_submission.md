@@ -5,6 +5,30 @@ The teaching team's 11 December announcement sets the Codabench Test Phase deadl
 30 December for the report and source. The final deliverable format is pending Addendum 2.
 
 **Local preparation only. Do not submit to Codabench or any other competition.** Each ZIP contains one file named `submission.csv` at its root.
+
+## Recommended local prediction
+
+[Experiment 18](../../experiments/18-xlmr-seeds/summary.md) combines three independent
+XLM-R-large SQuAD2 runs using the mean start and end logits. Use the local archive
+`experiments/global/submissions/official_test/aldo/xlmr_squad_mean.zip`. The course parser
+accepted all 1,935 ordered IDs. There are 1,317 literal answers and 618 blanks. The
+seed 42 fallback is `xlmr_squad_seed42.zip`, with 676 blanks. The ensemble counts as
+one family. The individual runs used private Kaggle GPUs and test inference stayed local.
+
+| Validation protocol on 2,003 questions | EM (%) | F1 (%) | Mean (%) |
+|---|---:|---:|---:|
+| Nine readers, internal dev calibration | 76.14 | 83.93 | 80.03 |
+| XLM-R-large SQuAD2, seed 42, grouped calibration | 77.28 | 84.78 | 81.03 |
+| Three-seed mean, fixed zero threshold | 78.28 | 85.50 | 81.89 |
+| Three-seed mean, grouped calibration | 78.23 | 85.55 | 81.89 |
+
+These are released-scorer validation results. For grouped calibration, thresholds
+were fitted on four folds and scored on the fifth. The threshold used on unlabeled
+data was refitted to the full validation set. The architecture comparisons used the
+same validation questions multiple times. Test performance is unknown.
+
+## Earlier family-specific candidates
+
 The three single-family candidates are `lightgbm.zip` (02), `bidaf_f1.zip` (10 + 11), and
 `indobert_f1_per_seed.zip` (04 + 11). Each represents a different family. The latter two are selected
 using grouped internal dev token F1. See [experiment 11](../../experiments/11-f1-verifier/summary.md)
