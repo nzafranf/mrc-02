@@ -1,0 +1,29 @@
+\subsection{Penilaian silang oleh XLM-R-large (eksperimen 13)}
+\label{sec:cross}
+Bisakah pembaca membantu menilai jawaban yang diusulkan model lain? Terinspirasi oleh agregasi jawaban \citet{zhu2022aggregation}, kami membandingkan skor potongan yang sama menurut dua ukuran XLM-R yang telah dilatih pada SQuAD~2.0 \citep{deepsetxlmr,deepsetlarge}. Kedua model dibekukan. XLM-R-large pada eksperimen ini berbeda dari model eksperimen~08 yang dilatih pada seluruh data latih mata kuliah.
+
+\paragraph{Bukti untuk setiap potongan.}
+Untuk setiap kandidat dari tiga IndoBERT serta XLM-R-base dan XLM-R-large, kami memetakan posisi karakter ke token masing-masing XLM-R. Jika potongan muncul dalam beberapa jendela, kami mengambil jumlah logit awal dan akhir tertinggi dengan syarat keduanya berasal dari jendela yang sama. Fitur tambahan mengukur selisih terhadap skor potongan terbaik pembaca, selisih terhadap skor jawaban kosong, dan kecocokan persis batas token dengan batas karakter. Pemeringkat tetap mengembalikan teks asli.
+
+Lima lipatan \textit{dev} memilih penggunaan bukti ini untuk keputusan menjawab sekaligus pemeringkatan. F1 lipatan mencapai $82{,}58$, dibandingkan $82{,}11$ tanpa bukti tambahan untuk lima pembaca yang sama. Angka ini adalah hasil internal dan tidak dapat dibandingkan langsung dengan F1 validasi eksperimen~08.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Konfigurasi & EM validasi & F1 validasi & Rerata \\
+\midrule
+XLM-R-large beku, ambang dari \textit{dev} & 61,26 & 70,11 & 65,68 \\
+Empat pembaca, pemeringkat eksperimen 12 & 66,70 & 74,23 & 70,47 \\
+Lima pembaca, penilaian silang & \textbf{71,34} & 78,64 & \textbf{74,99} \\
+\rowcolor{paperblue}Penilaian silang dan risiko Bayes minimum & 71,04 & \textbf{78,66} & 74,85 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Penambahan XLM-R-large disertai penilaian silang memperbaiki F1 pada $221$ soal dan menurunkannya pada $109$ soal. Kenaikan rata-rata terhadap eksperimen~12 adalah $4{,}40$ poin dengan interval 95\% $[3{,}08;\,5{,}76]$. Jumlah soal berjawaban yang dikosongkan turun dari $188$ menjadi $137$, dan jumlah potongan dengan F1 nol pada soal berjawaban turun dari $148$ menjadi $110$. Pada pertanyaan tentang awal pemerintahan Gugghiermu~I, model mengganti \textit{7 Mei 1166} dengan \textit{1154} sesuai acuan. Namun pada pertanyaan tentang penetap Konvensi Jenewa, model mengosongkan jawaban yang sebelumnya benar, \textit{Henry Dunant}.
+
+\paragraph{Risiko Bayes minimum.}
+Kami mengadaptasi prinsip \citet{heineman2024mbr} untuk memilih potongan dengan perkiraan F1 tertinggi. Untuk setiap soal yang dijawab, pemeringkat mengusulkan satu potongan dan XLM-R-large menyediakan hingga 20 alternatif. Distribusi acuan perkiraan memberi bobot $0{,}5$ pada potongan pemeringkat dan membagi sisanya menurut \textit{softmax} skor alternatif dengan suhu satu. Parameter dipilih dari lipatan \textit{dev}. F1 validasi naik $0{,}02$ poin (interval 95\% $[-0{,}08;\,0{,}15]$), sedangkan EM turun $0{,}30$ poin. Peningkatan F1 ini belum meyakinkan.
+
+Dengan evaluator lama, keluaran yang sama mendapat F1 $78{,}42$. Selisih terhadap angka historis $82{,}41$ terdiri dari $3{,}64$ poin pada soal berjawaban dan $0{,}35$ poin pada soal tanpa jawaban. Perbedaan data latih dan prosedur pemilihan model membatasi interpretasi selisih tersebut.

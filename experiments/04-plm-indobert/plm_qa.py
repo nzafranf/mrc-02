@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from transformers import AutoModelForQuestionAnswering, AutoTokenizer
+from transformers import AutoConfig, AutoModelForQuestionAnswering, AutoTokenizer
 
 from mrc.evaluate import best_na_threshold, evaluate, load_jsonl, normalize_answer
 
@@ -223,12 +223,22 @@ def write_preds(preds: dict, rows, path: Path):
 def build_model(args):
     # float32 master weights: transformers 5 keeps a checkpoint's stored dtype (mdeberta-v3-base is stored in fp16),
     # and GradScaler cannot unscale fp16 gradients. fp16 compute still comes from autocast.
-    model = AutoModelForQuestionAnswering.from_pretrained(args.model_name, num_labels=2, dtype=torch.float32)
+    model = AutoModelForQuestionAnswering.from_pretrained(args.model_name, num_labels=2, dtype=torch.float32,
+                                                         revision=getattr(args, "revision", None) or "main")
     if args.lora:
         from peft import LoraConfig, TaskType, get_peft_model
         cfg = LoraConfig(task_type=TaskType.QUESTION_ANS, r=args.lora_r, lora_alpha=2 * args.lora_r,
                          lora_dropout=0.1, target_modules=["query", "value"])
         model = get_peft_model(model, cfg)  # qa_outputs head stays trainable (modules_to_save)
+    elif getattr(args, "unfreeze_last", None):
+        base = model.base_model
+        layers = base.layers if hasattr(base, "layers") else base.encoder.layer
+        if not 1 <= args.unfreeze_last <= len(layers):
+            raise ValueError("Invalid trainable layer count")
+        base.requires_grad_(False)
+        layers[-args.unfreeze_last:].requires_grad_(True)
+        if hasattr(base, "final_norm"):
+            base.final_norm.requires_grad_(True)
     elif args.freeze_encoder:
         for n, p in model.named_parameters():
             p.requires_grad = n.startswith("qa_outputs")
@@ -238,6 +248,17 @@ def build_model(args):
 def trainable_state(model) -> dict:
     names = {n for n, p in model.named_parameters() if p.requires_grad}
     return {k: v.detach().cpu().clone() for k, v in model.state_dict().items() if k in names}
+
+
+def update_average(model, average, count):
+    """Online arithmetic mean over trainable weights, held on CPU for the full-data runs."""
+    if count == 1:
+        return trainable_state(model)
+    with torch.no_grad():
+        for name, param in model.named_parameters():
+            if param.requires_grad:
+                average[name].lerp_(param.detach().cpu(), 1.0 / count)
+    return average
 
 
 def main():
@@ -265,8 +286,12 @@ def main():
     ap.add_argument("--max-train-samples", type=int, default=None)
     ap.add_argument("--max-eval-samples", type=int, default=None)
     ap.add_argument("--freeze-encoder", action="store_true")
+    ap.add_argument("--unfreeze-last", type=int, help="train the QA head and the last N encoder blocks")
+    ap.add_argument("--bucket-by-length", action="store_true", help="shuffle batches of similar-length sequences")
+    ap.add_argument("--revision", help="pin a Hugging Face model and tokenizer revision")
     ap.add_argument("--lora", action="store_true")
     ap.add_argument("--lora-r", type=int, default=8)
+    ap.add_argument("--average-from", type=int, help="average checkpoints from this epoch and record each epoch's predictions")
     ap.add_argument("--save-checkpoint", action="store_true")
     ap.add_argument("--also-predict", "--predict-file", dest="also_predict", nargs="+", action="extend", default=[],
                     help="after training, predict these split files with the best epoch and write "
@@ -278,6 +303,10 @@ def main():
     ap.add_argument("--out", default=None, help="predict-only: output preds jsonl")
     ap.add_argument("--check-offsets", action="store_true")
     args = ap.parse_args()
+    if sum((args.freeze_encoder, args.lora, args.unfreeze_last is not None)) > 1:
+        ap.error("choose only one encoder adaptation mode")
+    if args.unfreeze_last is not None and args.unfreeze_last <= 0:
+        ap.error("--unfreeze-last must be positive")
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     random.seed(args.seed)
@@ -290,7 +319,7 @@ def main():
         raise SystemExit("--device mps requested but MPS is unavailable")
 
     if args.check_offsets:
-        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True)
+        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, revision=args.revision or "main")
         rows = load_jsonl(ROOT / args.train_file)
         r = check_offsets(tok, rows, args.max_len, args.doc_stride)
         r["model"] = args.model_name
@@ -300,11 +329,21 @@ def main():
     if args.predict_only:
         ck = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
         for k, v in ck["args"].items():
-            if k in ("model_name", "lora", "lora_r", "freeze_encoder", "max_len", "doc_stride"):
+            if k in ("model_name", "lora", "lora_r", "freeze_encoder", "max_len", "doc_stride", "unfreeze_last", "revision"):
                 setattr(args, k, v)
-        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True)
-        model = build_model(args)
-        model.load_state_dict(ck["state"], strict=False)
+        tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, revision=args.revision or "main")
+        if args.lora or args.freeze_encoder or args.unfreeze_last:
+            model = build_model(args)
+            if args.unfreeze_last:
+                names = {n for n, p in model.named_parameters() if p.requires_grad}
+                if names != ck["state"].keys():
+                    raise ValueError("Partial checkpoint does not match the trainable layers")
+            model.load_state_dict(ck["state"], strict=False)
+        else:
+            # A full checkpoint already contains all model weights.
+            config = AutoConfig.from_pretrained(args.model_name, num_labels=2, revision=args.revision or "main")
+            model = AutoModelForQuestionAnswering.from_config(config)
+            model.load_state_dict(ck["state"])
         model.to(device)
         rows = load_jsonl(args.split_file)
         preds = predict(model, tok, rows, args, device)
@@ -321,7 +360,7 @@ def main():
         logf.write(msg + "\n")
         logf.flush()
 
-    tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True)
+    tok = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, revision=args.revision or "main")
     train_rows = pick_examples(load_jsonl(ROOT / args.train_file), args.train_frac, args.max_train_samples, args.seed)
     dev_all = load_jsonl(ROOT / args.dev_file)
     dev_rows = dev_all[: args.max_eval_samples] if args.max_eval_samples else dev_all
@@ -356,6 +395,9 @@ def main():
 
     gen = random.Random(args.seed)
     best = {"f1": -1.0}
+    if args.average_from is not None and not 1 <= args.average_from <= args.epochs:
+        ap.error("average-from must name a training epoch")
+    avg_state = None
     best_state, best_preds = None, None
     step = 0
     t0 = time.time()
@@ -363,6 +405,13 @@ def main():
         model.train()
         idx = list(range(len(feats)))
         gen.shuffle(idx)
+        if args.bucket_by_length:
+            idx.sort(key=lambda i: len(feats[i]["input_ids"]))
+            chunks = [idx[i:i + args.batch_size] for i in range(0, len(idx), args.batch_size)]
+            # Keep a possible short last batch at the end when flattening.
+            full = chunks[:-1]
+            gen.shuffle(full)
+            idx = [i for chunk in full + chunks[-1:] for i in chunk]
         run_loss, nb = 0.0, 0
         for b in range(0, len(idx), args.batch_size):
             batch = collate([feats[i] for i in idx[b:b + args.batch_size]], tok.pad_token_id)
@@ -385,6 +434,10 @@ def main():
                         f"elapsed {time.time() - t0:.0f}s ({(time.time() - t0) / step:.2f}s/step)")
         train_loss = run_loss / max(nb, 1)
         preds = predict(model, tok, dev_rows, args, device)
+        if args.average_from is not None:
+            write_preds(preds, dev_rows, out_dir / f"preds_epoch{epoch}.jsonl")
+            if epoch >= args.average_from:
+                avg_state = update_average(model, avg_state, 1 + epoch - args.average_from)
         thr, f1 = best_na_threshold(dev_rows, preds)
         log(f"== epoch {epoch} train_loss {train_loss:.4f} dev F1@best_thr {f1:.2f} (thr {thr:.3f}) "
             f"elapsed {time.time() - t0:.0f}s")
@@ -403,6 +456,14 @@ def main():
         torch.save({"args": vars(args), "state": best_state, "na_threshold": best["na_threshold"]},
                    out_dir / "checkpoint.pt")
         log("saved checkpoint.pt (trainable params only)")
+    if avg_state is not None:
+        model.load_state_dict(avg_state, strict=False)
+        averaged = predict(model, tok, dev_rows, args, device)
+        write_preds(averaged, dev_rows, out_dir / "preds_average.jsonl")
+        if args.save_checkpoint:
+            torch.save({"args": vars(args), "state": avg_state, "na_threshold": None},
+                       out_dir / "average.pt")
+        log(f"averaged epochs {args.average_from} through {args.epochs}")
     if args.also_predict:
         model.load_state_dict(best_state, strict=False)
         for sf in args.also_predict:

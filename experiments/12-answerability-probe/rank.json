@@ -1,0 +1,42 @@
+{
+  "oof_f1": {
+    "baseline": 0.7770329616458065,
+    "reader_0.01": 0.7726003605729428,
+    "reader_0.1": 0.7785499631957945,
+    "reader_1.0": 0.777581792614353,
+    "style_0.01": 0.7790961923542857,
+    "style_0.1": 0.7831643931840017,
+    "style_1.0": 0.7825436916699111
+  },
+  "selected": "style_0.1",
+  "challenger": "style_0.1",
+  "informative_dev": 235,
+  "challenger_scores": {
+    "exact_match": 0.6669995007488767,
+    "token_f1": 0.7423300378103873,
+    "score": 0.704664769279632,
+    "has_ans_count": 1282,
+    "has_ans_exact_match": 0.5218408736349454,
+    "has_ans_token_f1": 0.6395374927723911,
+    "no_ans_count": 721,
+    "no_ans_exact_match": 0.9251040221914009,
+    "no_ans_token_f1": 0.9251040221914009
+  },
+  "changed": 172,
+  "errors": {
+    "false_abstentions": 188,
+    "false_answers": 54,
+    "wrong_span": 148,
+    "partial": 277,
+    "correct": 1336
+  },
+  "vs_baseline": {
+    "delta_f1": 0.003046856133214793,
+    "ci95": [
+      -0.003600891096259341,
+      0.009884108457804294
+    ],
+    "improved": 79,
+    "worse": 61
+  }
+}

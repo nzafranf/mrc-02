@@ -1,0 +1,32 @@
+\subsection{Kapan menjawab dan potongan mana yang dipilih? (eksperimen 12)}
+\label{sec:rank}
+Dari $2.003$ soal validasi, pemilih empat pembaca pada eksperimen~11 mengosongkan $188$ jawaban yang tersedia. Pada $165$ soal berjawaban lainnya, pemilih mengembalikan potongan tanpa satu pun token yang cocok dengan acuan. Kedua jenis kesalahan ini memerlukan keputusan yang berbeda.
+
+\paragraph{Kapan menjawab.}
+Kami menambahkan skor regresi logistik yang hanya membaca pertanyaan. Model ini memakai TF-IDF kata dan karakter dari data latih internal. Meskipun AUC pada \textit{dev} mencapai $0{,}8945$, penambahan skor tersebut menaikkan jumlah kesalahan abstain dari $188$ menjadi $221$ pada validasi. F1 validasi turun menjadi $73{,}49$. Kemampuan mengenali pola penulisan pertanyaan tidak menjamin bahwa informasi tersebut melengkapi skor pembaca.
+
+\paragraph{Pemeringkatan berpasangan.}
+Mengikuti pemisahan masalah koreksi jawaban oleh \citet{gangireddy2020correction}, kami mempertahankan semua keputusan abstain dari eksperimen~11 dan hanya mengubah pilihan potongan. Dari $803$ soal \textit{dev}, sebanyak $235$ memiliki sedikitnya dua usulan tak kosong dengan F1 berbeda. Untuk setiap pasangan tersebut, kami mengurutkan usulan agar $F1_j>F1_k$. Model linear mempelajari peluang $\sigma(w^\top(x_j-x_k))$ bahwa usulan $j$ lebih baik daripada $k$, dengan fungsi kerugian logistik berpasangan yang diadaptasi dari \citet{burges2005rank}. Bobot setiap pasangan sebanding dengan selisih F1 dan dinormalisasi agar tiap soal berbobot satu.
+
+Fitur dasar mengukur keyakinan pembaca dan kesepakatan antarusulan. Kami menambahkan huruf kapital, angka, tanda baca, keseimbangan tanda kurung dan petik, panjang rata-rata kata, kata pembuka, serta kecocokan antara jenis pertanyaan dan bentuk jawaban. Contohnya, untuk pertanyaan \textit{siapa}, model dapat mengutamakan usulan yang diawali huruf kapital.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pemilih & F1 lipatan & F1 validasi & EM validasi \\
+\midrule
+Empat pembaca (eksperimen 11) & 77,70 & 73,93 & 66,60 \\
+Tambahan skor pertanyaan & 77,88 & 73,49 & 66,15 \\
+Berpasangan, fitur dasar & 77,85 & --- & --- \\
+\rowcolor{paperblue}Berpasangan, fitur dasar dan bentuk jawaban & \textbf{78,32} & \textbf{74,23} & \textbf{66,70} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lima lipatan berdasarkan konteks memilih model berpasangan dengan fitur tambahan dan $C=0{,}1$. Hanya varian berpasangan terpilih yang dievaluasi pada validasi resmi. Skor gabungannya $70{,}47$. Dari $172$ jawaban yang berubah, $79$ membaik dan $61$ memburuk menurut F1. Kenaikan $0{,}30$ poin terhadap eksperimen~11 memiliki interval 95\% $[-0{,}36;\,0{,}99]$. Selisih ini belum meyakinkan. Penggunaan berulang set validasi untuk analisis kesalahan juga membatasi kesimpulan tentang generalisasi.
+
+Pada pertanyaan \textit{Apa itu pura?}, pemeringkat mengganti contoh \textit{Pura Besakih} dengan definisi yang sesuai acuan, yaitu \textit{istilah untuk tempat ibadah agama Hindu di Indonesia}. Sebaliknya, jawaban tentang jumlah ayat dalam Bible berubah dari $31.171$ yang benar menjadi $23.214$. Bentuk kedua bilangan serupa sehingga model perlu memahami apa yang dihitung.
+
+\paragraph{Prediksi keterjawaban dari representasi internal.}
+Kami mengadaptasi gagasan \citet{krause2026probe} dengan melatih dua regresi logistik pada representasi token pertama XLM-R-base yang dibekukan. Masing-masing memakai lapisan ke-7 atau ke-12. Untuk soal berjawaban, hanya jendela yang memuat potongan acuan diberi label positif. Bobot total tiap soal sama. Saat inferensi, skor tertinggi antarkonteks berjendela menjadi fitur tambahan eksperimen~11. Model lapisan terakhir menghasilkan AUC $0{,}943$ dan memberi F1 lipatan tertinggi di antara kedua lapisan, yaitu $78{,}07$. Namun F1 validasi turun menjadi $73{,}20$. Model melewatkan $225$ soal berjawaban, sedangkan jumlah jawaban keliru pada soal tanpa jawaban tetap $54$. Kami mempertahankan pemeringkat tanpa fitur tersebut.

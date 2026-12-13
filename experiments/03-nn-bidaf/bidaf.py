@@ -70,7 +70,8 @@ class Highway(nn.Module):
 class BiDAF(nn.Module):
     def __init__(self, n_words: int, n_chars: int, emb: int = 100, hid: int = 80, char_emb: int = 16,
                  char_filters: int = 50, dropout: float = 0.2, rnn: str = "lstm",
-                 use_char: bool = True, attention: bool = True):
+                 use_char: bool = True, attention: bool = True,
+                 typography: bool = False, self_attention: bool = False):
         super().__init__()
         self.use_char, self.attention, self.hid = use_char, attention, hid
         self.word_emb = nn.Embedding(n_words, emb, padding_idx=PAD)
@@ -94,6 +95,9 @@ class BiDAF(nn.Module):
         self.out_start = nn.Linear(gdim + D, 1)
         self.out_end = nn.Linear(gdim + D, 1)
         self.drop = nn.Dropout(dropout)
+        # Experiment 10. Both options are off for the original checkpoints.
+        self.style = nn.Parameter(torch.zeros(2, 2)) if typography else None
+        self.self_attn = nn.MultiheadAttention(D, 4, batch_first=True) if self_attention else None
 
     def embed(self, w, c):
         x = self.word_emb(w)
@@ -131,10 +135,18 @@ class BiDAF(nn.Module):
             qbar = qbar.expand(-1, C.size(1), -1)
             G = torch.cat([C, qbar, C * qbar], -1)
         M = self.drop(self.mod(F.relu(self.proj(self.drop(G))), cl))
+        if self.self_attn is not None:
+            attended, _ = self.self_attn(M, M, M, key_padding_mask=~cm, need_weights=False)
+            M = M + self.drop(attended) * cm.unsqueeze(-1)
         M2 = self.drop(self.end_rnn(M, cl))
         G = self.drop(G)
         ls = self.out_start(torch.cat([G, M], -1)).squeeze(-1).masked_fill(~cm, NEG)
         le = self.out_end(torch.cat([G, M2], -1)).squeeze(-1).masked_fill(~cm, NEG)
+        if self.style is not None:
+            # Adjust only NULL logits. Preserve the original span offsets and tokenization.
+            bias = b["style"] @ self.style
+            ls = torch.cat([ls[:, :1] + bias[:, :1], ls[:, 1:]], dim=1)
+            le = torch.cat([le[:, :1] + bias[:, 1:], le[:, 1:]], dim=1)
         return (ls, le, attn) if return_attn else (ls, le)
 
 
@@ -163,7 +175,7 @@ def decode(ls: torch.Tensor, le: torch.Tensor):
     p0 = ps[:, 0] * pe[:, 0]
     L = ps.size(1)
     joint = ps.unsqueeze(2) * pe.unsqueeze(1)  # B,L,L
-    i = torch.arange(L)
+    i = torch.arange(L, device=ls.device)
     band = (i.view(1, -1) >= i.view(-1, 1)) & (i.view(1, -1) - i.view(-1, 1) < MAX_ANS_LEN)
     band[0, :] = False
     band[:, 0] = False
@@ -180,7 +192,7 @@ def predict(model: BiDAF, feats: list[Feat], contexts: dict[str, str], bs: int =
     out = {}
     for k in range(0, len(order), bs):
         fb = [feats[i] for i in order[k:k + bs]]
-        ls, le = model(collate(fb))
+        ls, le = model({k: v.to(next(model.parameters()).device) for k, v in collate(fb).items()})
         na, sc, s, e = decode(ls, le)
         for f, n, c, si, ei in zip(fb, na.tolist(), sc.tolist(), s.tolist(), e.tolist()):
             if si == 0 or ei == 0:  # no valid span (empty context)
@@ -188,7 +200,8 @@ def predict(model: BiDAF, feats: list[Feat], contexts: dict[str, str], bs: int =
             else:
                 sch, ech = f.ctx_tok[si - 1][1], f.ctx_tok[ei - 1][2]
                 text = contexts[f.id][sch:ech]
-            pred = "" if n > 0.5 else text
+            # Original runs blanked spans at 0.5. New runs retain candidates for dev calibration.
+            pred = "" if n > 0.5 and not getattr(model, "retain_span", False) else text
             out[f.id] = {"id": f.id, "pred": pred, "na_prob": n, "score": c,
                          "start_char": -1 if pred == "" else sch}
     return out
@@ -217,8 +230,11 @@ def loss_fn(ls, le, b):
 
 
 def build_model(a: dict, vocab: Vocab) -> BiDAF:
-    return BiDAF(len(vocab.itos), len(vocab.citos), a["emb"], a["hidden"], dropout=a["dropout"], rnn=a["rnn"],
-                 use_char=not a["no_char"], attention=not a["no_attention"])
+    model = BiDAF(len(vocab.itos), len(vocab.citos), a["emb"], a["hidden"], dropout=a["dropout"], rnn=a["rnn"],
+                 use_char=not a["no_char"], attention=not a["no_attention"],
+                 typography=a.get("typography", False), self_attention=a.get("self_attention", False))
+    model.retain_span = a.get("retain_span", False)
+    return model
 
 
 def save_attention(model, feats_by_id, ids, path):
@@ -265,7 +281,7 @@ def main():
     torch.set_num_threads(args.threads)
 
     if args.predict_only:
-        ck = torch.load(args.checkpoint, weights_only=False)
+        ck = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
         cfg = ck["config"]
         vocab = Vocab.from_state(ck["vocab"])
         model = build_model(cfg, vocab)

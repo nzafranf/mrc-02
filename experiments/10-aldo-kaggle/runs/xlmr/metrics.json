@@ -1,0 +1,90 @@
+{
+  "scorer_sha256": "d451cd43afd8e838c5aa69740b09c77421b8d96601a3cbb4265f44f70ba3d191",
+  "validation_sha256": "38a829e2b3a383128d127dd0bfda3f160e51409c44e4ed37f5a9ebb09813c12b",
+  "n": 2003,
+  "models": {
+    "xlmr": {
+      "config": {
+        "model_name": "FacebookAI/xlm-roberta-large",
+        "run_name": "xlmr_dev42",
+        "out_dir": "/kaggle/working/xlmr",
+        "train_file": "data/processed/train.jsonl",
+        "dev_file": "data/processed/dev.jsonl",
+        "device": "cuda",
+        "fp16": true,
+        "epochs": 3,
+        "lr": 1.5e-05,
+        "batch_size": 8,
+        "grad_accum": 2,
+        "eval_batch_size": 16,
+        "seed": 42,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "max_len": 384,
+        "doc_stride": 128,
+        "n_best": 20,
+        "max_answer_len": 30,
+        "train_frac": 1.0,
+        "max_train_samples": null,
+        "max_eval_samples": null,
+        "freeze_encoder": false,
+        "lora": false,
+        "lora_r": 8,
+        "save_checkpoint": true,
+        "also_predict": [
+          "data/processed/official_val.jsonl"
+        ],
+        "predict_only": false,
+        "checkpoint": null,
+        "split_file": null,
+        "out": null,
+        "check_offsets": false,
+        "n_train_examples": 6435,
+        "n_train_windows": 6584,
+        "trainable_params": 558842882,
+        "total_params": 558842882,
+        "timestamp": "2026-12-12T19:53:59",
+        "na_prob": "raw logit diff: null_score - best_span_score"
+      },
+      "predictions_sha256": "df26abc93ba495ecf3fc4e60741f18e825378c1d2f8709b70c4fa391781f82ca",
+      "dev": {
+        "n": 803,
+        "exact": 38.978829389788295,
+        "f1": 45.22068477602117,
+        "HasAns_n": 432,
+        "HasAns_exact": 71.75925925925925,
+        "HasAns_f1": 83.36159693320603,
+        "NoAns_n": 371,
+        "NoAns_acc": 0.8086253369272237,
+        "pred_noans_rate": 0.0,
+        "missing_preds": 0,
+        "best_na_threshold": -0.650390625,
+        "at_best_threshold": {
+          "n": 803,
+          "exact": 78.4557907845579,
+          "f1": 84.15942139210586,
+          "HasAns_n": 432,
+          "HasAns_exact": 69.67592592592592,
+          "HasAns_f1": 80.27781337467822,
+          "NoAns_n": 371,
+          "NoAns_acc": 88.67924528301887,
+          "pred_noans_rate": 43.960149439601494
+        },
+        "best_epoch": 3,
+        "train_seconds": 1114.3978095054626
+      },
+      "official_validation": {
+        "exact_match": 0.72790813779331,
+        "token_f1": 0.8057074464889942,
+        "score": 0.766807792141152,
+        "has_ans_count": 1282,
+        "has_ans_exact_match": 0.6357254290171607,
+        "has_ans_token_f1": 0.7572792631181389,
+        "no_ans_count": 721,
+        "no_ans_exact_match": 0.8918169209431346,
+        "no_ans_token_f1": 0.8918169209431346
+      },
+      "empty": 737
+    }
+  }
+}
