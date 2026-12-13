@@ -1,6 +1,6 @@
 # Shared experiment registry
 
-[Live board on GitHub](https://github.com/nzafranf/mrc-02/blob/aldo/final-mrc/experiments/REGISTRY.md)
+[Live board on GitHub](https://github.com/nzafranf/mrc-02/blob/main/experiments/REGISTRY.md)
 · [Reservation and handoff instructions](../AGENTS.md)
 
 ## Active work

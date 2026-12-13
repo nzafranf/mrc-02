@@ -10,11 +10,10 @@ November task list in STATUS.md is historical.
 
    ```sh
    git fetch origin
-   git show origin/aldo/final-mrc:experiments/REGISTRY.md
+   git show origin/main:experiments/REGISTRY.md
    ```
 
-   Keep one shared board on `aldo/final-mrc` until the team moves it to `main`.
-   When the board moves, update this command and the link in the registry together.
+   The shared board lives on `main`. A feature branch may contain an older copy.
 2. Compare the **question and configuration** with active and completed runs. Check
    the checkpoint revision, data split, trainable layers, schedule, seeds, decoder
    and calibration protocol. A different notebook name alone is the same experiment.
@@ -23,8 +22,8 @@ November task list in STATUS.md is historical.
 3. Add one row to **Active work** on the shared board, using the next free experiment
    number or an existing ID with a distinct variant. List your branch, owner, planned
    seeds, kernel, and any shared files you intend to edit. Use WIB for timestamps.
-   With permission to publish, commit just the reservation on the board branch and
-   push normally. Keep implementation commits on your own branch.
+   With permission to publish, send just the reservation to `main` through the team’s
+   usual review process. Keep implementation commits on your own branch.
 4. Fetch again and verify the remote row before launching. A local edit is invisible
    to teammates. If a push is rejected, reread the board and resolve collisions before
    retrying. Never force-push the board. If you cannot publish the claim, identify it
