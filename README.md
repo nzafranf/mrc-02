@@ -4,6 +4,9 @@ Extractive, SQuAD v2 style reading comprehension on Indonesian Wikipedia passage
 or abstain (44% of questions are unanswerable). The brief is in
 [miscellaneous/docs/Proyek_Akhir_NLP_Gasal_2026__MRC.pdf](miscellaneous/docs/Proyek_Akhir_NLP_Gasal_2026__MRC.pdf).
 
+Before launching an experiment, read [AGENTS.md](AGENTS.md) and reserve the run in the
+[shared experiment registry](experiments/REGISTRY.md).
+
 ## Layout
 ```
 data/                 raw/, processed/ (grouped split, official_val, slice tags), splits/ (ids, hashes, fixed orders)
@@ -26,6 +29,8 @@ experiments/
   14-xlmr-full/                 full training set, XLM-R-large initialization and checkpoint averaging
   15-confidence/                confidence calibration with candidate distributions and training-only labels
   16-cached-xlmr/               full-course XLM-R-large adaptation on cached lower layers
+  17-robustness/                question formatting, instruction prefixes and verifier robustness
+  18-xlmr-seeds/                three-seed XLM-R-large SQuAD2 replication and logit averaging
 report/
   latex/              main.tex, references.bib
   assets/             cross-model tables and figures used by the report

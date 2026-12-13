@@ -1,0 +1,44 @@
+# Shared experiment registry
+
+[Live board on GitHub](https://github.com/nzafranf/mrc-02/blob/aldo/final-mrc/experiments/REGISTRY.md)
+· [Reservation and handoff instructions](../AGENTS.md)
+
+## Active work
+
+| ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
+|---|---|---|---|---|---|---|
+
+Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
+An empty table means no claims have been recorded here. Check the team's current branches
+and live jobs before assuming a run is available. Never put credentials or private data here.
+
+## Completed work
+
+The starting inventory covers work known on 13 December 2026. Each link opens the
+corresponding experiment notes. Scores below are validation token F1 in percent unless
+otherwise stated. Compare only rows with compatible splits, scorer and calibration.
+
+| ID | Owner | Scope already covered | Outcome or reuse |
+|---|---|---|---|
+| [01](01-baseline-trivial/summary.md)–[02](02-classical-pipeline-lgbm/summary.md) | Team | Trivial, sliding window and LightGBM baselines | Reuse retrieval and ranking controls |
+| [03](03-nn-bidaf/summary.md)–[04](04-plm-indobert/summary.md) | Team | BiDAF with and without attention, IndoBERT fine-tuning | Seeds 13, 42, 87. IndoBERT outputs reused in 09 |
+| [05](05-llm-local-qwen/summary.md), [06](06-llm-api-offtheshelf/summary.md), [07](07-llm-offtheshelf-fewshot/summary.md) | Team | Local Qwen, limited API trials and few-shot inference | Different sample sizes. Check IDs before comparing |
+| [08](08-plm-encoder-screen/summary.md) | Team | Full-data encoder screen, general XLM-R-large seed 13 | 82.41 with repository scorer and in-sample selection |
+| [09](09-plm-seed-consensus/summary.md) | Aldo | Combine three existing IndoBERT runs | Voting and learned abstention. No new encoder training |
+| [10](10-aldo-kaggle/summary.md) | Aldo | BiDAF typography and residual attention, general XLM-R-large, SeaLLMs and SEA-LION | XLM-R 80.57 on 2,003 questions. Regional LLMs on 1,000 |
+| [11](11-f1-verifier/summary.md) | Aldo | F1-weighted verification, frozen and partially tuned multilingual readers | Reuse dev calibration and per-reader features |
+| [12](12-answerability-probe/summary.md) | Aldo | Question-only controls, layer probes and pairwise span ranking | 74.23 with the pairwise ranker |
+| [13](13-span-scoring/summary.md) | Aldo | Cross-reader span scoring, minimum Bayes risk, XLM-R transfer and mmBERT | Nine readers 83.93 with internal dev calibration |
+| [14](14-xlmr-full/summary.md) | Aldo | Full 8,042 examples, general vs SQuAD2 XLM-R-large, seed 42, ten epochs | 84.78 with SQuAD2 and weight averaging over epochs 4–10 |
+| [15](15-confidence/summary.md) | Aldo | Confidence and boundary features | Small gains with intervals covering zero |
+| [16](16-cached-xlmr/summary.md) | Aldo | Cache 18 blocks, train top six, full data, seed 42, five epochs | 82.02 selected epoch, 83.05 combined |
+| [17](17-robustness/summary.md) | Aldo | Case, spacing, prefix perturbations and verifier augmentation on 16 | 78.48 on prefixed questions with augmentation |
+| [18](18-xlmr-seeds/summary.md) | Aldo | Repeat SQuAD2 arm of 14 with seeds 13 and 87, reuse seed 42 | **85.55** equal logit mean, grouped calibration. Zero threshold 85.50 |
+
+## Handing off existing results
+
+Aldo's private Kaggle jobs use `aldofhrzy/pbm-mrc-aldo-*`. The full-data training jobs
+`full`, `seed13` and `seed87` completed on version 2. See [18](18-xlmr-seeds/summary.md)
+for retrieval and checks before retraining. The original test set has no public score
+in these records. The [local export notes](../miscellaneous/docs/final_submission.md)
+identify the selected archive and validation procedure.
