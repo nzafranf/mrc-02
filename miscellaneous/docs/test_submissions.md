@@ -1,0 +1,33 @@
+# Test-phase submissions (Codabench, until 2026-12-24 12:00 WIB)
+
+Budget: 5 per day, 50 in total; we plan to use about 12 to 15. Each submission is one pre-registered system, chosen
+on val_tune / shift_dev_tune and reported on val_report / shift_dev_report before it is sent. The files themselves
+stay local (`experiments/global/submissions/official_test/<name>/`, gitignored).
+
+| # | date | name | system | proxy (internal) | test score | EM | F1 |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-13 | 11_ens_seg | XLM-R 3-seed ensemble, segment thresholds (11) | 67.39 | 57.04 | 52.71 | 61.36 |
+| 2 | 2026-12-13 | 12_router | 11 + Gemma 4 31B answers all 1097 new-segment questions (12, R-all) | 86.0 on shift_dev_report | 81.32 | 76.49 | 86.15 |
+
+## Reading the scores
+Each score covers all 1935 test questions (no private part). Two of our submissions that answer k questions
+differently have a score difference whose standard error is at most 100 x sqrt(k) / 1935 points (per-question scores
+lie in [0, 1]), so differences are judged against that bound.
+
+**#1 11_ens_seg: 57.04.** The internal proxy (67.39) was 10.4 points too high. If the 838 IDK-MRC questions score
+as on val_report's IDK part (78 to 83), the 1097 new questions score about (1935 x 57.04 - 838 x [78, 83]) / 1097 =
+37 to 41, against 55.8 on shift_dev_report: shift-dev overestimates the reader on student questions by about 15 to
+19 points, matching the abstention gap (37.5% of new test questions unanswered vs 20% on shift-dev).
+
+**#2 12_router vs #1.** Same answers on all 838 IDK-MRC questions; different on 701 of the 1097 new ones, so the
+standard error of the difference is at most 1.37 points. Unanswered: 15.5% of new questions (11: 37.5%).
+Result: 81.32, +24.28 over #1 (about 18 times the 1.37 bound). Since the IDK-MRC answers are identical, the gain
+is entirely on the new questions: +24.28 x 1935 / 1097 = +42.8 points there, from about 37 to 41 up to about 80 to
+84. shift-dev underestimated the router's gain (+30.2) as it overestimated the reader: the student questions are
+hard for the span reader and not for the LLM. The IDK-MRC part (78 to 83 by the val_report estimate) is now the
+weaker segment.
+
+**13 (withheld, not a submission).** The boundary module (13, M1 held on val_report: +4.93 on LLM answers) would
+change 258 new-segment answers vs #2 (bound 0.83). A post-hoc shift-dev check showed it lowers the LLM's answers
+there by about 4 to 5 points (snapping to reader spans helps only where the reader is the better model), so it was
+not sent. The IDK-MRC routing (#4) failed M3 and was not built. See experiments/13-llm-idk-route-boundary/summary.md.
