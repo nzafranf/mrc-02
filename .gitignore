@@ -67,3 +67,6 @@ experiments/14-llm-naive-baseline-ablation/work/cache/
 # LLM answers on the official_val halves are official_val predictions
 experiments/12-llm-router-new-segment/work/llm_val_*.jsonl
 experiments/14-llm-naive-baseline-ablation/work/llm_*_val_*.jsonl
+experiments/16-llm-typology-route/runs/
+experiments/16-llm-typology-route/work/llm_official_test_idk.jsonl
+experiments/15-analysis-span-typology/work/cases_*.jsonl
