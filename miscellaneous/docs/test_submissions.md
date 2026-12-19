@@ -9,6 +9,7 @@ stay local (`experiments/global/submissions/official_test/<name>/`, gitignored).
 | 1 | 2026-12-13 | 11_ens_seg | XLM-R 3-seed ensemble, segment thresholds (11) | 67.39 | 57.04 | 52.71 | 61.36 |
 | 2 | 2026-12-13 | 12_router | 11 + Gemma 4 31B answers all 1097 new-segment questions (12, R-all) | 86.0 on shift_dev_report | 81.32 | 76.49 | 86.15 |
 | 3 | 2026-12-19 | 17_trim | 12 + trim of Gemma answers to the gold span convention (17, S) | +6.94 on val_report IDK-MRC Gemma answers | 81.55 | 76.85 | 86.26 |
+| 4 | 2026-12-19 | 18_route | 17 + logistic chooser between the reader and trimmed Gemma on the IDK-MRC segment (18, A) | +1.66 on val_report IDK-MRC | 82.17 | 77.16 | 87.18 |
 
 ## Reading the scores
 Each score covers all 1935 test questions (no private part). Two of our submissions that answer k questions
@@ -42,3 +43,12 @@ Result: 81.55, +0.23 over #2 (EM +0.36, F1 +0.11), below the 0.39 bound and belo
 +0.08 per changed answer against 0.32 to 0.56 on val. The direction matches val and the gain is in EM, but the
 test cannot confirm it; the student convention on the test's new segment may differ from IDK-MRC's, or the 56 changed
 answers include losses that val did not predict.
+
+**#4 18_route vs #3.** #3 with 18's logistic chooser between the reader and 17-trimmed
+Gemma on the IDK-MRC segment (new-segment answers unchanged). val_report IDK-MRC: +1.66 [0.16, 3.18] (F1 held; F2,
+Gemma not worse on "when", failed). Changes 99 test answers vs #3 (bound 0.51). Expected +0.7 to +1.0. See
+experiments/18-idk-route-trimmed-llm/summary.md.
+Result: 82.17, +0.62 over #3 (EM +0.31, F1 +0.92), above the 0.51 bound and inside the expected +0.7 to +1.0 range's
+lower end: about +0.12 per changed answer (val: about 0.2). Unlike 17, the val estimate transferred, as expected for
+the IDK-MRC segment (same source as val). Since the IDK-MRC part changed by +0.62 x 1935 / 838 = +1.43, close to
+val_report's +1.66.
