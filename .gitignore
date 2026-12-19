@@ -69,4 +69,5 @@ experiments/12-llm-router-new-segment/work/llm_val_*.jsonl
 experiments/14-llm-naive-baseline-ablation/work/llm_*_val_*.jsonl
 experiments/16-llm-typology-route/runs/
 experiments/16-llm-typology-route/work/llm_official_test_idk.jsonl
+experiments/17-answer-trim-student-convention/runs/
 experiments/15-analysis-span-typology/work/cases_*.jsonl

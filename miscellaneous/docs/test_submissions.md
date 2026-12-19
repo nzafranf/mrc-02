@@ -8,6 +8,7 @@ stay local (`experiments/global/submissions/official_test/<name>/`, gitignored).
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-13 | 11_ens_seg | XLM-R 3-seed ensemble, segment thresholds (11) | 67.39 | 57.04 | 52.71 | 61.36 |
 | 2 | 2026-12-13 | 12_router | 11 + Gemma 4 31B answers all 1097 new-segment questions (12, R-all) | 86.0 on shift_dev_report | 81.32 | 76.49 | 86.15 |
+| 3 | 2026-12-19 | 17_trim | 12 + trim of Gemma answers to the gold span convention (17, S) | +6.94 on val_report IDK-MRC Gemma answers | 81.55 | 76.85 | 86.26 |
 
 ## Reading the scores
 Each score covers all 1935 test questions (no private part). Two of our submissions that answer k questions
@@ -31,3 +32,13 @@ weaker segment.
 change 258 new-segment answers vs #2 (bound 0.83). A post-hoc shift-dev check showed it lowers the LLM's answers
 there by about 4 to 5 points (snapping to reader spans helps only where the reader is the better model), so it was
 not sent. The IDK-MRC routing (#4) failed M3 and was not built. See experiments/13-llm-idk-route-boundary/summary.md.
+
+**#3 17_trim vs #2.** #2 with 17's trim S (containment snap C(0.5) + cite, paren, lead
+rules) on non-empty Gemma answers of new-segment questions; IDK-MRC answers unchanged. All pre-registered
+expectations held on val_report (E1 +6.94 [4.64, 9.31] on the clean IDK-MRC part). Changes 56 test answers (bound
+0.39). Expected from val's gain per changed answer (0.32 to 0.56): about +0.9 to +1.6. See
+experiments/17-answer-trim-student-convention/summary.md.
+Result: 81.55, +0.23 over #2 (EM +0.36, F1 +0.11), below the 0.39 bound and below the expected +0.9 to +1.6: about
++0.08 per changed answer against 0.32 to 0.56 on val. The direction matches val and the gain is in EM, but the
+test cannot confirm it; the student convention on the test's new segment may differ from IDK-MRC's, or the 56 changed
+answers include losses that val did not predict.
