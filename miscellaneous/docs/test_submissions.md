@@ -52,3 +52,8 @@ Result: 82.17, +0.62 over #3 (EM +0.31, F1 +0.92), above the 0.51 bound and insi
 lower end: about +0.12 per changed answer (val: about 0.2). Unlike 17, the val estimate transferred, as expected for
 the IDK-MRC segment (same source as val). Since the IDK-MRC part changed by +0.62 x 1935 / 838 = +1.43, close to
 val_report's +1.66.
+
+**19 (not submitted).** The span refiner (XLM-R large trained to cut widened gold spans back) failed its rule:
+val_report IDK-MRC +0.14 [−0.90, 1.22], student questions −6.44 on 4 changes. Where it differs from 17's trim it
+mostly restores articles and head nouns, which the gold keeps or drops inconsistently. See
+experiments/19-span-refiner/summary.md.

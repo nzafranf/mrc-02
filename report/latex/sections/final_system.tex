@@ -1,0 +1,256 @@
+% Final-phase sections (experiments 08-19, test phase). Drafted from experiments/NN-*/summary.md and
+% analysis/results.md; every number below is copied from those files. Team: verify against the sources and rewrite
+% in your own words before submission (see the AI use declaration).
+
+\section{Fase Akhir: Dari \textit{Reader} ke Sistem Hibrida}
+\label{sec:final}
+Setelah laporan antara, pengembangan berfokus pada \textit{test set} resmi ($1.935$ pertanyaan). Bagian ini menjelaskan protokol evaluasi baru (Subbab~\ref{sec:protocol}), komponen dan \textit{pipeline} sistem akhir (Subbab~\ref{sec:pipeline}), hasil validasi dan \textit{leaderboard} (Subbab~\ref{sec:final-results}), serta analisis error yang memandu setiap iterasi (Subbab~\ref{sec:final-errors}). Setiap eksperimen memiliki folder sendiri (\expdir{NN-*}) berisi kode, \texttt{PREREG.md}, hasil, dan \texttt{summary.md}.
+
+\subsection{Protokol Evaluasi}
+\label{sec:protocol}
+
+\paragraph{Metrik.} Skor \textit{leaderboard} adalah rata-rata $\tfrac{1}{2}(\text{EM} + \text{F1})$ dengan normalisasi panitia (\texttt{data/raw/scoring\_script.py}); implementasi kami (\texttt{experiments/global/mrc/official\_metric.py}) diverifikasi identik dengan skrip tersebut. Untuk pertanyaan $i$ dengan prediksi $\hat{A}_i$ dan himpunan gold $\mathcal{G}_i$,
+\begin{equation}
+  s_i = \tfrac{1}{2}\Big(\max_{A \in \mathcal{G}_i} \text{EM}(\hat{A}_i, A) + \max_{A \in \mathcal{G}_i} \text{F1}(\hat{A}_i, A)\Big),
+  \qquad \text{skor} = \frac{100}{N}\sum_{i=1}^{N} s_i ,
+\end{equation}
+dengan jawaban kosong bernilai benar hanya untuk pertanyaan \textit{unanswerable}.
+
+\paragraph{Pembagian validasi.} \textit{Official validation} dibagi per paragraf menjadi \texttt{val\_tune} ($991$ pertanyaan, $484$ paragraf) untuk seleksi (\textit{epoch}, \textit{threshold}, varian) dan \texttt{val\_report} ($1.012$ pertanyaan, $482$ paragraf) yang hanya dipakai untuk melaporkan. Karena kedua paruh berbeda tingkat kesulitannya (semua model \texttt{09} lebih tinggi $1{,}7$--$3{,}1$ poin pada \texttt{val\_report}), perbandingan selalu dilakukan berpasangan pada paruh yang sama.
+
+\paragraph{Uji signifikansi.} Selisih dua sistem $a$ dan $b$ diuji dengan \textit{paired bootstrap} \citep{berg2012empirical} yang di-\textit{resample} per paragraf ($10.000$ sampel), karena pertanyaan pada paragraf yang sama tidak saling bebas. Kami melaporkan selisih, interval kepercayaan $95\%$, dan $p$ dua sisi. Untuk operasi yang hanya mengubah sebagian jawaban, kami juga memakai uji tanda (\textit{exact sign test}) atas jumlah menang dan kalah.
+
+\paragraph{Pra-registrasi.} Sejak eksperimen \texttt{08}, hipotesis, varian, aturan seleksi, dan aturan \textit{submission} ditulis di \texttt{PREREG.md} sebelum hasil apa pun dihitung. Aturan \textit{submission} berbentuk ``kirim hanya jika ekspektasi utama terpenuhi pada \texttt{val\_report}''. Hasil yang gagal tetap dilaporkan (Subbab~\ref{sec:negative}).
+
+\paragraph{Membaca skor \textit{test}.} Skor \textit{leaderboard} mencakup seluruh $1.935$ pertanyaan tanpa bagian privat. Jika dua \textit{submission} berbeda jawaban pada $k$ pertanyaan, \textit{standard error} selisih skornya paling besar $100\sqrt{k}/1.935$ poin (karena $s_i \in [0,1]$). Kami memakai batas ini untuk menilai apakah selisih skor \textit{test} melampaui \textit{noise}.
+
+\paragraph{Segmentasi sumber paragraf.} Data latih dan validasi berasal dari IDK-MRC \citep{putri2022idk}. Sekitar setengah \textit{test set} adalah paragraf baru yang ditulis mahasiswa (tugas individu). Fungsi segmen
+\begin{equation}
+  \sigma(C) =
+  \begin{cases}
+    \texttt{idk} & \text{jika } \text{key}(C) \in \mathcal{K}_{\text{IDK}} \text{ atau } \max_{D \in \text{IDK-MRC}} \frac{|\text{sh}_8(C) \cap \text{sh}_8(D)|}{|\text{sh}_8(C)|} \ge 0{,}5,\\
+    \texttt{new} & \text{selainnya,}
+  \end{cases}
+\end{equation}
+dengan $\text{key}(\cdot)$ kunci huruf/angka dari paragraf dan $\text{sh}_8$ himpunan \textit{shingle} $8$ kata. Fungsi ini hanya membaca teks paragraf, tidak pernah jawaban IDK-MRC. Hasilnya: \textit{test} terdiri atas $838$ pertanyaan \texttt{idk} dan $1.097$ pertanyaan \texttt{new}; \texttt{val\_tune} dan \texttt{val\_report} masing-masing hanya memuat $46$ dan $50$ pertanyaan \texttt{new}.
+
+\paragraph{\textit{Shift-dev} (\texttt{10}).} Karena validasi hampir tidak memuat soal bergaya mahasiswa, kami membangun $203$ pertanyaan pada $41$ paragraf bergaya tugas individu (paragraf budaya Indonesia, parafrasa, \textit{multi-hop}, $\le 20\%$ \textit{unanswerable}), ditulis oleh subagen Claude Sonnet yang tidak pernah melihat \texttt{data/} maupun instans mahasiswa, lalu diverifikasi oleh pembaca Gemini terpisah. Set ini dibagi per paragraf menjadi \texttt{shift\_dev\_tune} ($103$) dan \texttt{shift\_dev\_report} ($100$). Gold-nya ditulis LLM, bukan manusia, sehingga hanya dipakai untuk keputusan tentang segmen \texttt{new}, tidak pernah untuk melatih \textit{reader}.
+
+\paragraph{Dekontaminasi dan larangan data.} (1)~Gold \textit{test} tidak pernah dipakai, termasuk instans tugas individu milik anggota tim maupun kelompok lain, karena instans tersebut adalah gold \textit{test}. (2)~Data IDK-MRC publik hanya dipakai setelah dekontaminasi terhadap validasi dan \textit{test}; setelah dekontaminasi tidak ada data tambahan yang tersisa, sehingga tidak ada data IDK-MRC eksternal yang dipakai untuk pelatihan. (3)~Tidak ada \textit{checkpoint} yang telah di-\textit{fine-tune} pada IDK-MRC atau TyDiQA-ID. (4)~Segmentasi memakai teks paragraf saja. (5)~Data latih \textit{span refiner} (\texttt{19}) hanya berasal dari data latih resmi.
+
+\subsection{Komponen dan \textit{Pipeline} Sistem Akhir}
+\label{sec:pipeline}
+
+\subsubsection{\textit{Reader}: XLM-R-large dengan \textit{n-best} (\texttt{08}, \texttt{09})}
+Skrining \textit{encoder} terpraregistrasi (\texttt{08}; \textit{harness} \texttt{04} tanpa perubahan arsitektur, seluruh $8.042$ data latih, \textit{seed} $13$) menempatkan \texttt{FacebookAI/xlm-roberta-large} \citep{conneau2020unsupervised} sebagai \textit{encoder} terbaik (F1 $82{,}4$ pada \textit{official validation}), signifikan di atas mDeBERTa-v3-base ($+2{,}1$) dan IndoBERT-base ($+10{,}7$); \textit{encoder} multilingual mengungguli \textit{encoder} Indonesia berukuran sama (Tabel~\ref{tab:encoders}). Eksperimen \texttt{09} melatih ulang XLM-R-large dengan protokol di atas ($6$ \textit{epoch}, \textit{learning rate} $1{,}5\times10^{-5}$, \textit{batch} $8 \times 2$, tiga \textit{seed}) dan menyimpan $20$ \textit{span} kandidat teratas beserta skor \textit{null} per pertanyaan. Hasilnya $80{,}36 \pm 0{,}50$ pada \texttt{val\_report} (EM $76{,}8$, F1 $83{,}9$), unggul $+3{,}28$ [$1{,}97$; $4{,}64$] atas mDeBERTa-v3-base.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    \textit{Encoder} (\texttt{08}) & Parameter & EM & F1 & HasAns F1 & NoAns acc \\
+    \midrule
+    \texttt{xlm-roberta-large} & 559M & \textbf{74,4} & \textbf{82,4} & 76,5 & 92,9 \\
+    \texttt{mdeberta-v3-base} & 278M & 72,6 & 80,3 & 73,0 & 93,3 \\
+    \texttt{bert-base-multilingual-cased} & 177M & 69,9 & 77,3 & 71,4 & 87,8 \\
+    \texttt{NusaBERT-large} & 336M & 68,4 & 76,4 & 70,0 & 87,8 \\
+    \texttt{indobert-base-p1} & 124M & 64,3 & 71,7 & 62,5 & 88,1 \\
+    \texttt{indobert-lite-large-p2} & 17M & 36,0 & 36,1 & 0,2 & 100,0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Skrining \textit{encoder} (\texttt{08}) pada \textit{official validation}, \textit{seed} $13$; \textit{epoch} dan \textit{threshold} dipilih pada \textit{official validation} sehingga angka absolut optimistis, tetapi mekanismenya sama untuk semua model. Model ALBERT tidak mempelajari task pada konfigurasi tetap.}
+  \label{tab:encoders}
+\end{table}
+
+\subsubsection{\textit{Ensemble} \textit{seed} dan \textit{threshold} per segmen (\texttt{11})}
+Untuk pertanyaan $q$, setiap \textit{seed} $k \in \{13, 42, 87\}$ menghasilkan skor \textit{null} $z^{k}_{\emptyset}$ dan skor $z^{k}_{a}$ untuk $20$ \textit{span} teratas. Probabilitas per \textit{seed} dihitung dengan \textit{softmax} atas \textit{null} dan $20$ \textit{span} tersebut, lalu dirata-rata antar \textit{seed} (\textit{span} yang tidak muncul pada daftar suatu \textit{seed} bernilai $0$):
+\begin{equation}
+  p(a) = \frac{1}{3}\sum_{k} \frac{e^{z^{k}_{a}}}{e^{z^{k}_{\emptyset}} + \sum_{a'} e^{z^{k}_{a'}}}, \qquad
+  p_\emptyset = \frac{1}{3}\sum_{k} \frac{e^{z^{k}_{\emptyset}}}{e^{z^{k}_{\emptyset}} + \sum_{a'} e^{z^{k}_{a'}}}.
+\end{equation}
+Jawaban \textit{reader} adalah $a^{*} = \arg\max_a p(a)$ kecuali $\text{na}(q) = p_\emptyset - p(a^{*}) > \theta_{\sigma(C)}$, yang berarti abstain. \textit{Threshold} dipilih per segmen: $\theta_{\texttt{idk}} = -0{,}192$ pada \texttt{val\_tune} dan $\theta_{\texttt{new}} = 0{,}999$ pada \texttt{shift\_dev\_tune}. Nilai $0{,}999$ berarti pada paragraf baru \textit{reader} hanya abstain jika semua \textit{seed} hampir yakin tidak ada jawaban. \textit{Ensemble} dengan \textit{threshold} per segmen (ENS+seg) mencapai $81{,}53$ pada \texttt{val\_report} dan $55{,}77$ pada \texttt{shift\_dev\_report} ($+16{,}1$ [$8{,}9$; $23{,}4$] atas \textit{seed} tunggal), dengan hampir seluruh peningkatan \textit{shift-dev} berasal dari \textit{threshold} ($+10{,}4$).
+
+\subsubsection{\textit{Router} LLM untuk segmen \texttt{new} (\texttt{12})}
+Pertanyaan pada paragraf \texttt{new} dikirim ke Gemma 4 31B (\texttt{gemma-4-31b-it}, Gemini API, \textit{thinking} aktif, suhu $0$), satu panggilan per paragraf berisi semua pertanyaannya. \textit{Prompt} berbahasa Indonesia meminta jawaban berupa potongan teks yang disalin persis dari paragraf, dan untuk setiap pertanyaan menampilkan $5$ kandidat teratas \textit{reader} ditambah opsi \texttt{TIDAK ADA}. Jawaban mentah $x$ kemudian di-\textit{grounding} ke paragraf:
+\begin{equation}
+  \text{ground}(x, C) =
+  \begin{cases}
+    x & \text{jika } x \text{ \textit{substring} dari } C,\\
+    \arg\max_{u \in \text{span}(C)} \text{F1}(u, x) & \text{jika F1 terbaik} \ge 0{,}5,\\
+    a^{*} \text{ (jawaban \textit{reader})} & \text{selainnya.}
+  \end{cases}
+\end{equation}
+(pencocokan \textit{substring} mengabaikan huruf besar dan spasi). Varian yang dipilih pada \texttt{shift\_dev\_tune}, R-all (LLM menjawab seluruh pertanyaan \texttt{new}), mencapai $86{,}00$ pada \texttt{shift\_dev\_report} dibanding $55{,}77$ untuk \textit{reader} ($+30{,}2$ [$22{,}7$; $38{,}0$]); $174$ dari $174$ jawaban berupa \textit{substring} eksak.
+
+\paragraph{Ablasi desain \textit{router} (\texttt{14}).} Untuk memisahkan kontribusi model dan desain, Gemma yang sama dipanggil dengan bagian desain dihapus satu per satu (Tabel~\ref{tab:ablation}). Pada \textit{shift-dev}, panggilan naif sudah mencapai $83{,}0$, sehingga sebagian besar peningkatan berasal dari model; desain penuh hanya menambah $+2{,}99$ [$-2{,}00$; $7{,}87$] (tidak signifikan). Pada $96$ pertanyaan \texttt{new} bergold manusia di validasi, desain penuh unggul $+10{,}79$ [$3{,}58$; $19{,}09$] ($p = 0{,}001$) dan kandidat \textit{reader} menambah $+5{,}36$ [$0{,}41$; $10{,}94$]: tanpa kandidat, LLM abstain pada $42\%$ soal yang seluruhnya \textit{answerable} (desain penuh: $29\%$). \textit{Grounding} menambah $+2{,}48$ [$0{,}57$; $4{,}85$] pada panggilan naif, hampir seluruhnya pada EM, karena $10\%$ jawaban naif bukan \textit{substring} eksak.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Sistem (skor / EM / F1) & \texttt{shift\_dev\_report} & \texttt{val\_new} (gold manusia) \\
+    \midrule
+    \textit{Reader} ENS+seg & 55,77 / 47,00 / 64,55 & 57,75 / 47,92 / 67,58 \\
+    N: panggilan naif & 83,01 / 74,00 / 92,02 & 36,14 / 26,04 / 46,24 \\
+    N+G: naif + \textit{grounding} & 85,49 / 78,00 / 92,98 & 36,83 / 27,08 / 46,58 \\
+    C+G: instruksi salin, tanpa kandidat & 86,52 / 78,00 / 95,04 & 41,57 / 31,25 / 51,89 \\
+    F: desain penuh (\texttt{12}) & 86,00 / 78,00 / 93,99 & 46,93 / 37,50 / 56,36 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ablasi desain \textit{router} (\texttt{14}). Gold \texttt{val\_new} berisik (beberapa gold tidak menjawab pertanyaannya) dan pada set ini semua varian LLM masih di bawah \textit{reader}.}
+  \label{tab:ablation}
+\end{table}
+
+\subsubsection{Pemangkasan jawaban ke konvensi gold (\texttt{17})}
+Analisis error (Subbab~\ref{sec:final-errors}) menunjukkan jawaban LLM umumnya memuat gold tetapi terlalu panjang. Operasi $S$ diterapkan pada jawaban LLM yang tidak kosong:
+\begin{enumerate}
+  \item \textbf{\textit{Containment snap} $C(\tau)$.} Di antara $20$ \textit{span} teratas \textit{reader} yang token ternormalisasinya membentuk bagian kontigu dan lebih pendek dari jawaban LLM, ambil yang paling mungkin; gunakan jika $p(a) \ge \tau$. Berbeda dari \textit{snap} pada \texttt{13}, operasi ini tidak pernah keluar dari jawaban LLM: LLM menentukan isi, \textit{reader} menentukan batas.
+  \item \textbf{Aturan.} \texttt{cite} (hapus penanda \texttt{[n]}), \texttt{paren} (hapus kurung di akhir jawaban), dan \texttt{lead} (hapus pewatas di awal: \textit{tahun} sebelum angka, \textit{sekitar}, \textit{kira-kira}, \textit{kurang lebih}, \textit{alm.}, \textit{sejenis}, \textit{pada}, \textit{di}, \textit{oleh}, \textit{sebagai}). Aturan \texttt{list} (ambil butir pertama daftar) diuji tetapi ditolak.
+\end{enumerate}
+$\tau = 0{,}5$ dan himpunan aturan dipilih pada \texttt{val\_tune}. Pada jawaban LLM di segmen \texttt{idk} \texttt{val\_report} ($600$ jawaban, tidak pernah diperiksa saat desain), $S$ menaikkan skor dari $70{,}36$ ke $77{,}30$ ($+6{,}94$ [$4{,}64$; $9{,}31$]), dengan EM naik $10{,}7$ poin dan F1 $3{,}2$ poin.
+
+\subsubsection{\textit{Routing} segmen \texttt{idk} antara \textit{reader} dan LLM (\texttt{18})}
+Untuk pertanyaan \texttt{idk}, misalkan $r$ jawaban \textit{reader} dan $g = S(\text{jawaban LLM})$. Tiga \textit{router} dibandingkan dengan validasi silang $5$-\textit{fold} per paragraf pada \texttt{val\_tune}: T (berdasarkan tipe pertanyaan), K (pilih $g$ jika $g \ne r$ dan $0{,}3 \le p(a^*) < 0{,}9$), dan A (regresi logistik). \textit{Router} A, yang terpilih, memodelkan
+\begin{equation}
+  P(s(g) > s(r) \mid q) = \text{sigmoid}\big(\mathbf{w}^\top \phi(q)\big),
+\end{equation}
+dengan fitur $\phi$: \textit{one-hot} tipe pertanyaan, $p(a^{*})$, $p_\emptyset$, indikator $r$ dan $g$ kosong, $\log(1 + |r|)$, $\log(1 + |g|)$ dalam kata, dan F1$(r, g)$. Model dilatih hanya pada pertanyaan dengan $g \ne r$ (\texttt{class\_weight=balanced}), dan $g$ dipilih jika probabilitasnya $> 0{,}5$. Koefisien terbesar: $p_\emptyset$ ($-1{,}60$), $p(a^{*})$ ($-0{,}73$), tipe \textit{who} ($+0{,}72$), dan tipe \textit{where} ($-0{,}67$). Artinya, LLM dipakai ketika \textit{reader} tidak yakin.
+
+\subsubsection{Sistem akhir (\textit{submission} \#4)}
+Algoritma~1 merangkum \textit{pipeline} akhir. Sistem ini termasuk arsitektur \textit{pipeline} karena menggabungkan modul yang dikembangkan terpisah: segmentasi, \textit{reader} PLM, LLM, \textit{grounding}, pemangkasan, dan \textit{router} logistik.
+
+\begin{center}
+  \small
+  \fbox{\begin{minipage}{0.92\linewidth}
+  \textbf{Algoritma~1} (\texttt{18\_route}). Masukan: paragraf $C$ dan pertanyaan-pertanyaannya.
+  \begin{enumerate}
+    \item Tentukan segmen $\sigma(C)$.
+    \item Jalankan \textit{reader} (3 \textit{seed} XLM-R-large) untuk setiap pertanyaan: $a^{*}$, $p(a^{*})$, $p_\emptyset$, dan $20$ kandidat; $r = a^{*}$ atau kosong jika $\text{na} > \theta_{\sigma(C)}$.
+    \item Panggil Gemma sekali untuk $C$ dengan semua pertanyaannya dan $5$ kandidat teratas per pertanyaan; $x \leftarrow \text{ground}(\cdot, C)$, $g \leftarrow S(x)$.
+    \item Jika $\sigma(C) = \texttt{new}$: jawab $g$ (atau kosong jika LLM memilih \texttt{TIDAK ADA}).
+    \item Jika $\sigma(C) = \texttt{idk}$: jawab $g$ jika \textit{router} A memilih $g$, selainnya $r$.
+  \end{enumerate}
+  \end{minipage}}
+\end{center}
+
+\subsection{Hasil}
+\label{sec:final-results}
+
+\paragraph{Riwayat \textit{submission}.} Tabel~\ref{tab:submissions} memuat seluruh \textit{submission} ke \textit{leaderboard}. Setiap \textit{submission} mengubah satu komponen dan dibangun hanya jika aturan pra-registrasinya terpenuhi.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{clp{5.6cm}rrrr}
+    \toprule
+    \# & Nama & Sistem & Skor & EM & F1 & $\Delta$ / batas \\
+    \midrule
+    1 & \texttt{11\_ens\_seg} & \textit{reader} ENS+seg & 57,04 & 52,71 & 61,36 & \\
+    2 & \texttt{12\_router} & \#1 + LLM pada 1.097 soal \texttt{new} & 81,32 & 76,49 & 86,15 & $+24{,}28$ / $1{,}37$ \\
+    3 & \texttt{17\_trim} & \#2 + pemangkasan $S$ pada segmen \texttt{new} & 81,55 & 76,85 & 86,26 & $+0{,}23$ / $0{,}39$ \\
+    4 & \texttt{18\_route} & \#3 + \textit{router} A pada segmen \texttt{idk} & \textbf{82,17} & \textbf{77,16} & \textbf{87,18} & $+0{,}62$ / $0{,}51$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Riwayat \textit{submission} pada \textit{test set} ($1.935$ soal). $\Delta$: selisih terhadap \textit{submission} sebelumnya; batas: $100\sqrt{k}/1.935$ dengan $k$ jumlah jawaban yang berubah.}
+  \label{tab:submissions}
+\end{table}
+
+\paragraph{\#1 ke \#2: segmen \texttt{new} adalah masalah utama.} \#1 hanya $57{,}04$, sekitar $10$ poin di bawah perkiraan internal. Karena \#1 dan \#2 identik pada $838$ soal \texttt{idk}, seluruh kenaikan $+24{,}28$ berada di segmen \texttt{new}, yaitu sekitar $+42{,}8$ poin pada segmen tersebut. Jika segmen \texttt{idk} bernilai seperti pada \texttt{val\_report} ($78$--$83$), \textit{reader} hanya meraih sekitar $37$--$41$ pada soal mahasiswa (pada \textit{shift-dev}: $55{,}8$). \textit{Shift-dev} melebih-lebihkan \textit{reader} dan meremehkan LLM pada soal mahasiswa.
+
+\paragraph{\#2 ke \#3: perbaikan batas yang tidak menyeberang.} Pada validasi, $S$ memberi $+6{,}94$, tetapi di \textit{test} hanya mengubah $56$ jawaban dan menaikkan skor $+0{,}23$ (di bawah batas $0{,}39$). Penyebabnya: \textit{containment snap} membutuhkan \textit{reader} yang yakin, sedangkan pada paragraf mahasiswa probabilitas median \textit{span} yang termuat hanya $0{,}001$. Kenaikan per jawaban yang berubah juga hanya sekitar $0{,}08$ (validasi: $0{,}32$--$0{,}56$).
+
+\paragraph{\#3 ke \#4: estimasi validasi menyeberang.} \textit{Router} A mengubah $99$ jawaban ($51$ jawaban diganti, $41$ dari kosong menjadi jawaban, $7$ dari jawaban menjadi kosong) dan menaikkan skor $+0{,}62$, di atas batas $0{,}51$. Pada segmen \texttt{idk} ini setara dengan $+0{,}62 \times 1.935 / 838 = +1{,}43$, dekat dengan perkiraan \texttt{val\_report} $+1{,}66$ [$0{,}16$; $3{,}18$]. Ini sesuai harapan karena segmen \texttt{idk} berasal dari sumber yang sama dengan validasi, sedangkan estimasi \texttt{17} untuk segmen mahasiswa tidak menyeberang.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Sistem (\texttt{val\_report}, segmen \texttt{idk}, $n = 962$) & Skor & $\Delta$ vs \textit{reader} [CI 95\%] & $p$ & Soal diberi $g$ \\
+    \midrule
+    \textit{Reader} (I0) & 82,60 & & & 0 \\
+    A: regresi logistik (terpilih) & 84,26 & $+1{,}66$ [$0{,}16$; $3{,}18$] & 0,029 & 82 \\
+    K: keyakinan \textit{reader} & 84,27 & $+1{,}67$ [$0{,}29$; $3{,}06$] & 0,016 & 83 \\
+    T: tipe pertanyaan & 83,50 & $+0{,}91$ [$-0{,}95$; $2{,}79$] & 0,336 & 673 \\
+    $g$ untuk semua soal & 82,32 & & & 962 \\
+    \textit{Oracle} $\max(r, g)$ & 88,78 & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textit{Routing} segmen \texttt{idk} (\texttt{18}). Skor CV pada \texttt{val\_tune}: A $81{,}68$, K $81{,}47$, T $81{,}24$, \textit{reader} $79{,}49$.}
+  \label{tab:routing}
+\end{table}
+
+\subsubsection{Hasil negatif}
+\label{sec:negative}
+\begin{itemize}
+  \item \textbf{\texttt{13}, \textit{snap} batas ke \textit{reader}.} Memindahkan jawaban LLM ke \textit{span} \textit{reader} dengan F1 $\ge 0{,}6$ menaikkan jawaban LLM pada \texttt{val\_report} ($+4{,}93$ [$2{,}46$; $7{,}30$]), tetapi menurunkannya pada \textit{shift-dev} ($83{,}33 \to 78{,}31$, EM $-7{,}1$). \textit{Snap} menjadikan \textit{reader} otoritas batas, padahal pada soal bergaya mahasiswa LLM jauh lebih baik ($86$ vs $56$). Tidak dikirim. Mengirim seluruh soal \texttt{idk} ke LLM juga tidak membantu ($81{,}14$ vs $82{,}60$; akurasi abstain $90{,}9$ vs $95{,}6$).
+  \item \textbf{\texttt{16}, \textit{routing} per tipe dengan jawaban LLM mentah.} Ekspektasi utama (soal \textit{who}: $+4{,}72$ [$-0{,}12$; $9{,}79$], $p = 0{,}057$) gagal tipis, sehingga tidak dikirim. Setelah pemangkasan (\texttt{18}), defisit LLM pada soal \textit{when} turun dari $-14{,}66$ menjadi $-4{,}05$: sebagian besar defisit tersebut adalah konvensi batas (``tahun 1905'' vs ``1905''), bukan isi.
+  \item \textbf{\texttt{19}, \textit{span refiner}.} XLM-R-large dilatih pada $8.982$ contoh dari $4.491$ soal latih \textit{answerable}: \textit{span} gold diperlebar dengan token tetangga atau hingga koma/akhir kalimat terdekat, ditandai \guillemotleft\,\ldots\,\guillemotright{} di paragraf, dengan gold sebagai target. Model ini memang belajar memangkas (jawaban LLM mentah $67{,}6 \to 73{,}1$ pada \texttt{val\_tune}), tetapi tidak mengungguli $S$: $+0{,}14$ [$-0{,}90$; $1{,}22$] pada segmen \texttt{idk} dan $-6{,}44$ pada $4$ jawaban mahasiswa yang berubah. Tidak dikirim (Subbab~\ref{sec:final-errors}).
+\end{itemize}
+
+\subsection{Analisis Error Fase Akhir}
+\label{sec:final-errors}
+
+\paragraph{Ke mana poin hilang (\texttt{15}, \texttt{val\_tune} dan \texttt{shift\_dev\_tune}).} Pada soal \texttt{idk}, \textit{reader} ($79{,}5$) kehilangan poin secara tersebar: \textit{false abstain} $22{,}2\%$, menjawab soal \textit{unanswerable} $12{,}4\%$, \textit{span} salah $23{,}2\%$, dan batas $42\%$ (terlalu panjang $16{,}2\%$, terlalu pendek $19{,}3\%$, bergeser $6{,}7\%$). Pada soal \texttt{new}, kehilangan poin \textit{router} ($74{,}6$) didominasi jawaban terlalu panjang ($53{,}5\%$) dan \textit{false abstain} ($37\%$). Contohnya ``tahun 2007'' vs gold ``2007'' dan ``Kota Meureudu'' vs ``Meureudu''.
+
+\paragraph{\textit{Headroom} pemeringkatan ulang dan fitur linguistik.} Gold merupakan kandidat peringkat 1 \textit{reader} pada $67{,}9\%$ soal \textit{answerable}, masuk 5 besar pada $84{,}4\%$, dan masuk 20 besar pada $87{,}7\%$; pilihan \textit{oracle} di antara 20 kandidat mencapai $94{,}54$ (vs $79{,}49$). Untuk menguji apakah \textit{tagger} NER dan POS berbasis RoBERTa (lihat Lampiran \textit{External resources}) dapat memilih \textit{span} yang lebih baik, kami memasang \textit{conditional logit} atas 20 kandidat ($605$ soal, \textit{bootstrap} per paragraf). Fitur yang menurunkan peluang kandidat menjadi gold secara signifikan ($p = 0{,}002$): panjang (\textit{odds ratio} $0{,}20$), memotong entitas NER ($0{,}29$), berakhir pada kata fungsi ($0{,}08$), dan mengulang kata pertanyaan ($0{,}28$); berakhir di batas klausa menaikkan peluang ($1{,}58$, $p = 0{,}03$). Kecocokan tipe NER tidak berpengaruh. Namun, pemeringkatan ulang dengan seluruh fitur justru \textbf{menurunkan} skor pada validasi silang per paragraf ($-1{,}14$ [$-2{,}02$; $-0{,}26$]): \textit{reader} yang sudah di-\textit{fine-tune} telah menyandikan isyarat-isyarat tersebut.
+
+\paragraph{Tipe pertanyaan.} Tabel~\ref{tab:qtype} membandingkan \textit{reader} dan LLM yang dipangkas per tipe (pengklasifikasi kata tanya berbasis aturan). LLM unggul pada \textit{who} ($+5{,}10$ [$0{,}77$; $9{,}70$]) dan \textit{what}, tetapi kalah pada \textit{when}, \textit{where}, \textit{why}, dan \textit{how}. Pada jawaban \textit{how} dan \textit{why}, LLM cenderung menjawab dengan klausa panjang yang jauh dari gold.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Tipe & $n$ & \textit{Reader} & LLM + $S$ & Selisih [CI 95\%] \\
+    \midrule
+    \textit{what} & 319 & 78,7 & 81,6 & $+2{,}89$ [$-1{,}10$; $7{,}07$] \\
+    \textit{who} & 151 & 79,5 & 84,6 & $+5{,}10$ [$0{,}77$; $9{,}70$] \\
+    \textit{when} & 203 & 88,9 & 84,8 & $-4{,}05$ [$-9{,}05$; $0{,}71$] \\
+    \textit{where} & 97 & 78,2 & 74,7 & $-3{,}44$ [$-9{,}61$; $2{,}63$] \\
+    \textit{num} & 160 & 87,7 & 86,6 & $-1{,}11$ [$-5{,}49$; $2{,}85$] \\
+    \textit{why} & 10 & 84,6 & 64,6 & $-20{,}00$ [$-50{,}00$; $0{,}00$] \\
+    \textit{how} & 7 & 85,7 & 46,7 & $-39{,}05$ [$-83{,}33$; $-2{,}50$] \\
+    \textit{other} & 15 & 84,2 & 74,2 & $-10{,}02$ [$-27{,}16$; $2{,}42$] \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textit{Reader} vs LLM terpangkas per tipe pertanyaan, segmen \texttt{idk} \texttt{val\_report} (\texttt{18}).}
+  \label{tab:qtype}
+\end{table}
+
+\paragraph{Profil konvensi batas gold (\texttt{17}).} Setiap operasi pemangkasan diuji sendiri pada jawaban LLM di \texttt{val\_report} segmen \texttt{idk} (Tabel~\ref{tab:convention}). Anotator membuang penanda tahun dan perkiraan di awal (\textit{tahun} $26$ kali, \textit{sekitar} $7$ kali), tetapi \textbf{tidak} memotong daftar menjadi butir pertama: aturan \texttt{list} merugikan secara signifikan.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Operasi & Berubah & Menang / kalah & $p$ (uji tanda) & Rata-rata perubahan \\
+    \midrule
+    \textit{Containment snap} $C(0{,}5)$ & 118 & 85 / 26 & $<0{,}0001$ & $+6{,}76$ \\
+    \texttt{lead} & 41 & 34 / 2 & $<0{,}0001$ & $+3{,}56$ \\
+    \texttt{paren} & 13 & 8 / 4 & 0,39 & $+0{,}57$ \\
+    \texttt{cite} & 5 & 2 / 3 & 1,00 & $-0{,}17$ \\
+    \texttt{list} & 61 & 8 / 47 & $<0{,}0001$ & $-4{,}29$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Profil konvensi batas: setiap operasi diterapkan sendiri pada $600$ jawaban LLM segmen \texttt{idk} \texttt{val\_report}.}
+  \label{tab:convention}
+\end{table}
+
+\paragraph{Batas yang tidak dapat dipelajari (\texttt{19}).} Pada soal tempat \textit{span refiner} dan $S$ berbeda, \textit{refiner} umumnya mengembalikan artikel atau kata inti yang dibuang $S$. Gold sendiri tidak konsisten pada pola yang persis sama: ``\textit{seorang} imam misionaris \ldots'' mempertahankan artikel, sedangkan ``bidang yang meneliti peran logam dalam biologi'' membuang ``suatu''; ``\textit{gereja-gereja} Afrika-Amerika'' mempertahankan kata inti, sedangkan ``Trisuci Waisak'' membuang ``Hari Raya''. Model yang dilatih pada IDK-MRC mempelajari konvensi rata-rata dan menjadi berhati-hati ($\theta = 0{,}9$ terpilih), karena kasus individualnya tidak dapat diprediksi dari teks. Jadi, sisa \textit{partial match} setelah $S$ sebagian besar merupakan variasi anotasi, bukan kesalahan batas yang sistematis. Temuan ini konsisten dengan pemeriksaan label pada laporan antara ($11{,}7\%$ sampel latih dengan isu anotasi definitif).
+
+\paragraph{Soal mahasiswa.} Hanya $96$ soal validasi berasal dari populasi yang sama dengan segmen \texttt{new} \textit{test}. Pada soal-soal tersebut, dari $67$ soal yang dijawab Gemma, $35$ eksak dan $29$ \textit{partial}; pada $24$ dari $29$ jawaban lebih panjang dari gold, dan pada $26$ gold termuat di dalam jawaban. Gold mahasiswa cenderung berupa inti minimal (``Yasser Arafat'' untuk ``Alm.\ Yasser Arafat'', ``1905'' untuk ``tahun 1905'', ``2,717,300 km persegi'' untuk ``2,717,300 km persegi, 1,049,200 mil persegi''). Pemangkasan sempurna pada $26$ soal itu bernilai $+18{,}6$ poin pada segmen tersebut, tetapi tanpa gold mahasiswa yang cukup dan dengan \textit{reader} yang tidak yakin pada paragraf baru, hanya sebagian kecil yang dapat kami ambil (\#3).
+
+\paragraph{Kebutuhan model (ketentuan proyek 2.3).} \textit{Pipeline} klasik dengan \textit{feature engineering} (\texttt{02}, \textit{pipeline}, ML tradisional); BiDAF-lite (\texttt{03}, \textit{end-to-end}, \textit{neural network}); \textit{reader} PLM IndoBERT/XLM-R (\texttt{04}, \texttt{08}, \texttt{09}, \textit{end-to-end}, PLM); LLM \textit{few-shot} (\texttt{07}, \textit{end-to-end}, LLM); dan sistem hibrida akhir (\texttt{11}--\texttt{18}, \textit{pipeline}, PLM + LLM). \todo{Tim: pastikan prediksi \textit{test} dari minimal tiga model ini dilampirkan pada \textit{final submission}.}
+
+\subsection{Keterbatasan}
+\begin{itemize}
+  \item \texttt{val\_report} dipakai oleh \texttt{13}, \texttt{16}, \texttt{17}, \texttt{18}, dan \texttt{19}. Setiap sistem belum pernah dilihat pada paruh tersebut, tetapi pemakaian berulang menaikkan peluang bahwa salah satu keberhasilan adalah kebetulan. Skor \textit{test} \#4 ($+1{,}43$ pada segmen \texttt{idk} vs $+1{,}66$ di validasi) memberi konfirmasi independen untuk \texttt{18}.
+  \item \textit{Shift-dev} ditulis oleh LLM dan diverifikasi oleh LLM; set ini meremehkan kesulitan soal mahasiswa bagi \textit{reader}.
+  \item Hanya $96$ soal validasi berasal dari populasi mahasiswa, dan gold-nya berisik.
+  \item LLM dijalankan melalui API gratis (kuota harian, galat HTTP 503); hasil bergantung pada versi model penyedia.
+  \item Gold \textit{test} akan dirilis setelah \textit{leaderboard} ditutup. \todo{Tim: tambahkan analisis per segmen dan per tipe pada gold \textit{test} setelah dirilis (23--24 Desember).}
+\end{itemize}

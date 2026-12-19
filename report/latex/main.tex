@@ -360,7 +360,10 @@ Perbandingan lintas eksperimen memperlihatkan transisi pola kesalahan yang jelas
   \item \textbf{Qwen2.5-14B-Instruct 7-\textit{shot} (\texttt{07})}: kuat dalam menemukan kalimat relevan (\texttt{wrong\_sentence} turun drastis dibanding IndoBERT) tanpa pelatihan ulang, tetapi sangat rentan terhadap \texttt{boundary\_too\_long} karena menyertakan determiner/preposisi di awal frasa dan sesekali mengabaikan pewatas pada pertanyaan \textit{unanswerable}.
 \end{itemize}
 
+\input{sections/final_system}
+
 \section{Diskusi, Kendala, dan Rencana Kerja}
+\todo{Bagian ini masih versi laporan antara; perbarui dengan temuan fase akhir (Bagian~\ref{sec:final}).}
 \paragraph{Temuan utama.}
 Hingga tahap laporan antara, seluruh persyaratan minimum pemodelan telah terpenuhi dan dievaluasi secara sistematis pada \textit{dev} maupun \textit{official validation}. Dua faktor yang terbukti paling menentukan lonjakan performa adalah (1)~representasi \textit{pre-trained} yang kuat---diperlihatkan oleh lompatan IndoBERT atas BiDAF ($+16{,}9$ F1) dan hasil awal \texttt{mdeberta\_v3\_base} ($80{,}3$ F1) pada skrining \textit{encoder} \texttt{08}---serta (2)~kalibrasi keputusan abstain yang mempertimbangkan pergeseran proporsi \textit{unanswerable} antar \textit{split} ($46\% \to 36\%$). Selain itu, analisis error Qwen2.5-14B dan IndoBERT mengungkap sifat saling melengkapi (\textit{oracle} EM $77{,}5$) yang membuka peluang \textit{ensembling} maupun \textit{post-processing} batas \textit{span}.
 
@@ -455,9 +458,15 @@ Menuju \textit{final submission} (\textit{test set} dirilis 3 Desember, deadline
 }
 \end{landscape}
 \section{External resources}
-\todo{Pretrained models, libraries and data used (miscellaneous/docs/decisions.md).}
+\begin{itemize}
+  \item \textit{Checkpoint} PLM (Hugging Face): \texttt{FacebookAI/xlm-roberta-large}, \texttt{microsoft/mdeberta-v3-base}, \texttt{google-bert/bert-base-multilingual-cased}, \texttt{indobenchmark/indobert-base-p1}, \texttt{LazarusNLP/NusaBERT-large}, \texttt{indobenchmark/indobert-lite-large-p2}; \textit{tagger} \texttt{cahya/xlm-roberta-base-indonesian-NER} dan \texttt{w11wo/indonesian-roberta-base-posp-tagger} (hanya analisis \texttt{15}).
+  \item LLM: \texttt{Qwen2.5-14B-Instruct} (\texttt{07}, lokal di Kaggle), \texttt{gemma-4-31b-it} melalui Gemini API (\texttt{12}--\texttt{18}, termasuk sistem akhir), Claude Sonnet untuk menulis soal \textit{shift-dev} dan model Gemini Flash untuk memverifikasinya (\texttt{10}).
+  \item Data: data latih dan validasi resmi; teks paragraf IDK-MRC publik \citep{putri2022idk} hanya untuk segmentasi dan dekontaminasi (tanpa jawaban); paragraf Wikipedia untuk \textit{shift-dev}.
+  \item Pustaka dan komputasi: PyTorch, \texttt{transformers} 5.4.0, scikit-learn, LightGBM, NumPy/SciPy; GPU Kaggle T4/P100.
+\end{itemize}
+\todo{Tim: lengkapi dari \texttt{miscellaneous/docs/decisions.md}.}
 \section{AI use declaration}
-\todo{Which AI tools were used, for what, and how the output was checked.}
+\todo{Tim: periksa dan sesuaikan dengan penggunaan masing-masing anggota.} Asisten pemrograman berbasis LLM (Claude Code) dipakai untuk menulis dan merapikan kode eksperimen, menjalankan analisis statistik, dan menyusun draf teks laporan (termasuk Bagian~\ref{sec:final}) dari berkas hasil di \texttt{experiments/NN-*/}. Setiap angka pada draf disalin dari berkas hasil tersebut dan diperiksa ulang oleh tim. Keputusan eksperimen (hipotesis, aturan \textit{submission}, dan apa yang dikirim ke \textit{leaderboard}) disetujui oleh tim. Gemma 4 31B adalah komponen sistem (Bagian~\ref{sec:pipeline}), bukan alat penulisan. Claude Sonnet dan Gemini dipakai untuk membangun \textit{shift-dev} (\texttt{10}).
 
 \bibliographystyle{plainnat}
 \bibliography{references}
