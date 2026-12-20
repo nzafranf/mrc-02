@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 21 | Aldo / aldo/21-gemma-review | Compare Gemma 4 26B A4B with Qwen as the second reviewer in 20 | Reuse 20 v6 validation packets and folds, greedy seed 42, frozen Q5 | pbm-mrc-aldo-gemma21, registry only | reserved 2026-12-21 02:34 | Verify claim and run private review after merge |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
