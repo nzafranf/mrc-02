@@ -108,8 +108,9 @@ def route(model, row, raw, output):
     return g if model.predict([features(row, raw, g)])[0] else r
 
 
-def metrics(name, split, predictions, reference=None):
-    gold = course.read_reference(OUT / f"{name}.jsonl")
+def metrics(name, split, predictions, reference=None, cluster=None):
+    path = ROOT / "data/processed" if name == "official_val" else OUT
+    gold = course.read_reference(path / f"{name}.jsonl")
     if set(predictions) != set(gold) or any(predictions[r["id"]] not in r["context"] for r in split):
         raise ValueError("ID mismatch or ungrounded answer")
     result = course.score_rows(gold, predictions)
@@ -119,7 +120,7 @@ def metrics(name, split, predictions, reference=None):
         for row in split:
             key = row["id"]
             delta = value(row, predictions[key]) - value(row, reference[key])
-            groups.setdefault(row["context"], []).append(delta * 100)
+            groups.setdefault(cluster[key] if cluster else row["context"], []).append(delta * 100)
         sums = np.array([sum(g) for g in groups.values()])
         counts = np.array([len(g) for g in groups.values()])
         rng = np.random.default_rng(42)

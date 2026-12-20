@@ -2,6 +2,14 @@
 
 Aldo · aldo/20-mrc-transfer · 20 December 2026
 
+## Result
+
+Across all 2,003 official validation questions the two-pass selector scored
+**82.91** compared with **81.89** for experiment 18. The paired gain was
+1.02 points (passage bootstrap 95% interval 0.07 to 2.03). The validation
+questions informed previous choices. This comparison is exploratory.
+There is no new test score or leaderboard rank.
+
 ## Question and protocol
 
 Can an instruction model answer passage paraphrases while the trained span reader
@@ -102,18 +110,34 @@ $p -B "$e/evaluate.py"
 $p -B "$e/replay.py"
 ~~~
 
-The private validation dataset aldofhrzy/pbm-mrc-transfer20-validation is staged.
-It contains 1,040 groups of questions and passages only. Input digest
-5c6918b77ef4f62b2c116eaf89e2b3dd2bdb50f8e9ece2f62372a2183b599727.
-Verify the reservation on main and check kernel owner and status before launch.
+The two GPU passes have already finished. Restore the private artifacts with
+the CLI to reproduce the results without consuming additional GPU time.
+Version labels matter because both runs used the same kernel. The seed-level
+validation files and logit archives come from experiment 18. Keep the original
+course scoring script one directory above the repository.
 
 ~~~sh
-kaggle datasets status aldofhrzy/pbm-mrc-transfer20-validation
+k=aldofhrzy/pbm-mrc-aldo-transfer20
+kaggle kernels output "$k/5" -p "$e/out/v5"
+kaggle kernels output "$k/6" -p "$e/out/v6"
+$p -B "$e/evaluate.py" "$e"/out/v5/*.jsonl
+$p -B "$e/review.py"
+for script in review confidence policy crossfit; do
+    $p -B "$e/$script.py" "$e"/out/v6/*.jsonl
+done
+$p -B experiments/global/run.py mrc.make_submission --split-file data/processed/official_val.jsonl --pred "$e/out/review_oof.jsonl" --as-is --out "$e/out/review_validation.csv"
+$p -B ../scoring_script.py data/processed/official_val.jsonl "$e/out/review_validation.csv"
+~~~
+
+The launch commands used the private validation and review datasets respectively.
+Each dataset was created with kaggle datasets create --keep-tabular -p on the
+matching build directory. Check the live registry and kernel status before
+replication. Version 5 used the script from commit 4a41999, version 6 from 058a9d9.
+
+~~~sh
 kaggle kernels push -p "$e/build/kernel-validation" --accelerator NvidiaTeslaT4
-kaggle kernels status aldofhrzy/pbm-mrc-aldo-transfer20
-# After completion
-kaggle kernels output aldofhrzy/pbm-mrc-aldo-transfer20 -p "$e/out/results"
-$p -B "$e/evaluate.py" "$e"/out/results/*.jsonl
+# For a separate review run after restoring the first outputs and staging review
+kaggle kernels push -p "$e/build/kernel-review" --accelerator NvidiaTeslaT4
 ~~~
 
 ## Execution status
@@ -122,13 +146,13 @@ $p -B "$e/evaluate.py" "$e"/out/results/*.jsonl
 main at fe4e790 on 20 December 2026 at 19:49 WIB. The [private Kaggle script](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-transfer20)
 mounts only the validation dataset. Versions 1–4 were cancelled while queued,
 with cancellation confirmed before each retry. Version 5 was pushed at 19:55 WIB
-requesting GPU T4 x2. At 20:00 WIB the fifth version remained queued.
+requesting GPU T4 x2 and completed successfully.
 The remote script matches the staged SHA-256 digest
 3fd1fe9ff374b7a044ae349f14170552cf184c8695fef7e56cce9a83498eceba.
-No test data or competition submissions were sent. Six unit tests passed.
+No test data or competition submissions were sent. Nine unit tests passed.
 The verified Linux CUDA archive imports GLIBC_2.38. On older hosts the worker
 builds the same llama.cpp revision for the installed GPU architecture. Unit tests
-cover both selection paths with mocked commands. GPU execution remains unverified.
+cover both selection paths with mocked commands. Kaggle used glibc 2.39 and the prebuilt server with its bundled CUDA libraries.
 A local smoke check using Qwen2.5-0.5B with a fictional passage verified that the
 pinned llama.cpp build accepted the JSON schema and returned three keyed answers.
 Two echoed the questions and failed the span requirement. This checks the interface
@@ -190,3 +214,55 @@ Additional exploratory comparisons use the following rules.
   Compare the choice with original Qwen and the archived shortened Gemma on
   shift_dev_report. All alternatives use only Aldo's models for predictions.
   Gemma is an offline reference.
+
+
+## Review results
+
+On 21 December 2026 Kaggle version 6 completed in 871 seconds, of which
+444 seconds were inference. All 512 groups and 795 answers matched the
+manifest. Seven outputs across the official partitions could not be aligned
+to passage text. The standalone comparison retained the previous prediction
+for those cases and the selector fell back to XLM-R. All 203 paraphrase
+outputs passed grounding.
+
+| Report set | Method | EM | F1 | Score | Paired difference and 95% interval |
+|---|---|---:|---:|---:|---|
+| Official, 1,012 | Qwen v6 including unchanged agreements | 75.40 | 82.09 | 78.74 | +4.16 [2.87, 5.57] vs Qwen v5 |
+| Official | **XLM-R or reviewed Qwen, logistic** | **80.53** | **87.58** | **84.06** | +0.80 [−0.23, 1.99] vs first selector |
+| Official | Cross-validated multi-candidate selector | 79.64 | 86.88 | 83.26 | +0.13 [−1.00, 1.27] vs reader |
+| Official | Answerability overrides only | 79.84 | 86.88 | 83.36 | +0.23 [−0.43, 0.89] vs reader |
+| Paraphrases, 100 | **Reviewed Qwen** | **83.00** | **91.99** | **87.50** | +3.23 [−0.83, 7.42] vs Qwen v5 |
+| Paraphrases | Reviewed Qwen with shortening | 81.00 | 91.19 | 86.10 | +1.83 [−2.30, 6.27] vs Qwen v5 |
+
+The revised logistic selector used 196 non-tied tune disagreements and gained
+0.92 [−0.46, 2.51] over the reader on val_report. The larger candidate set
+and added confidence features did not help. The separate paraphrase rule
+selected on tune favored shortening (94.05 vs 92.26), but on report the
+prespecified review alone scored higher. Keep the two-pass selector for
+official validation and the untrimmed review as a candidate for further
+paraphrase testing. Its 87.50 remains below the earlier 88.17 for trimmed
+archived Gemma on those 100 synthetic questions.
+
+## Five-fold robustness check
+
+After the report comparison, refit only the fixed C = 0.1 selector inside
+each of experiment 18's five grouped folds. Each question is evaluated once,
+with its whole passage group excluded from fitting. Both generation passes
+are frozen. The grouping removes citations, folds case and whitespace and
+compares the first 120 characters, giving 968 groups. Use the same groups
+for 10,000 paired bootstrap samples. The official scorer also read back the
+exported validation CSV and reproduced 0.8290672189.
+
+| Official validation, 2,003 | EM | F1 | Score | Gain over experiment 18 |
+|---|---:|---:|---:|---:|
+| Experiment 18, calibrated reader | 78.23 | 85.55 | 81.89 | Reference |
+| First-pass selector | 78.88 | 86.34 | 82.61 | +0.72 [−0.06, 1.49] |
+| Reviewed selector | 79.13 | 86.68 | 82.91 | +1.02 [0.07, 2.03] |
+
+The reviewed selector changed 150 predictions relative to experiment 18.
+83 improved, 53 worsened and 14 tied. Gains by fold were 1.35, 0.12, 0.45,
+2.51 and 0.66. The difference between the two selectors was only +0.30
+[−0.41, 1.06], so the extra pass has uncertain incremental value. The test
+distribution contains more student-written questions and may behave differently.
+All values here are validation results. No test inference or competition entry
+was made in experiment 20.
