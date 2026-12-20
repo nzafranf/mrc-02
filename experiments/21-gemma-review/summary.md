@@ -45,3 +45,42 @@ As in experiment 20, also fit each selector on val_tune and score val_report.
 On synthetic questions compare the direct review and a fixed alternative that
 uses Gemma when Qwen's review abstains. Keep this result separate. The 100
 synthetic report questions cover only 20 passages.
+
+## Matched review results
+
+Version 1 completed all 512 groups in about 965 seconds including setup.
+Twenty Gemma outputs did not align to literal spans on official validation.
+All 203 synthetic outputs were grounded. The experiment 20 replay matched
+every original prediction and fold assignment.
+
+| Validation set | System | EM | F1 | Mean | Difference from Qwen and 95% interval |
+|---|---|---:|---:|---:|---|
+| Five folds, 2,003 | Qwen review | 79.13 | 86.68 | 82.91 | Reference |
+| Five folds | Gemma review | 80.03 | 87.13 | 83.58 | +0.68 [0.05, 1.31] |
+| Five folds | Pairwise ranker | 79.73 | 87.13 | 83.43 | +0.52 [−0.23, 1.30] |
+| val_report, 1,012 | Qwen review | 80.53 | 87.58 | 84.06 | Reference |
+| val_report | Gemma review | 80.63 | 87.57 | 84.10 | +0.05 [−0.84, 0.92] |
+| val_report | Pairwise ranker | 80.83 | 87.92 | 84.38 | +0.32 [−0.97, 1.58] |
+| Synthetic report, 100 | Qwen review | 83.00 | 91.99 | 87.50 | Reference |
+| Synthetic report | Gemma review | 90.00 | 95.39 | 92.69 | +5.20 [2.03, 8.58] |
+| Synthetic report | Fill Qwen blanks from Gemma | 85.00 | 94.92 | 89.96 | +2.46 [0.00, 5.46] |
+
+The primary change affected 110 answers, with 60 better, 37 worse and 13 tied.
+Gains by fold were −0.26, +1.71, +1.42, −0.46 and +0.96. The smaller gain
+on val_report and two negative folds argue for caution. The paraphrase result
+covers 20 synthetic passages, so its transfer to human questions is unknown.
+
+## Follow-up fixed before scoring version 2
+
+The first pass left 1,411 agreements between XLM-R and first-pass Qwen
+unexamined. Run the same Gemma checkpoint on all 2,206 questions without
+suggestions, using the first-pass prompt and packets from experiment 20.
+The main comparison keeps reviewed Gemma on the 592 original disagreements
+and adds blind Gemma on the 1,411 agreements. Refit the same C = 0.1 selector
+on the same five folds and compare directly with version 1. Report the
+changes on the two subsets separately.
+
+Secondary comparisons replace both passes with blind Gemma or rank spans
+from XLM-R, blind Gemma and the original reviewed answers with the fixed
+pairwise model. On paraphrases, compare direct blind Gemma against the
+reviewed output. No choice relies on the labels of a held-out question.
