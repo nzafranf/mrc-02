@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 20 | Aldo / aldo/20-mrc-transfer | Grounded Qwen3.6-35B-A3B with exp. 18 XLM-R disagreement routing | val + shift-dev tune/report, greedy seed 42, cached 13/42/87 | pbm-mrc-aldo-transfer20, registry only | reserved 2026-12-20 19:49 | Launch private validation on two T4s after merge |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
