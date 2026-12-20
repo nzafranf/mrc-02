@@ -7,7 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 20 | Aldo / aldo/20-mrc-transfer | Grounded Qwen3.6-35B-A3B with exp. 18 XLM-R disagreement routing | val + shift-dev tune/report, greedy seed 42, cached 13/42/87 | pbm-mrc-aldo-transfer20, registry only | reserved 2026-12-20 19:49 | Launch private validation on two T4s after merge |
+| 21 | Aldo / aldo/21-gemma-review | Compare Gemma 4 26B A4B with Qwen as the second reviewer in 20 | Reuse 20 v6 validation packets and folds, greedy seed 42, frozen Q5 | pbm-mrc-aldo-gemma21, registry only | reserved 2026-12-21 02:34 | Verify claim and run private review after merge |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -35,6 +35,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [16](16-cached-xlmr/summary.md) | Aldo | Cache 18 blocks, train top six, full data, seed 42, five epochs | 82.02 selected epoch, 83.05 combined |
 | [17](17-robustness/summary.md) | Aldo | Case, spacing, prefix perturbations and verifier augmentation on 16 | 78.48 on prefixed questions with augmentation |
 | [18](18-xlmr-seeds/summary.md) | Aldo | Repeat SQuAD2 arm of 14 with seeds 13 and 87, reuse seed 42 | **85.55** equal logit mean, grouped calibration. Zero threshold 85.50 |
+| [20](20-mrc-transfer/summary.md) | Aldo | Qwen3.6-35B-A3B reviews candidate spans from 18, then logistic selection. Private Kaggle transfer20 v5 and v6 complete on 21 Dec | Grouped validation on 2,003 questions, F1 86.68, EM 79.13, course score 82.91 (+1.02 vs 18). No submission |
 
 ## Handing off existing results
 
