@@ -118,8 +118,14 @@ $p -B "$e/evaluate.py" "$e"/out/results/*.jsonl
 
 ## Execution status
 
-The validation dataset is private and ready. The registry entry remains pending locally.
-No new GPU job or competition submission has been made. Six unit tests passed.
+[PR 4](https://github.com/nzafranf/mrc-02/pull/4) merged the reservation into
+main at fe4e790 on 20 December 2026 at 19:49 WIB. The [private Kaggle script](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-transfer20)
+mounts only the validation dataset. Versions 1–4 were cancelled while queued,
+with cancellation confirmed before each retry. Version 5 was pushed at 19:55 WIB
+requesting GPU T4 x2. At 20:00 WIB the fifth version remained queued.
+The remote script matches the staged SHA-256 digest
+3fd1fe9ff374b7a044ae349f14170552cf184c8695fef7e56cce9a83498eceba.
+No test data or competition submissions were sent. Six unit tests passed.
 The verified Linux CUDA archive imports GLIBC_2.38. On older hosts the worker
 builds the same llama.cpp revision for the installed GPU architecture. Unit tests
 cover both selection paths with mocked commands. GPU execution remains unverified.
