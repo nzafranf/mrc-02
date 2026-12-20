@@ -19,6 +19,9 @@ def stage(data, name):
     target = HERE / "build" / ("kernel-" + name)
     target.mkdir(exist_ok=True)
     code = f"EXPECTED_SHA = {digest!r}\n" + (HERE / "kernel.py").read_text()
+    if name == "review":
+        prompt = (HERE / "review_prompt.py").read_text().replace("def request(", "def review_request(")
+        code = prompt + "\n" + code.replace("        from review_prompt import request as review_request\n", "")
     compile(code, "run.py", "exec")
     meta = dict(id=f"{OWNER}/{KERNEL}", title=KERNEL, code_file="run.py", language="python",
                 kernel_type="script", is_private=True, enable_gpu=True, enable_internet=True,

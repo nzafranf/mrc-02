@@ -128,7 +128,11 @@ def request(packet):
 
 
 def infer(packet):
-    body = request(packet)
+    if "suggestions" in packet:
+        from review_prompt import request as review_request
+        body = review_request(packet)
+    else:
+        body = request(packet)
     result = requests.post(URL + "/v1/chat/completions", json=body, timeout=360)
     result.raise_for_status()
     answer = json.loads(result.json()["choices"][0]["message"]["content"])
@@ -158,8 +162,12 @@ def main():
                     try:
                         answers = future.result()
                     except (requests.RequestException, ValueError, KeyError):
-                        answers = [infer(dict(context=packets[i]["context"], questions=[q]))[0]
-                                   for q in packets[i]["questions"]]
+                        answers = []
+                        for j, q in enumerate(packets[i]["questions"]):
+                            single = dict(context=packets[i]["context"], questions=[q])
+                            if "suggestions" in packets[i]:
+                                single["suggestions"] = [packets[i]["suggestions"][j]]
+                            answers.append(infer(single)[0])
                     print(json.dumps([i, answers], ensure_ascii=False), file=f, flush=True)
                     if count == 1 or count % 50 == 0 or count == len(packets):
                         print("Groups", count, "seconds", round(time.monotonic() - start), flush=True)

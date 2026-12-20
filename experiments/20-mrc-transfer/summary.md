@@ -133,3 +133,60 @@ A local smoke check using Qwen2.5-0.5B with a fictional passage verified that th
 pinned llama.cpp build accepted the JSON schema and returned three keyed answers.
 Two echoed the questions and failed the span requirement. This checks the interface
 only and says nothing about the accuracy or GPU compatibility of the 35B model.
+
+## First GPU pass and candidate review
+
+Version 5 finished on two T4 GPUs in 1,201 seconds including setup. Inference took
+794 seconds for 1,040 groups. The local manifest matched every question. Six
+generated answers could not be aligned to a literal span, all on official validation.
+The selector falls back to the reader for those cases. Standalone Qwen counts
+unaligned answers as blanks. All report comparisons below are exploratory.
+
+| Report set | Method | EM | F1 | Course score | Difference and paired 95% interval |
+|---|---|---:|---:|---:|---|
+| Official, 1,012 | XLM-R | 79.55 | 86.73 | 83.14 | Reference |
+| Official | Qwen v5 | 70.75 | 78.41 | 74.58 | −8.55 [−11.29, −5.82] |
+| Official | XLM-R or Qwen v5 via logistic selector | 79.64 | 86.87 | 83.26 | +0.12 [−0.97, 1.21] |
+| Paraphrases, 100 | Gemma full | 78.00 | 93.99 | 86.00 | Reference |
+| Paraphrases | Qwen v5 | 78.00 | 90.54 | 84.27 | −1.73 [−7.97, 4.43] |
+| Paraphrases | Qwen v5 with shortening | 78.00 | 90.14 | 84.07 | −0.20 [−1.90, 1.60] vs Qwen v5 |
+
+The logistic model learned from 264 non-tied tune examples and switched 59
+official report decisions. Qwen abstained on 101 questions where the reader
+answered. In that subset its score was 12.9 against 58.7 for the reader. The
+shortening rule for paraphrases improved seven answers on tune but improved
+three and harmed three on report. It does not reliably transfer from Gemma.
+
+### Second pass protocol, fixed before downloading version 6
+
+Version 6 uses the same private model, quantization and decoding settings.
+It revisits 284 tune and 308 report disagreements on official validation,
+plus all 203 synthetic questions. The input has 512 groups, totalling 795
+questions. Suggestions are literal nonempty answers sorted alphabetically.
+Official questions include the first Qwen output and the best non-null spans
+from XLM-R's three seeds and mean. Paraphrases receive only the first Qwen
+output. The revised Indonesian instructions include a fictional worked example.
+The model can ignore all suggestions. This measures the combined change to
+prompt and suggestions. It does not isolate their contributions.
+
+Primary comparisons are the second-pass selector versus the original selector
+on official validation and reviewed versus original Qwen on paraphrases.
+Additional exploratory comparisons use the following rules.
+
+* **Confidence** uses five passage-grouped folds on val_tune. Choose among
+  leaving the reader alone and L2 logistic models with C of 0.01, 0.1 or 1.
+  Use the original 19 features, add eight features describing competing
+  start/end scores and variation across seeds, or also use five agreement
+  features between Qwen passes. Compare each alternative with XLM-R and keep
+  the strongest positive margin. Without the review, tune selected the
+  original features at C = 1. Its 82.35 tune CV score led to 83.09 on report,
+  −0.04 against the reader. Extra complexity showed no clear benefit.
+* **Answerability** follows the second pass only if both valid Qwen passes
+  agree on whether to answer, disagree with the reader on that decision and
+  the absolute reader null margin is below 6. The threshold was informed by
+  inspecting only tune disagreements.
+* **Paraphrases** choose on shift_dev_tune among the original pass, review,
+  preferring a nonempty answer with either pass first, and shortened review.
+  Compare the choice with original Qwen and the archived shortened Gemma on
+  shift_dev_report. All alternatives use only Aldo's models for predictions.
+  Gemma is an offline reference.

@@ -48,6 +48,8 @@ def package(data, dest):
             for i in range(0, len(group), 5):
                 batch = group[i:i+5]
                 packets.append({"context": context, "questions": [r["question"] for r in batch]})
+                if "suggestions" in batch[0]:
+                    packets[-1]["suggestions"] = [r["suggestions"] for r in batch]
                 manifest.append([name, [r["id"] for r in batch]])
     payload = json.dumps(packets, ensure_ascii=False).encode()
     digest = hashlib.sha256(payload).hexdigest()

@@ -8,6 +8,10 @@ from unittest.mock import patch
 import evaluate
 import kernel
 import prepare
+import review_prompt
+from policy import cautious, paraphrase
+from confidence import support
+import numpy as np
 from replay import agree
 from boundaries import shorten
 
@@ -27,6 +31,33 @@ class TransferTest(unittest.TestCase):
                         "78a515242438a27c7ae230e1a631be93cbc0fb59", "7.5\n7.5\n"]):
                 self.assertEqual(kernel.server_executable(Path(root)), Path(root) / "cmake-build/bin/llama-server")
                 self.assertIn("-DCMAKE_CUDA_ARCHITECTURES=75", run.call_args_list[1].args[0])
+
+    def test_review_pairing(self):
+        packet = dict(context="Sari lahir di Medan.", questions=["Siapa?", "Di mana?"],
+                      suggestions=[["Sari"], ["Medan"]])
+        req = review_prompt.request(packet)
+        pairs = json.loads(req["messages"][0]["content"].split("Pertanyaan:\n")[-1])
+        self.assertEqual(pairs["1"]["saran"], ["Sari"])
+        self.assertEqual(pairs["2"]["saran"], ["Medan"])
+        with self.assertRaises(ValueError):
+            review_prompt.request({**packet, "suggestions": [[]]})
+
+    def test_override(self):
+        raw = {"pred_argmax": "A", "na_prob": -5}
+        empty, invalid, good = ("", "blank"), ("", "invalid"), ("B", "exact")
+        self.assertEqual(cautious(raw, empty, empty), "")
+        self.assertEqual(cautious(raw, invalid, empty), "A")
+        self.assertEqual(cautious(raw, good, empty), "A")
+        self.assertEqual(cautious({**raw, "na_prob": -6}, empty, empty), "A")
+        self.assertEqual(paraphrase("Siapa?", good, invalid)["review"], "B")
+
+    def test_seed_support(self):
+        offsets = np.array([[-1, -1], [0, 3], [4, 7]])
+        logits = np.array([[[0., 0.], [2., 3.], [1., 1.]]] * 3)
+        windows = [(offsets, logits)]
+        self.assertEqual(support("ABC DEF", windows, "ABC")[-2], 3)
+        self.assertEqual(support("ABC DEF", windows, "DEF")[-2], 0)
+        self.assertTrue(np.isfinite(support("ABC DEF", windows, "AB")).all())
 
     def test_shortening(self):
         examples = [
