@@ -9,9 +9,38 @@ import evaluate
 import kernel
 import prepare
 from replay import agree
+from boundaries import shorten
 
 
 class TransferTest(unittest.TestCase):
+    def test_cuda_binary_selection(self):
+        with tempfile.TemporaryDirectory() as root:
+            binary = Path(root) / "llama-server"
+            binary.touch()
+            with patch.object(kernel.platform, "libc_ver", return_value=("glibc", "2.38")), \
+                    patch.object(kernel, "unpack") as unpack:
+                self.assertEqual(kernel.server_executable(Path(root)), binary)
+                unpack.assert_called_once_with(Path(root), kernel.BINARY, kernel.BIN_SHA)
+            with patch.object(kernel.platform, "libc_ver", return_value=("glibc", "2.35")), \
+                    patch.object(kernel.subprocess, "run") as run, \
+                    patch.object(kernel.subprocess, "check_output", side_effect=[
+                        "78a515242438a27c7ae230e1a631be93cbc0fb59", "7.5\n7.5\n"]):
+                self.assertEqual(kernel.server_executable(Path(root)), Path(root) / "cmake-build/bin/llama-server")
+                self.assertIn("-DCMAKE_CUDA_ARCHITECTURES=75", run.call_args_list[1].args[0])
+
+    def test_shortening(self):
+        examples = [
+            ("Kapan ia pergi?", "tahun 2019", "2019"),
+            ("Berapa meja di sana?", "dua puluh meja", "dua puluh"),
+            ("Berapa beratnya?", "dua puluh kg", "dua puluh kg"),
+            ("Siapa saja yang datang?", "Tuan A, Tuan B", "Tuan A, Tuan B"),
+            ("Mengapa ia berhenti?", "karena cuaca buruk", "cuaca buruk"),
+            ("Di kota apa dia lahir?", "Kota  Bogor", "Bogor"),
+            ("Siapa dia?", "", ""),
+        ]
+        for question, source, expected in examples:
+            self.assertEqual(shorten(question, source), expected)
+
     def test_ground(self):
         self.assertEqual(evaluate.ground("Kota  Batu.", "Kota Batu"), ("Kota  Batu", "aligned"))
         self.assertEqual(evaluate.ground("Di Jakarta.", "jakarta"), ("Jakarta", "aligned"))

@@ -1,9 +1,11 @@
 """Question-conditioned boundary check on archived predictions, without inference."""
-import json
 import re
 
-from evaluate import baseline, course, metrics, reader, value
-from prepare import restore
+import sys
+from prepare import ROOT
+
+sys.path.insert(0, str(ROOT.parent))
+from scoring_script import normalize_answer
 
 
 NUM = re.compile(r"(?:\d+(?:[.,]\d+)*|nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|"
@@ -12,7 +14,7 @@ NUM = re.compile(r"(?:\d+(?:[.,]\d+)*|nol|satu|dua|tiga|empat|lima|enam|tujuh|de
 
 def shorten(question, answer):
     """Return an original substring. A missing answer remains missing."""
-    q = set(course.normalize_answer(question).split())
+    q = set(normalize_answer(question).split())
     if len(answer.split()) < 2:
         return answer
     leading, rest = answer.split(None, 1)
@@ -40,22 +42,3 @@ def shorten(question, answer):
     if "apa" in q and word in q and word.isalpha() and rest[0].isupper():
         return rest
     return answer
-
-
-def compare(name, split, ref):
-    preds = {r["id"]: shorten(r["question"], ref[r["id"]]) for r in split}
-    changes = []
-    for row in split:
-        k = row["id"]
-        if preds[k] != ref[k]:
-            if preds[k] not in ref[k] or not course.normalize_answer(preds[k]):
-                raise ValueError("Must only shorten nonempty spans")
-            changes.append(value(row, preds[k]) - value(row, ref[k]))
-    return dict(changed=len(changes), wins=sum(x > 0 for x in changes),
-                losses=sum(x < 0 for x in changes), **metrics(name, split, preds, ref))
-
-
-if __name__ == "__main__":
-    base = reader()
-    for name, split in restore().items():
-        print(name, json.dumps(compare(name, split, baseline(name, split, base))))

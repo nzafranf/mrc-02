@@ -11,6 +11,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from prepare import OUT, ROOT, HERE, rows, restore
+from boundaries import shorten
 
 sys.path.insert(0, str(ROOT.parent))
 import scoring_script as course
@@ -135,6 +136,19 @@ def baseline(name, split, base):
     return {r["id"]: base[r["id"]]["pred_argmax"] for r in split}
 
 
+def compare(name, split, ref):
+    preds = {r["id"]: shorten(r["question"], ref[r["id"]]) for r in split}
+    changes = []
+    for row in split:
+        k = row["id"]
+        if preds[k] != ref[k]:
+            if preds[k] not in ref[k] or not course.normalize_answer(preds[k]):
+                raise ValueError("Must only shorten nonempty spans")
+            changes.append(value(row, preds[k]) - value(row, ref[k]))
+    return dict(changed=len(changes), wins=sum(x > 0 for x in changes),
+                losses=sum(x < 0 for x in changes), **metrics(name, split, preds, ref))
+
+
 def main(result=None):
     data, base = restore(), reader()
     scores = {}
@@ -149,6 +163,8 @@ def main(result=None):
             pred = {k: v[0] for k, v in answers[name].items()}
             scores[name]["invalid"] = sum(v[1] == "invalid" for v in answers[name].values())
             scores[name]["qwen"] = metrics(name, split, pred, ref)
+            if name.startswith("shift_dev"):
+                scores[name]["shortening_vs_qwen"] = compare(name, split, pred)
             if name == "val_report":
                 routed = {r["id"]: route(model, r, base[r["id"]], answers[name][r["id"]]) for r in split}
                 scores[name]["switched"] = sum(routed[k] != ref[k] for k in ref)

@@ -2,7 +2,7 @@
 import json
 import subprocess
 
-from evaluate import baseline, course, metrics
+from evaluate import baseline, compare, course, metrics, reader
 from prepare import OUT, ROOT, SHA, restore, rows
 
 
@@ -12,8 +12,10 @@ def agree(candidates):
 
 
 def replay():
+    base = reader()
     for name, split in restore().items():
         if not name.startswith("shift_dev"):
+            print(name, "XLM-R shortened", json.dumps(compare(name, split, baseline(name, split, base))))
             continue
         ref = baseline(name, split, {})
         sources = {"full": ref}
@@ -30,6 +32,8 @@ def replay():
         for key, p in {**sources, "consensus": chosen}.items():
             if None not in p.values():
                 print(key, json.dumps(metrics(name, split, p, ref)))
+                if key != "consensus":
+                    print(key, "shortened vs own baseline", json.dumps(compare(name, split, p)))
 
 
 if __name__ == "__main__":

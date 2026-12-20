@@ -57,6 +57,37 @@ against three cached variants (full, copy, bare), breaking ties in that order.
 It gains 3.30 points on tune but loses 1.01 on report (95% interval −4.21 to
 +1.68). We keep the full prompt as the reference. No model was retrained.
 
+## Shortening answers when the question supplies part of the wording
+
+On shift_dev_tune, 19 of the 20 exact-match misses had a nonempty prediction.
+We checked whether words already present in the question can be removed, such
+as the counted noun after a quantity, a category before a proper name, a year
+marker or the conjunction introducing a reason. The rules also handle name
+appositives and a small set of quantifiers. The result must be a nonempty
+substring of the prediction. Blank answers remain blank. This uses no model
+fit or additional inference.
+
+Aldo fixed the rules on tune examples before applying them to report predictions
+in commit f84fa24. This is exploratory because earlier comparisons have already
+used these report partitions. The table uses all questions, including blanks.
+Each paired interval compares a shortened variant with its own original answers.
+
+| Report set and archived system | Original | Shortened | EM | F1 | Changed | Better / worse | Difference and 95% interval |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Paraphrases · full Gemma | 86.00 | 88.17 | 82.00 | 94.33 | 9 | 7 / 2 | +2.17 [−0.19, 4.75] |
+| Paraphrases · copy Gemma | 86.52 | 88.15 | 81.00 | 95.31 | 7 | 5 / 2 | +1.63 [−0.64, 4.03] |
+| Paraphrases · bare Gemma after grounding | 85.49 | 87.09 | 81.00 | 93.18 | 8 | 6 / 2 | +1.60 [−0.76, 4.02] |
+| Official validation · XLM-R mean | 83.14 | 82.89 | 79.15 | 86.63 | 9 | 1 / 5 | −0.25 [−0.57, 0.03] |
+
+The full prompt gains 7.65 points on tune, much larger than the 2.17 on report.
+All three Gemma variants use the same passages, so the three gains do not
+constitute independent replications. Each interval includes zero. Retain the
+XLM-R spans unchanged. Evaluate the rule as a secondary comparison on Qwen's
+paraphrase predictions when available. The reference here is experiment 12's
+cached full prompt. It predates Zafran's experiment 17 trimming and experiment
+18 routing, whose full predictions are unavailable. The observed gain cannot
+be added to the team's test score.
+
 ## Reproduction
 
 Use the repo environment, the organizer's scorer one directory above the repo,
@@ -88,7 +119,10 @@ $p -B "$e/evaluate.py" "$e"/out/results/*.jsonl
 ## Execution status
 
 The validation dataset is private and ready. The registry entry remains pending locally.
-No new GPU job or competition submission has been made. Four unit tests passed.
+No new GPU job or competition submission has been made. Six unit tests passed.
+The verified Linux CUDA archive imports GLIBC_2.38. On older hosts the worker
+builds the same llama.cpp revision for the installed GPU architecture. Unit tests
+cover both selection paths with mocked commands. GPU execution remains unverified.
 A local smoke check using Qwen2.5-0.5B with a fictional passage verified that the
 pinned llama.cpp build accepted the JSON schema and returned three keyed answers.
 Two echoed the questions and failed the span requirement. This checks the interface

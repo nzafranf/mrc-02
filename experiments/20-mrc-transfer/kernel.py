@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import platform
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import subprocess
@@ -55,9 +56,37 @@ def unpack(root, name, sha):
     (root / name).unlink()
 
 
+def server_executable(root):
+    # The CUDA and model libraries in the pre-built archive import GLIBC_2.38.
+    system, version = platform.libc_ver()
+    print("Host libc", system, version, flush=True)
+    if system == "glibc" and tuple(map(int, version.split(".")[:2])) >= (2, 38):
+        unpack(root, BINARY, BIN_SHA)
+        return next(root.rglob("llama-server"))
+    print("Building matching CUDA server from pinned source", flush=True)
+    src = root / "llama.cpp"
+    build = root / "cmake-build"
+    subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--branch", "b13543",
+                    "https://github.com/ggml-org/llama.cpp.git", str(src)], check=True)
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=src, text=True).strip()
+    if revision != "78a515242438a27c7ae230e1a631be93cbc0fb59":
+        raise ValueError("Unexpected llama.cpp revision")
+    capability = subprocess.check_output(["nvidia-smi", "--query-gpu=compute_cap",
+                                          "--format=csv,noheader"], text=True)
+    arches = sorted({v.strip().replace(".", "") for v in capability.splitlines()})
+    if not arches or not all(v.isdigit() for v in arches):
+        raise ValueError("Cannot determine CUDA architecture")
+    subprocess.run(["cmake", "-S", str(src), "-B", str(build), "-DGGML_CUDA=ON",
+                    "-DCMAKE_CUDA_ARCHITECTURES=" + ";".join(arches), "-DCMAKE_BUILD_TYPE=Release",
+                    "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_OPENSSL=OFF",
+                    "-DLLAMA_BUILD_UI=OFF"], check=True)
+    subprocess.run(["cmake", "--build", str(build), "--target", "llama-server", "-j", "3"],
+                   check=True)
+    return build / "bin/llama-server"
+
+
 def serve(root):
-    unpack(root, BINARY, BIN_SHA)
-    exe = next(root.rglob("llama-server"))
+    exe = server_executable(root)
     env = os.environ.copy()
     env["LD_LIBRARY_PATH"] = str(exe.parent) + ":" + env.get("LD_LIBRARY_PATH", "")
     def devices():
