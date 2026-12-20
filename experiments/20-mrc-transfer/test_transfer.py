@@ -1,0 +1,63 @@
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import evaluate
+import kernel
+import prepare
+from replay import agree
+
+
+class TransferTest(unittest.TestCase):
+    def test_ground(self):
+        self.assertEqual(evaluate.ground("Kota  Batu.", "Kota Batu"), ("Kota  Batu", "aligned"))
+        self.assertEqual(evaluate.ground("Di Jakarta.", "jakarta"), ("Jakarta", "aligned"))
+        self.assertEqual(evaluate.ground("25 rumah", "25"), ("25", "exact"))
+        self.assertEqual(evaluate.ground("25 rumah", "35"), ("", "invalid"))
+        self.assertEqual(evaluate.ground("ABC", ""), ("", "blank"))
+
+    def test_consensus(self):
+        self.assertEqual(agree(["Kota Batu", "Batu", "Batu"]), "Batu")
+        self.assertEqual(agree(["A", "B", "C"]), "A")
+        self.assertEqual(agree(["A", "", ""]), "")
+
+    def test_interleaved_batches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            data = {"demo": [dict(id=f"hidden{i}", question=f"Which {i}?", context="Foo Bar",
+                                  answers=[dict(text="secret")]) for i in range(6)]}
+            with patch.object(prepare, "OUT", path), patch.object(evaluate, "OUT", path):
+                digest = prepare.package(data, path)
+                payload = (path / "packets.json").read_bytes()
+                self.assertEqual(digest, hashlib.sha256(payload).hexdigest())
+                self.assertNotIn(b"secret", payload)
+                self.assertNotIn(b"hidden", payload)
+                packet = json.loads(payload)[0]
+                req = kernel.request(packet)
+                self.assertEqual(len(req["response_format"]["json_schema"]["schema"]["required"]), 5)
+                result = path / f"{digest}.jsonl"
+                result.write_text('[1, ["bar"]]\n[0, ["Foo", "Foo", "Foo", "Foo", "Foo"]]\n')
+                got = evaluate.load_results(path, result, data)
+                self.assertEqual(got["demo"]["hidden5"], ("Bar", "aligned"))
+                for bad in ('[1, ["bar"]]\n', '[1, ["bar"]]\n[1, ["bar"]]\n', '[1, []]\n'):
+                    result.write_text(bad)
+                    with self.assertRaises(ValueError):
+                        evaluate.load_results(path, result, data)
+
+    def test_training_and_routing(self):
+        tune, base, generated = [], {}, {}
+        for i in range(6):
+            k = str(i)
+            tune.append(dict(id=k, question="Kapan?", answers=[{"text": "2000" if i % 2 else "1999"}]))
+            base[k] = dict(pred="1999", pred_argmax="1999", na_prob=-1 if i % 2 else -25, score=10)
+            generated[k] = ("2000", "exact")
+        model = evaluate.fit(tune, base, generated)
+        self.assertEqual(evaluate.route(model, tune[0], base["0"], ("", "invalid")), "1999")
+        self.assertEqual(evaluate.route(model, tune[1], base["1"], generated["1"]), "2000")
+
+
+if __name__ == "__main__":
+    unittest.main()
