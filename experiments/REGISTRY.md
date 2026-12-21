@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 24 | Aldo / aldo/24-boundary-loss | Fine-tune XLM-R-large SQuAD2 on full passages with an extra loss for boundary errors and null spans vs 14/18 | 8,042 course train, seed 42, 10 epochs, average 4–10, official validation only | pbm-mrc-aldo-boundary24, registry only | reserved 2026-12-22 00:07 | Private Kaggle training and matched comparison |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
