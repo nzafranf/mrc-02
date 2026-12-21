@@ -1,0 +1,38 @@
+{
+  "partial_overlap": 244,
+  "unreviewed": {
+    "n": 1388,
+    "reference": 92.667,
+    "binary_oracle": 92.667,
+    "choice_oracle": 92.667,
+    "all_oracle": 94.7002
+  },
+  "agreement": {
+    "n": 207,
+    "reference": 73.176,
+    "binary_oracle": 73.176,
+    "choice_oracle": 84.3036,
+    "all_oracle": 84.3036
+  },
+  "two_spans": {
+    "n": 249,
+    "reference": 57.7329,
+    "binary_oracle": 78.5709,
+    "choice_oracle": 85.5838,
+    "all_oracle": 85.5838
+  },
+  "answerability": {
+    "n": 159,
+    "reference": 62.9941,
+    "binary_oracle": 80.4794,
+    "choice_oracle": 84.2309,
+    "all_oracle": 84.2309
+  },
+  "total": {
+    "n": 2003,
+    "reference": 83.9545,
+    "binary_oracle": 87.9329,
+    "choice_oracle": 90.2525,
+    "all_oracle": 91.6614
+  }
+}
