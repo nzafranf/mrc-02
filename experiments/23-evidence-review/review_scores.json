@@ -1,0 +1,352 @@
+{
+  "official_val": {
+    "baseline": {
+      "exact_match": 80.2796,
+      "token_f1": 87.6294,
+      "score": 83.9545,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "binary": {
+      "exact_match": 80.3295,
+      "token_f1": 87.4237,
+      "score": 83.8766,
+      "delta": -0.0779,
+      "ci95": [
+        -0.5061,
+        0.3481
+      ],
+      "improved": 16,
+      "worse": 19,
+      "changed": 37
+    },
+    "votes": {
+      "exact_match": 80.3794,
+      "token_f1": 87.3721,
+      "score": 83.8757,
+      "delta": -0.0787,
+      "ci95": [
+        -0.5002,
+        0.3447
+      ],
+      "improved": 14,
+      "worse": 18,
+      "changed": 33
+    },
+    "direct": {
+      "exact_match": 75.5866,
+      "token_f1": 83.2652,
+      "score": 79.4259,
+      "delta": -4.5286,
+      "ci95": [
+        -5.7966,
+        -3.2751
+      ],
+      "improved": 76,
+      "worse": 182,
+      "changed": 282
+    },
+    "spans": {
+      "exact_match": 79.1812,
+      "token_f1": 87.2684,
+      "score": 83.2248,
+      "delta": -0.7297,
+      "ci95": [
+        -1.4278,
+        -0.0481
+      ],
+      "improved": 50,
+      "worse": 68,
+      "changed": 124
+    },
+    "rank": {
+      "exact_match": 79.98,
+      "token_f1": 87.1351,
+      "score": 83.5576,
+      "delta": -0.3969,
+      "ci95": [
+        -1.1503,
+        0.3421
+      ],
+      "improved": 51,
+      "worse": 64,
+      "changed": 124
+    },
+    "control": {
+      "exact_match": 79.6805,
+      "token_f1": 86.9309,
+      "score": 83.3057,
+      "delta": -0.6488,
+      "ci95": [
+        -1.4111,
+        0.0864
+      ],
+      "improved": 47,
+      "worse": 70,
+      "changed": 127
+    }
+  },
+  "gain_per_fold": [
+    {
+      "binary": 0.5344,
+      "votes": 0.4845,
+      "direct": -5.4722,
+      "spans": -1.0545,
+      "rank": -0.6863,
+      "control": -0.6864
+    },
+    {
+      "binary": 0.4715,
+      "votes": 0.2221,
+      "direct": -4.2693,
+      "spans": -0.5763,
+      "rank": -0.0093,
+      "control": -0.8742
+    },
+    {
+      "binary": -0.052,
+      "votes": -0.052,
+      "direct": -3.0896,
+      "spans": 1.0405,
+      "rank": -0.2125,
+      "control": -0.4737
+    },
+    {
+      "binary": -0.1788,
+      "votes": -0.0497,
+      "direct": -5.7381,
+      "spans": -1.877,
+      "rank": 0.5548,
+      "control": 0.2304
+    },
+    {
+      "binary": -1.1675,
+      "votes": -1.0008,
+      "direct": -4.0755,
+      "spans": -1.185,
+      "rank": -1.6321,
+      "control": -1.4398
+    }
+  ],
+  "val_report": {
+    "baseline": {
+      "exact_match": 81.3241,
+      "token_f1": 88.551,
+      "score": 84.9376,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "binary": {
+      "exact_match": 81.8182,
+      "token_f1": 88.7613,
+      "score": 85.2898,
+      "delta": 0.3522,
+      "ci95": [
+        -0.1227,
+        0.8664
+      ],
+      "improved": 9,
+      "worse": 4,
+      "changed": 13
+    },
+    "votes": {
+      "exact_match": 81.8182,
+      "token_f1": 88.7613,
+      "score": 85.2898,
+      "delta": 0.3522,
+      "ci95": [
+        -0.1227,
+        0.8664
+      ],
+      "improved": 9,
+      "worse": 4,
+      "changed": 13
+    },
+    "direct": {
+      "exact_match": 76.6798,
+      "token_f1": 84.0019,
+      "score": 80.3409,
+      "delta": -4.5967,
+      "ci95": [
+        -6.4492,
+        -2.8172
+      ],
+      "improved": 44,
+      "worse": 98,
+      "changed": 153
+    },
+    "spans": {
+      "exact_match": 80.83,
+      "token_f1": 88.6118,
+      "score": 84.7209,
+      "delta": -0.2166,
+      "ci95": [
+        -1.2277,
+        0.8118
+      ],
+      "improved": 31,
+      "worse": 34,
+      "changed": 68
+    },
+    "rank": {
+      "exact_match": 81.5217,
+      "token_f1": 88.4748,
+      "score": 84.9983,
+      "delta": 0.0607,
+      "ci95": [
+        -1.1813,
+        1.2745
+      ],
+      "improved": 34,
+      "worse": 32,
+      "changed": 72
+    },
+    "control": {
+      "exact_match": 81.3241,
+      "token_f1": 88.2058,
+      "score": 84.765,
+      "delta": -0.1726,
+      "ci95": [
+        -1.372,
+        1.0112
+      ],
+      "improved": 31,
+      "worse": 34,
+      "changed": 71
+    }
+  },
+  "shift_dev_tune": {
+    "baseline": {
+      "exact_match": 92.233,
+      "token_f1": 97.7901,
+      "score": 95.0116,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "direct": {
+      "exact_match": 90.2913,
+      "token_f1": 97.0365,
+      "score": 93.6639,
+      "delta": -1.3477,
+      "ci95": [
+        -3.294,
+        0.0
+      ],
+      "improved": 0,
+      "worse": 3,
+      "changed": 3
+    },
+    "spans": {
+      "exact_match": 90.2913,
+      "token_f1": 97.0365,
+      "score": 93.6639,
+      "delta": -1.3477,
+      "ci95": [
+        -3.294,
+        0.0
+      ],
+      "improved": 0,
+      "worse": 3,
+      "changed": 3
+    }
+  },
+  "shift_dev_report": {
+    "baseline": {
+      "exact_match": 90.0,
+      "token_f1": 95.3878,
+      "score": 92.6939,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "direct": {
+      "exact_match": 90.0,
+      "token_f1": 95.9314,
+      "score": 92.9657,
+      "delta": 0.2718,
+      "ci95": [
+        -2.5333,
+        3.1538
+      ],
+      "improved": 2,
+      "worse": 2,
+      "changed": 4
+    },
+    "spans": {
+      "exact_match": 90.0,
+      "token_f1": 95.9314,
+      "score": 92.9657,
+      "delta": 0.2718,
+      "ci95": [
+        -2.5333,
+        3.1538
+      ],
+      "improved": 2,
+      "worse": 2,
+      "changed": 4
+    }
+  },
+  "subgroups": {
+    "unreviewed": {
+      "n": 1388,
+      "baseline": 92.667,
+      "binary": 92.667,
+      "votes": 92.667,
+      "direct": 92.667,
+      "spans": 92.667,
+      "rank": 92.667,
+      "control": 92.667
+    },
+    "agreement": {
+      "n": 207,
+      "baseline": 73.176,
+      "binary": 73.176,
+      "votes": 73.176,
+      "direct": 59.0256,
+      "spans": 69.3513,
+      "rank": 73.176,
+      "control": 73.176
+    },
+    "answerability": {
+      "n": 159,
+      "baseline": 62.9941,
+      "binary": 62.8593,
+      "votes": 62.2304,
+      "direct": 32.0199,
+      "spans": 63.1423,
+      "rank": 60.5619,
+      "control": 61.8198
+    },
+    "two_spans": {
+      "n": 249,
+      "baseline": 57.7329,
+      "binary": 57.1925,
+      "votes": 57.5872,
+      "direct": 52.8466,
+      "spans": 54.9483,
+      "rank": 56.093,
+      "control": 53.2637
+    }
+  },
+  "order_effects": {
+    "shift_dev_tune": {
+      "n": 91,
+      "disagree": 0
+    },
+    "shift_dev_report": {
+      "n": 84,
+      "disagree": 3
+    },
+    "val_tune": {
+      "n": 295,
+      "disagree": 43
+    },
+    "val_report": {
+      "n": 320,
+      "disagree": 32
+    }
+  }
+}

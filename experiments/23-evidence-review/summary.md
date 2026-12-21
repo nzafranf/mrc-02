@@ -56,3 +56,28 @@ orders for the review versus the reader. This removes any dependence on
 how many alternative scores the server returned. Treat single-choice
 outputs as votes, never as calibrated probabilities. Report the four
 fixed subgroups from ceiling.py separately.
+
+## Follow-up on nonempty answers
+
+The broad binary comparison did not beat 22. After those results we split
+the problem into choosing between two spans and deciding when to abstain.
+The factor.py analysis fits regularized logistic models for each task
+using stored XLM-R logits, seed support, agreement, length, and optionally
+the two-order Gemma features. Blend the prior probability and both
+specialists equally. Try the blend on each task separately and on both.
+Replaying just the span blend scored 83.9898 on grouped validation,
++0.0353 [−0.4030, 0.4792]. This is an exploratory result.
+
+The second private validation batch uses the same checkpoint and runtime.
+Both XLM-R and the fallback reviewer must have different, valid, nonempty
+answers. Show only these two spans, with new instructions and four invented
+examples illustrating boundaries. Keep the first pass and the decisions
+about abstention fixed. Use both orders on 249 official questions and 25
+synthetic disagreements with Qwen.
+
+Primary follow-up is the same span blend using the two-option choice
+evidence. Secondary checks replace the span when both orders agree, when
+all four orders across runs agree, or when both new orders agree and the
+original selector assigns 0.4 to 0.6 probability to the generated option.
+Also report the span specialist alone. Use no fitted model on synthetic
+questions. Reuse the same held-out folds and disclose all results.
