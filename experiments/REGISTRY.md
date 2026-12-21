@@ -7,7 +7,6 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 22 inference | Aldo / aldo/22-dense-review | Prepare a local archive from the fixed 22 cascade, private inference authorized for this run only | Unlabeled test, frozen checkpoints, seed 42, selector fit on official validation only | pbm-mrc-aldo-final22-{q,s,d}, registry only | reserved 2026-12-21 14:35 | Private jobs after merge, local ZIP checks only |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -38,6 +37,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [20](20-mrc-transfer/summary.md) | Aldo | Qwen3.6-35B-A3B reviews candidate spans from 18, then logistic selection. Private Kaggle transfer20 v5 and v6 complete on 21 Dec | Grouped validation on 2,003 questions, F1 86.68, EM 79.13, course score 82.91 (+1.02 vs 18). No submission |
 | [21](21-gemma-review/summary.md) | Aldo | Gemma 4 26B A4B reviews experiment 20 disagreements. Private Kaggle gemma21 v1 and v2 completed on 21 Dec | Grouped validation on 2,003 questions, F1 87.13, EM 80.03, score 83.58 (+0.68 vs 20). Additional review on agreements scored 83.01. No submission |
 | [22](22-dense-review/summary.md) | Aldo | Gemma 31B Q4 fills missing 26B review spans. Private Kaggle dense22 v1 completed 21 Dec | Grouped validation on 2,003 questions, F1 87.63, EM 80.28, score 83.95 (+0.37 vs 21). Dense alone scored 83.72. No submission |
+| [22 inference](22-dense-review/summary.md#private-test-inference) | Aldo | Private Kaggle pbm-mrc-aldo-final22-{q,s,d}-run v1 completed 21 Dec at 15:50 WIB | Archive verified locally for all 1,935 IDs. No submission or test score |
 
 ## Handing off existing results
 
