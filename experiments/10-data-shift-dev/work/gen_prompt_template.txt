@@ -1,0 +1,22 @@
+Kamu menyusun data uji Machine Reading Comprehension (MRC) ekstraktif berbahasa Indonesia, mengikuti pedoman tugas berikut.
+
+Pedoman:
+- Passage: satu paragraf berbahasa Indonesia yang baik, 5 sampai 12 kalimat, koheren, relevan dengan budaya Indonesia, dan BUKAN pengetahuan umum ensiklopedik.
+- Pertanyaan harus menantang: utamakan pemahaman bahasa (parafrasa, sinonim, rujukan) dan multi-hop (menggabungkan informasi dari dua kalimat atau lebih). Paling banyak satu pertanyaan informasi langsung.
+- Pertanyaan yang baik punya lebih dari satu kandidat jawaban bertipe sama di passage, sehingga pencocokan kata saja tidak cukup.
+- Jawaban adalah potongan teks PERSIS dari passage (salin karakter demi karakter), sesingkat mungkin tetapi lengkap.
+- Pertanyaan unanswerable: memakai kata atau frasa yang memang muncul di passage, tetapi hubungan yang ditanyakan tidak didukung passage. Jawabannya string kosong.
+- Pertanyaan tidak ambigu, gramatikal, dan bisa dijawab manusia dari passage (untuk yang answerable).
+
+{task}
+
+Tulis tepat 5 pertanyaan: {n_unans} unanswerable dan {n_ans} answerable (minimal 2 multi_hop dan 2 language_understanding di antara yang answerable).
+Keluarkan HANYA JSON valid, tanpa teks lain, dengan bentuk:
+{{"passage": "<passage>", "items": [{{"question": "...", "answer": "<potongan persis atau kosong>", "is_impossible": false, "reasoning_type": "multi_hop|language_understanding|direct|unanswerable", "evidence": "<kalimat passage yang dipakai>"}}]}}
+
+=== TASK_WIKI ===
+Gunakan passage berikut apa adanya (salin persis ke field "passage"):
+{passage}
+
+=== TASK_SEED ===
+Tulis sendiri passage tentang: {seed}. Gunakan nama orang, tempat, tanggal, jumlah, dan istilah lokal yang spesifik (boleh rekaan tetapi masuk akal), dengan beberapa entitas bertipe sama (misalnya dua tanggal atau tiga nama orang) supaya ada kandidat pengecoh.

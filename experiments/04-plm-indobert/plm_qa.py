@@ -160,7 +160,10 @@ def check_offsets(tok, rows, max_len, stride) -> dict:
 
 
 # ----------------------------------------------------------------------------- postprocess
-def postprocess(rows, feats, start_logits, end_logits, n_best=20, max_ans_len=30) -> dict[str, dict]:
+def postprocess(rows, feats, start_logits, end_logits, n_best=20, max_ans_len=30, save_nbest=0) -> dict[str, dict]:
+    """Best span per example and its no-answer score. With save_nbest > 0, also "nbest": the top distinct character
+    spans [{"start", "end", "text", "score"}] (score = start + end logit, max over windows) and "null" (the CLS score),
+    so models with different tokenizers can be combined on character spans afterwards."""
     by_ex: dict[int, list[int]] = {}
     for fi, f in enumerate(feats):
         by_ex.setdefault(f["ex"], []).append(fi)
@@ -168,6 +171,7 @@ def postprocess(rows, feats, start_logits, end_logits, n_best=20, max_ans_len=30
     for ei, ex in enumerate(rows):
         null = math.inf
         best = (-math.inf, "", -1)
+        cands: dict[tuple[int, int], float] = {}
         for fi in by_ex.get(ei, []):
             sl, el, off = start_logits[fi], end_logits[fi], feats[fi]["offsets"]
             null = min(null, float(sl[0] + el[0]))
@@ -178,6 +182,9 @@ def postprocess(rows, feats, start_logits, end_logits, n_best=20, max_ans_len=30
                     if e < s or e - s + 1 > max_ans_len:
                         continue
                     sc = float(sl[s] + el[e])
+                    span = (off[s][0], off[e][1])
+                    if save_nbest and sc > cands.get(span, -math.inf):
+                        cands[span] = sc
                     if sc > best[0]:
                         best = (sc, ex["context"][off[s][0]:off[e][1]], off[s][0])
         if best[2] < 0:
@@ -186,6 +193,11 @@ def postprocess(rows, feats, start_logits, end_logits, n_best=20, max_ans_len=30
             null = 0.0
         out[ex["id"]] = {"id": ex["id"], "pred": best[1], "na_prob": null - best[0], "score": best[0],
                          "start_char": best[2]}
+        if save_nbest:
+            top = sorted(cands.items(), key=lambda kv: -kv[1])[:save_nbest]
+            out[ex["id"]]["null"] = null
+            out[ex["id"]]["nbest"] = [{"start": s, "end": e, "text": ex["context"][s:e], "score": round(sc, 4)}
+                                      for (s, e), sc in top]
     return out
 
 
@@ -207,7 +219,7 @@ def predict(model, tok, rows, args, device) -> dict[str, dict]:
         for j, i in enumerate(idx):
             n = len(feats[i]["input_ids"])
             sl[i], el[i] = s[j, :n], e[j, :n]
-    return postprocess(rows, feats, sl, el, args.n_best, args.max_answer_len)
+    return postprocess(rows, feats, sl, el, args.n_best, args.max_answer_len, getattr(args, "save_nbest", 0))
 
 
 def write_preds(preds: dict, rows, path: Path):
@@ -282,6 +294,11 @@ def main():
     ap.add_argument("--doc-stride", type=int, default=128)
     ap.add_argument("--n-best", type=int, default=20)
     ap.add_argument("--max-answer-len", type=int, default=30)
+    ap.add_argument("--save-nbest", type=int, default=0,
+                    help="also write the top K candidate character spans and the null score per question")
+    ap.add_argument("--select-metric", choices=["f1", "official"], default="f1",
+                    help="epoch selection: F1 of mrc.evaluate (01-08), or the leaderboard score (EM+F1)/2 with the "
+                         "organizers' normalization (mrc.official_metric, 09 on)")
     ap.add_argument("--train-frac", type=float, default=1.0)
     ap.add_argument("--max-train-samples", type=int, default=None)
     ap.add_argument("--max-eval-samples", type=int, default=None)
@@ -307,6 +324,8 @@ def main():
         ap.error("choose only one encoder adaptation mode")
     if args.unfreeze_last is not None and args.unfreeze_last <= 0:
         ap.error("--unfreeze-last must be positive")
+    if args.select_metric == "official":
+        from mrc import official_metric  # only here: some Kaggle bundles ship without this module
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     random.seed(args.seed)
@@ -438,8 +457,13 @@ def main():
             write_preds(preds, dev_rows, out_dir / f"preds_epoch{epoch}.jsonl")
             if epoch >= args.average_from:
                 avg_state = update_average(model, avg_state, 1 + epoch - args.average_from)
-        thr, f1 = best_na_threshold(dev_rows, preds)
-        log(f"== epoch {epoch} train_loss {train_loss:.4f} dev F1@best_thr {f1:.2f} (thr {thr:.3f}) "
+        if args.select_metric == "official":
+            thr, f1 = official_metric.best_threshold(dev_rows, preds)
+            name = "score"
+        else:
+            thr, f1 = best_na_threshold(dev_rows, preds)
+            name = "F1"
+        log(f"== epoch {epoch} train_loss {train_loss:.4f} dev {name}@best_thr {f1:.2f} (thr {thr:.3f}) "
             f"elapsed {time.time() - t0:.0f}s")
         if f1 > best["f1"]:
             best = {"f1": f1, "epoch": epoch, "na_threshold": thr}
@@ -448,6 +472,11 @@ def main():
     write_preds(best_preds, dev_rows, out_dir / "preds_dev.jsonl")
     metrics = evaluate(gold_dev_path, out_dir / "preds_dev.jsonl", search=True)
     metrics["best_epoch"] = best["epoch"]
+    metrics["select_metric"] = args.select_metric
+    if args.select_metric == "official":
+        metrics["official_best_threshold"] = best["na_threshold"]
+        metrics["official_at_best_threshold"] = official_metric.aggregate(
+            official_metric.per_example(dev_rows, best_preds, best["na_threshold"]))
     metrics["train_seconds"] = time.time() - t0
     (out_dir / "metrics_dev.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     gold_dev_path.unlink()

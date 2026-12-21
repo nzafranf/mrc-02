@@ -36,6 +36,8 @@
 
 % Sebagai contoh, gw (atau siapapun nanti) pegnen nunukkin dari hasil EDA kata-kata mana yang ada di pertanyaan tetapi gaada di konteks. Ada kata pada pertanyaan yang mangarahkan ke jawabannya (siapa PEMIMPIN vs PRESIDEN Indonesia) tapi kata eksaknya ada gaada di korpus. Ada juga kata-kata yang agak jauh dan kurang bisa menjadi sinonim antara kata di pertnayana sama kotneks, misalnya nanya "BERAPA", tentunya di konteks ngga ada kata yang bersinonim layaknya "presiden" dengna "pemimpin", paling-paling adanya "jumlah penduduk Indonesia adalah ..." secara tidak langsung. Ini buat motivasi kenapa ngga make rule base dan kenapa harus make embedding, perhaps bukan embedding biasa tapi juga harus make attention mechanism biarrelasi yang lebih kompeks kayak pertanyaan "berapa" dengan teks yg menyatakan kuantitias di teks konteks itu bisa ketangkep. Kemudian, dari hasil implementasi word embedding atau trasnformer, tulis error analysisnay dan jadikan ini motivasi buat perkemabngan selanjutnya.
 
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\expdir}[1]{\texttt{experiments/#1}}
 \graphicspath{{../assets/figures/}{../../eda/outputs/figures/}}
 
 \title{Extractive Machine Reading Comprehension for Indonesian:\\
@@ -440,7 +442,11 @@ Perbandingan lintas eksperimen memperlihatkan transisi pola kesalahan yang jelas
   \item \textbf{Qwen2.5-14B-Instruct 7-\textit{shot} (\texttt{07})}: kuat dalam menemukan kalimat relevan (kesalahan memilih kalimat berkurang dibanding IndoBERT) tanpa pelatihan ulang, tetapi sangat rentan terhadap batas jawaban terlalu panjang karena menyertakan determiner atau preposisi di awal frasa dan sesekali mengabaikan pewatas pada pertanyaan \textit{unanswerable}.
 \end{itemize}
 
+\input{sections/final_system}
+
 \section{Diskusi dan Kesimpulan}
+\todo{Tim: selaraskan bagian ini dan abstrak dengan sistem akhir (Bagian~\ref{sec:final}); teks di bawah merangkum rangkaian eksperimen pembaca XLM-R (\texttt{10-aldo-kaggle} hingga \texttt{18-xlmr-seeds}).}
+
 Pada \textit{dev} internal, IndoBERT mengungguli BiDAF sebesar $16{,}93$ poin F1. Dua ciri tipografi menaikkan skor gabungan BiDAF dari $42{,}79$ ke $45{,}13$ pada validasi resmi. Namun, perubahan cara penulisan dapat melemahkan manfaatnya. Dengan kalibrasi pada \textit{dev} internal, verifikasi berbobot menaikkan F1 IndoBERT dari $69{,}53$ ke $71{,}77$ dan gabungan sembilan pembaca meraih $83{,}93$.
 
 Pada data latih penuh, XLM-R-large dengan inisialisasi SQuAD2 dan rata-rata bobot mencapai F1 $84{,}78$ pada validasi resmi. Dibandingkan model umum dengan satu \textit{epoch} terpilih, jumlah jawaban yang salah tanpa irisan token berkurang dari 105 menjadi 86 dan jumlah jawaban yang hanya cocok sebagian turun dari 263 menjadi 253. Keduanya keliru mengosongkan 69 soal berjawaban. Perbaikan terutama muncul pada pemilihan potongan teks.
@@ -526,8 +532,18 @@ Kami memilih rata-rata logit tiga pembaca XLM-R-large SQuAD2 dengan kalibrasi si
 \section{Sumber Eksternal}
 Pelatihan dan evaluasi menggunakan partisi dari tim pengajar. Untuk eksperimen~11 hingga 18, kami juga memakai bobot XLM-R-base dan XLM-R-large dari deepset (CC BY 4.0) yang telah dilatih pada SQuAD~2.0. Berkas asli SQuAD~2.0 hanya dipakai untuk memeriksa tumpang tindih data. Audit repositori menemukan banyak pasangan pertanyaan dan konteks yang sama dengan IDK-MRC. Korpus eksternal tersebut tidak ditambahkan ke pelatihan untuk menghindari kebocoran. Eksperimen encoder menggunakan IndoBERT, m-BERT, mDeBERTa-v3, XLM-R, NusaBERT, mmBERT, dan IndoBERT-lite. Eksperimen generatif menggunakan Qwen2.5 dan uji terbatas Gemini serta Nemotron. Protokol eksperimen 10 mencakup SeaLLMs dan SEA-LION. Nama \textit{checkpoint}, versi dependensi, dan konfigurasi tersedia di ringkasan eksperimen, \texttt{pyproject.toml}, dan \texttt{uv.lock}. Implementasi memanfaatkan LightGBM, scikit-learn, PyTorch, dan Hugging Face Transformers.
 
+Sumber tambahan untuk fase akhir (Bagian~\ref{sec:final}, dengan penomoran eksperimen bagian tersebut):
+\begin{itemize}
+  \item \textit{Checkpoint} PLM (Hugging Face): \texttt{FacebookAI/\allowbreak xlm-\allowbreak roberta-\allowbreak large}, \texttt{microsoft/\allowbreak mdeberta-\allowbreak v3-\allowbreak base}, \texttt{google-\allowbreak bert/\allowbreak bert-\allowbreak base-\allowbreak multilingual-\allowbreak cased}, \texttt{indobenchmark/\allowbreak indobert-\allowbreak base-\allowbreak p1}, \texttt{LazarusNLP/\allowbreak NusaBERT-\allowbreak large}, \texttt{indobenchmark/\allowbreak indobert-\allowbreak lite-\allowbreak large-\allowbreak p2}; \textit{tagger} \texttt{cahya/\allowbreak xlm-\allowbreak roberta-\allowbreak base-\allowbreak indonesian-\allowbreak NER} dan \texttt{w11wo/\allowbreak indonesian-\allowbreak roberta-\allowbreak base-\allowbreak posp-\allowbreak tagger} (hanya analisis \texttt{15-\allowbreak analysis-\allowbreak span-\allowbreak typology}).
+  \item LLM: \texttt{Qwen2.5-14B-Instruct} (\texttt{07}, lokal di Kaggle), \texttt{gemma-4-31b-it} melalui Gemini API (\texttt{12}--\texttt{18}, termasuk sistem akhir), Claude Sonnet untuk menulis soal \textit{shift-dev} dan model Gemini Flash untuk memverifikasinya (\texttt{10}).
+  \item Data: data latih dan validasi resmi; teks paragraf IDK-MRC publik \citep{putri2022idk} hanya untuk segmentasi dan dekontaminasi (tanpa jawaban); paragraf Wikipedia untuk \textit{shift-dev}.
+  \item Pustaka dan komputasi: PyTorch, \texttt{transformers} 5.4.0, scikit-learn, LightGBM, NumPy/SciPy; GPU Kaggle T4/P100.
+\end{itemize}
+
 \section{Deklarasi Penggunaan AI}
 OpenAI Codex membantu merancang dan mengimplementasikan eksperimen konsensus IndoBERT, memeriksa keluaran terhadap pertanyaan dan konteks, menyiapkan pengemasan prediksi, dan menyunting versi laporan ini. Angka eksperimen konsensus ditarik dari hasil eksekusi pada data validasi dan diperiksa terhadap keluaran evaluator repositori. Codex juga membantu menulis kode eksperimen 10 hingga 18, menjalankan eksperimen melalui CLI Kaggle, menelusuri literatur BiDAF dan model regional, menjalankan inferensi data uji, memeriksa format arsip, dan menghitung ulang hasil validasi dengan skrip resmi dari tim pengajar.
+
+\todo{Tim: periksa dan sesuaikan dengan penggunaan masing-masing anggota.} Asisten pemrograman berbasis LLM (Claude Code) dipakai untuk menulis dan merapikan kode eksperimen, menjalankan analisis statistik, dan menyusun draf teks laporan (termasuk Bagian~\ref{sec:final}) dari berkas hasil di \texttt{experiments/NN-*/}. Setiap angka pada draf disalin dari berkas hasil tersebut dan diperiksa ulang oleh tim. Keputusan eksperimen (hipotesis, aturan \textit{submission}, dan apa yang dikirim ke \textit{leaderboard}) disetujui oleh tim. Gemma 4 31B adalah komponen sistem (Bagian~\ref{sec:pipeline}), bukan alat penulisan. Claude Sonnet dan Gemini dipakai untuk membangun \textit{shift-dev} (\texttt{10}).
 
 \setlength{\bibsep}{3pt plus 1pt}
 \bibliographystyle{plainnat}

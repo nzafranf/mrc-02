@@ -21,6 +21,7 @@ import math
 import os
 import re
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -76,7 +77,10 @@ def mock_responder(payload: dict) -> dict:
 class ApiClient:
     def __init__(self, backend: str, model: str | None = None, base_url: str | None = None, rpm: float = 15,
                  mock: bool = False, max_retries: int = 6, timeout: float = 120, logprobs: bool = False,
-                 max_tokens: int = 24, reasoning_effort: str | None = None, cache_dir: Path = CACHE_DIR):
+                 max_tokens: int = 24, reasoning_effort: str | None = None, cache_dir: Path = CACHE_DIR,
+                 extra: dict | None = None):
+        """extra: provider-specific request fields merged into every payload (part of the cache key), e.g.
+        {"reasoning": {"enabled": True}} on OpenRouter, which then returns message.reasoning."""
         spec = BACKENDS[backend]
         self.backend, self.mock = backend, mock
         self.model = model or spec["model"]
@@ -87,6 +91,8 @@ class ApiClient:
             self.params.update({"logprobs": True, "top_logprobs": 5})
         if reasoning_effort:
             self.params["reasoning_effort"] = reasoning_effort
+        if extra:
+            self.params.update(extra)
         self._key = None
         if not mock:
             self._key = os.environ.get(spec["key_env"])
@@ -104,12 +110,14 @@ class ApiClient:
         self.n_calls = self.n_cached = 0
         self._last_call = 0.0
         self.returned_models: set[str] = set()
+        self._lock = threading.Lock()  # throttle and cache appends are shared when chat() runs in threads
 
     def _throttle(self) -> None:
-        wait = self._last_call + 60.0 / self.rpm - time.time()
-        if wait > 0:
-            time.sleep(wait)
-        self._last_call = time.time()
+        with self._lock:
+            start = max(time.time(), self._last_call + 60.0 / self.rpm)
+            self._last_call = start
+        if start > time.time():
+            time.sleep(start - time.time())
 
     def _post(self, payload: dict) -> dict:
         if self.mock:
@@ -158,13 +166,23 @@ class ApiClient:
             resp = self._post(payload)
             rec = {"key": key, "ts": dt.datetime.now().isoformat(timespec="seconds"),
                    "model_requested": self.model, "model_returned": resp.get("model"), "response": resp}
-            with open(self.cache_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            self.cache[key] = rec
-            self.n_calls += 1
+            with self._lock:
+                with open(self.cache_path, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                self.cache[key] = rec
+                self.n_calls += 1
         if rec.get("model_returned"):
             self.returned_models.add(rec["model_returned"])
         return rec
+
+
+def reasoning_text(rec: dict) -> str:
+    """The reasoning the provider returned (OpenRouter: message.reasoning; some: reasoning_content), or ""."""
+    try:
+        m = rec["response"]["choices"][0]["message"]
+    except (KeyError, IndexError, TypeError):
+        return ""
+    return m.get("reasoning") or m.get("reasoning_content") or ""
 
 
 def extract(rec: dict) -> tuple[str, float | None]:

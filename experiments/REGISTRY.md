@@ -40,6 +40,26 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [22 inference](22-dense-review/summary.md#private-test-inference) | Aldo | Private Kaggle pbm-mrc-aldo-final22-{q,s,d}-run v1 completed 21 Dec at 15:50 WIB | Archive verified locally for all 1,935 IDs. No submission or test score |
 | [23](23-evidence-review/summary.md) | Aldo | Gemma 31B choices in two orders, private evidence23 v8 and v10 complete 21 Dec | Grouped validation on 2,003 questions. Broad selector 83.88, two-span blend 84.18 (+0.22 vs 22, interval includes zero). No test inference |
 
+### Second series using numbers 09–19
+
+This work ran in parallel on `report/submission-antara` before the board existed, so 09–18 repeat numbers used above.
+Cite these by folder name. Scores are (EM + F1) / 2 from the course scorer, on val_report (1,012 questions),
+shift-dev or the public test. See the [submission log](../miscellaneous/docs/test_submissions.md).
+
+| Folder | Owner | Scope already covered | Outcome or reuse |
+|---|---|---|---|
+| [09-plm-reader-nbest](09-plm-reader-nbest/summary.md) | Naufal | XLM-R-large and mDeBERTa-v3-base, seeds 13, 42, 87, top-20 spans saved | XLM-R 80.4 ± 0.5 on val_report. Reader for 11–19 |
+| [10-data-shift-dev](10-data-shift-dev/summary.md) | Naufal | 203 labelled questions in the student style of the test | Reader drops to 43.8 on shift_dev_report |
+| [11-ens-seed-segment-threshold](11-ens-seed-segment-threshold/summary.md) | Naufal | Three-seed ensemble with thresholds per test segment | Submission #1, test 57.04 |
+| [12-llm-router-new-segment](12-llm-router-new-segment/summary.md) | Naufal | Gemma 4 31B (Gemini API) answers all new-segment questions | Submission #2, test 81.32 |
+| [13-llm-idk-route-boundary](13-llm-idk-route-boundary/summary.md) | Naufal | Snap Gemma answers to reader spans, route IDK-MRC questions | +4.93 on val_report but harmful on shift-dev. No submission |
+| [14-llm-naive-baseline-ablation](14-llm-naive-baseline-ablation/summary.md) | Naufal | Remove parts of the 12 prompt one at a time | Full design +2.99 on shift_dev_report, interval covers zero. No submission |
+| [15-analysis-span-typology](15-analysis-span-typology/summary.md) | Naufal | Lost points, NER and POS features, question types | Reranking features lower the score (−1.14). Analysis only |
+| [16-llm-typology-route](16-llm-typology-route/summary.md) | Naufal | Route by question type | "who" +4.72, interval touches zero. No submission |
+| [17-answer-trim-student-convention](17-answer-trim-student-convention/summary.md) | Naufal | Trim Gemma answers to the gold span convention | Submission #3, test 81.55 |
+| [18-idk-route-trimmed-llm](18-idk-route-trimmed-llm/summary.md) | Naufal | Logistic chooser between reader and trimmed Gemma on IDK-MRC questions | Submission #4, **test 82.17** (EM 77.16, F1 87.18). Best submitted |
+| [19-span-refiner](19-span-refiner/summary.md) | Naufal | XLM-R-large trained to cut widened spans back to gold | +0.14 on val_report, interval covers zero. No submission |
+
 ## Handing off existing results
 
 Aldo's private Kaggle jobs use `aldofhrzy/pbm-mrc-aldo-*`. The full-data training jobs

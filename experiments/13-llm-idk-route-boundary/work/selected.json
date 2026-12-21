@@ -1,0 +1,25 @@
+{
+ "boundary": "B-snap(0.6)+B-rules",
+ "r": 0.6,
+ "rules": [
+  [
+   "L",
+   "tahun"
+  ],
+  [
+   "L",
+   "luas"
+  ],
+  [
+   "L",
+   "di"
+  ]
+ ],
+ "idk_route": 0.9,
+ "idk_system": "I-unc(0.9)",
+ "m3": false,
+ "thr": {
+  "idk": -0.1916025315877445,
+  "new": 0.9989433999219687
+ }
+}

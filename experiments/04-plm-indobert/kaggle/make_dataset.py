@@ -1,9 +1,12 @@
-"""Stage the private Kaggle dataset for the GPU kernel: shared code, this experiment's code, train/dev/official_val.
+"""Stage the private Kaggle dataset for the GPU kernels: shared code, plm_qa.py, train/dev/validation splits, and the
+released official test questions (no gold, for leaderboard predictions).
 
   python experiments/04-plm-indobert/kaggle/make_dataset.py [--out DIR]
-The internal test split (itest) and the official test set are never copied. See kaggle/README.md for upload steps.
+The internal test split (itest) is never copied, and official_test.jsonl is checked to hold no answers. See
+kaggle/README.md for upload steps.
 """
 import argparse
+import json
 import shutil
 from pathlib import Path
 
@@ -24,7 +27,11 @@ shutil.copytree(ROOT / "experiments/global/configs", proj / "experiments/global/
 (proj / "experiments/04-plm-indobert").mkdir(parents=True)
 shutil.copy(ROOT / "experiments/04-plm-indobert/plm_qa.py", proj / "experiments/04-plm-indobert/")
 (proj / "data/processed").mkdir(parents=True)
-for f in ("train.jsonl", "dev.jsonl", "official_val.jsonl"):  # official_val: 2026-11-24, for validation predictions
+# official_val: 2026-11-24, for validation predictions; val_tune/val_report: 2026-12-13, 09 selection/report halves;
+# official_test: 2026-12-13, the released test questions (no gold), for leaderboard predictions;
+# shift_dev_tune/report: 2026-12-13, 10 synthetic student-style questions (our own, not test data)
+for f in ("train.jsonl", "dev.jsonl", "official_val.jsonl", "val_tune.jsonl", "val_report.jsonl",
+          "official_test.jsonl", "shift_dev_tune.jsonl", "shift_dev_report.jsonl"):
     shutil.copy(ROOT / "data/processed" / f, proj / "data/processed" / f)
 (proj / "data/raw").mkdir(parents=True)  # 2026-11-24: full train (8042) for 08, which selects on official_val
 shutil.copy(ROOT / "data/raw/train.jsonl", proj / "data/raw/train.jsonl")
@@ -44,5 +51,9 @@ if a.owner:
     (kdir / "kernel-metadata.json").write_text(json.dumps(kmeta))
     shutil.copy(HERE / "run.py", kdir / "run.py")
     print(f"ids rewritten to owner {a.owner}; push the kernel from {kdir}")
-assert not list(proj.rglob("*itest*")) and not list(proj.rglob("*test*.jsonl")), "test data must not be uploaded"
+assert not list(proj.rglob("*itest*")), "the internal test split must not be uploaded"
+leaky = [p.name for p in proj.rglob("*test*.jsonl") if p.name != "official_test.jsonl"]
+assert not leaky, f"unexpected test files: {leaky}"
+with open(proj / "data/processed/official_test.jsonl", encoding="utf-8") as f:  # questions only, never gold
+    assert not any("answers" in json.loads(l) for l in f), "official_test.jsonl must not contain answers"
 print(f"staged {sum(1 for _ in proj.rglob('*') if _.is_file())} files in {a.out}")
