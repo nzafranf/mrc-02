@@ -50,3 +50,82 @@ that changes a nonempty experiment 23 answer only if the new reader and
 four-reader mean agree on a different reviewed candidate. Reproduce the
 reference IDs and folds before interpreting gains. Do not infer a test
 score from any validation comparison.
+
+## Results and decision
+
+Keep experiment 23. The new loss did not improve the matched single
+reader. Adding a fourth reader gained only 0.03 points over the three
+readers, with no change in exact match. Neither way of combining it with
+the existing generative reviews beat experiment 23.
+
+The [private Kaggle run](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-boundary24)
+completed on the first attempt, version 1. It queued at 00:09 WIB on
+22 December, started around 00:13 and was confirmed complete at 01:36.
+The training loop logged 5,140 steps in 4,737 seconds including epoch
+evaluation. It trained all 558,842,882 parameters on 8,223 windows.
+As in the original seed 42 run, PyTorch warned that the learning-rate
+scheduler advanced before the first optimizer update. FP16 scaling can
+skip updates. The logs do not count skipped updates, so scheduled steps
+should not be interpreted as guaranteed parameter updates.
+
+Course scores on official validation, in percentage points. Intervals
+cover the paired difference from the named reference. The grouped
+policies use five folds across 968 passage groups.
+
+| Policy | EM | F1 | Mean | Change and 95% interval |
+|---|---:|---:|---:|---|
+| Original seed 42 | 77.53 | 85.03 | 81.28 | Reference |
+| New seed 42 | 77.33 | 84.78 | 81.06 | −0.23 [−1.10, +0.66] vs original |
+| Original three readers | 78.28 | 85.50 | 81.89 | Reference |
+| Four readers | 78.28 | 85.56 | 81.92 | +0.03 [−0.40, +0.47] vs three |
+| Experiment 23 | 80.63 | 87.72 | 84.18 | Reference |
+| Four readers with review selector | 80.28 | 87.54 | 83.91 | −0.27 [−0.79, +0.26] vs 23 |
+| Conservative changes to 23 | 80.18 | 87.01 | 83.59 | −0.58 [−1.20, +0.02] vs 23 |
+
+Of 177 changed answers, 73 improved, 83 regressed and 21 tied.
+The new reader changed 130 nonempty spans to other nonempty spans.
+These edits cost 0.32 points overall. Switching between an answer and
+a blank recovered 0.09. Both single readers correctly abstained on
+680 of 721 unanswerable items. Calibrating the null threshold yielded
+80.83 for both single readers and 81.72 versus 81.80 for the three
+and four readers. See [scores.json](scores.json) for comparisons
+to four decimals, thresholds and counts.
+
+All 2,036 windows aligned across the four readers. A tied maximum
+changed one raw proposal between the local and Kaggle decoders. Both
+abstained on that question, so all 2,003 final single-reader answers
+matched. The saved experiment 23 predictions and fold assignments
+reproduced exactly. The selector reuses reviews requested under the old
+reader's disagreement rule. No new reviews were generated. This is one
+seed on a repeatedly studied validation set. The intervals do not account
+for prior model selection. No test inference or competition submission.
+
+## Reproduction
+
+Use the repository environment and the private caches from 18 and 20–23,
+including verified8 and verified10 in experiment 23. Run from the repository
+root. The staged script uses the existing private course data. The SHA-256
+of the version 1 script is
+`02468716bd9d5bb93aed5993489b9aeabbdefae5d244682be83e88b367f6725f`.
+The saved version suffices for rescoring. The command for the original
+training run was `kaggle kernels push -p "$d/build" --accelerator NvidiaTeslaT4`.
+
+```sh
+d=experiments/24-boundary-loss
+k=aldofhrzy/pbm-mrc-aldo-boundary24/1
+.venv/bin/python -B -m unittest discover -s "$d"
+.venv/bin/python -B "$d/stage24.py"
+kaggle kernels status "$k"
+kaggle kernels output "$k" -p "$d/out/v1" \
+  --file-pattern '.*(official_val\.npz|preds_official_val\.jsonl|config\.json|preds_average\.jsonl|metrics_official_val\.json|log\.txt)$' -q
+.venv/bin/python -B "$d/decode24.py" v1
+.venv/bin/python -B "$d/assess24.py"
+.venv/bin/python -B experiments/global/run.py mrc.make_submission \
+  --split-file data/processed/official_val.jsonl --pred "$d/out/risk_oof.jsonl" \
+  --as-is --out "$d/out/risk_validation.csv"
+.venv/bin/python -B ../scoring_script.py data/processed/official_val.jsonl "$d/out/risk_validation.csv"
+```
+
+The last two commands format and score a local validation CSV. Large
+checkpoints remain in the private Kaggle outputs. Raw predictions and
+generated scripts are ignored by Git.
