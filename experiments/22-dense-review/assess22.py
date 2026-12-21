@@ -9,6 +9,8 @@ from stage22 import EXP21, HERE
 from compare import (ROOT, PREV, DIGEST, GroupKFold, course, design, fit, load_results,
                      metrics, passage, predict, prepare_review, route, rows, wins)
 
+from support import build_candidates, rank, readers
+
 OUT = HERE / "out"
 
 
@@ -18,13 +20,14 @@ def fill(sparse, dense):
     return sparse
 
 
-def selectors(train, held, base, s, d, candidates):
+def selectors(train, held, base, s, d, candidates, extra):
     both = predict(train, held, base, s, d, candidates)
     combined = {i: fill(v, d[i]) for i, v in s.items()}
     with redirect_stdout(StringIO()):
         model = fit(train, base, combined)
     fallback = {r["id"]: route(model, r, base[r["id"]], combined[r["id"]]) for r in held}
-    return {"sparse": both["qwen"], "dense": both["gemma"], "pair": both["pair"], "fill": fallback}
+    return {"sparse": both["qwen"], "dense": both["gemma"], "pair": both["pair"], "fill": fallback,
+            "support": rank(train, held, extra)}
 
 
 def synthetic(split, first, s, d):
@@ -63,11 +66,13 @@ def run(version="v1"):
     split = rows(ROOT / "data/processed/official_val.jsonl")
     groups = {r["id"]: passage(r) for r in split}
     candidates = design(split, base, sparse, dense)
-    oof = {key: {} for key in ("sparse", "dense", "pair", "fill")}
+    qwen = {**first["val_tune"], **first["val_report"]}
+    extra = build_candidates(split, base, qwen, sparse, dense, readers())
+    oof = {key: {} for key in ("sparse", "dense", "pair", "fill", "support")}
     deltas, ids = [], {}
     for fold, (tr, te) in enumerate(GroupKFold(5).split(split, groups=list(groups.values()))):
         train, held = [split[i] for i in tr], [split[i] for i in te]
-        pred = selectors(train, held, base, sparse, dense, candidates)
+        pred = selectors(train, held, base, sparse, dense, candidates, extra)
         for method in oof:
             if set(oof[method]) & set(pred[method]):
                 raise ValueError("Duplicate held-out IDs")
@@ -82,7 +87,7 @@ def run(version="v1"):
     report["gain_per_fold"] = deltas
     held = data["val_report"]
     report["val_report"] = summarize("val_report", held,
-        selectors(data["val_tune"], held, base, sparse, dense, candidates))
+        selectors(data["val_tune"], held, base, sparse, dense, candidates, extra))
     for name in ("shift_dev_tune", "shift_dev_report"):
         report[name] = summarize(name, data[name], synthetic(data[name], first[name], s[name], d[name]))
     for key, p in oof.items():

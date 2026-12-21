@@ -34,3 +34,9 @@ This checks whether extra coverage helps when the first reviewer abstains.
 On synthetic questions compare the dense answer with the sparse answer and
 evaluate the same nonempty fallback. If a response cannot be grounded, fall
 back to Qwen for this synthetic comparison. All results are exploratory.
+
+An additional exploratory ranker retains the same group splits, loss and C.
+On disagreements it also considers the first Qwen span and XLM-R's best
+nonempty span before abstention. It adds Qwen agreement, support across
+three XLM-R seeds, token overlap, unbalanced quotes and parentheses, and
+trailing punctuation. Agreement cases still use the original reader.

@@ -3,6 +3,7 @@ import unittest
 
 from assess22 import fill, synthetic, verify
 from stage22 import swap_model
+from support import options
 
 
 class ReviewTest(unittest.TestCase):
@@ -26,6 +27,15 @@ class ReviewTest(unittest.TestCase):
         out = synthetic([{"id": "q"}], {"q": ("Bali", "exact")},
                         {"q": ("", "invalid")}, {"q": ("", "blank")})
         self.assertEqual(out, {"sparse": {"q": "Bali"}, "dense": {"q": ""}, "fill": {"q": "Bali"}})
+
+    def test_candidate_coverage(self):
+        row = {"context": "Bali Jawa Lombok"}
+        base = {"pred_argmax": "", "pred": "Jawa"}
+        first, sparse, dense = ("Bali", "exact"), ("Lombok", "exact"), ("", "invalid")
+        self.assertEqual(options(row, base, first, sparse, dense), ["", "Lombok", "Bali", "Jawa"])
+        self.assertEqual(options(row, base, ("", "blank"), sparse, dense), [""])
+        with self.assertRaises(ValueError):
+            options(row, base, ("Sumatra", "exact"), sparse, dense)
 
     def test_reject_unknown_source(self):
         with self.assertRaises(ValueError):
