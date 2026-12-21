@@ -71,3 +71,33 @@ experiments/16-cached-xlmr/build/
 
 experiments/18-xlmr-seeds/out/
 experiments/18-xlmr-seeds/build/
+
+experiments/09-plm-reader-nbest/kaggle/build/
+experiments/09-plm-reader-nbest/kaggle/out/
+# Public IDK-MRC, re-downloaded by mrc.prepare_external (contains validation and test gold: never train on it raw)
+data/external/
+experiments/10-data-shift-dev/work/cache/
+# 09 on: every prediction file (val halves are official_val; official_test ones are submissions)
+experiments/09-plm-reader-nbest/runs/**/preds_*.jsonl
+experiments/10-data-shift-dev/kaggle/build/
+experiments/10-data-shift-dev/kaggle/out/
+# 11 on: test decisions per system (submission material)
+experiments/11-ens-seed-segment-threshold/runs/
+experiments/12-llm-router-new-segment/work/cache/
+experiments/12-llm-router-new-segment/work/llm_official_test.jsonl
+experiments/12-llm-router-new-segment/runs/
+experiments/13-llm-idk-route-boundary/runs/
+experiments/14-llm-naive-baseline-ablation/work/cache/
+# LLM answers on the official_val halves are official_val predictions
+experiments/12-llm-router-new-segment/work/llm_val_*.jsonl
+experiments/14-llm-naive-baseline-ablation/work/llm_*_val_*.jsonl
+experiments/16-llm-typology-route/runs/
+experiments/16-llm-typology-route/work/llm_official_test_idk.jsonl
+experiments/17-answer-trim-student-convention/runs/
+experiments/15-analysis-span-typology/work/cases_*.jsonl
+experiments/18-idk-route-trimmed-llm/runs/
+experiments/18-idk-route-trimmed-llm/work/llm_official_test_idk.jsonl
+experiments/19-span-refiner/kaggle/data/
+experiments/19-span-refiner/kaggle/build/
+experiments/19-span-refiner/kaggle/out/
+experiments/19-span-refiner/runs/

@@ -1,0 +1,9 @@
+{
+ "submit": true,
+ "tau": 0.5,
+ "rules": [
+  "cite",
+  "paren",
+  "lead"
+ ]
+}

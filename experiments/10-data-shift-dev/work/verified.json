@@ -1,0 +1,822 @@
+{
+ "sd_wiki_000_0": {
+  "answer": "Kelurahan Antasan Kecil Barat",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_000_1": {
+  "answer": "daging sapi",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_000_2": {
+  "answer": "Banjarmasin Tengah",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_000_3": {
+  "answer": "ditambah siraman kuah santan",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_000_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_001_0": {
+  "answer": "2007",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_001_1": {
+  "answer": "Kota Meureudu",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_001_2": {
+  "answer": "Kabupaten Pidie Jaya",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_001_3": {
+  "answer": "kotak kue bolu",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_001_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_002_0": {
+  "answer": "Manu-Manu Wowine",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_002_1": {
+  "answer": "Tompide",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_002_2": {
+  "answer": "Manu-Manu Moane",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_002_3": {
+  "answer": "40",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_002_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_003_0": {
+  "answer": "Kedirilaya",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_003_1": {
+  "answer": "Jathsura",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_003_2": {
+  "answer": "gerakan terbungkuk-bungkuk",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_003_3": {
+  "answer": "Ratu Kilicusi",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_003_4": {
+  "answer": "enam",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_004_0": {
+  "answer": "masyarakat konservatif",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_004_1": {
+  "answer": "dua",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_004_2": {
+  "answer": "etnis Batak Karo",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_004_3": {
+  "answer": "progresif",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_004_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_005_0": {
+  "answer": "Dominggus",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_005_1": {
+  "answer": "Syrinx aruanus",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_005_2": {
+  "answer": "jauh melaumpaui harapan",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_005_3": {
+  "answer": "sumber daya dari kulit kerang sangatlah minim",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_005_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_006_0": {
+  "answer": "Desa Kepuharjo",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_006_1": {
+  "answer": "kesuburan",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_006_2": {
+  "answer": "Zat Adikodrati",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_006_3": {
+  "answer": "Mardi Wiyono",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_006_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_007_0": {
+  "answer": "konsep relawan",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_007_1": {
+  "answer": "agama Hindu",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_007_2": {
+  "answer": "secara material",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_007_3": {
+  "answer": "Mereka yang memiliki hati dan niat yang tulus iklas",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_007_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_008_0": {
+  "answer": "Kabupaten Hulu Sungai Utara",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_008_1": {
+  "answer": "desainer muda Banjar",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_008_2": {
+  "answer": "program regenerasi penenun muda",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_008_3": {
+  "answer": "tingkat nasional",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_008_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_009_0": {
+  "answer": "Ilahudu",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_009_1": {
+  "answer": "17",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_009_2": {
+  "answer": "1300",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_009_3": {
+  "answer": "Raja Humalanggi",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_009_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_010_0": {
+  "answer": "Paradeh",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_010_1": {
+  "answer": "Permaisuri Uttejana",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_010_2": {
+  "answer": "kebijaksanaannya, keadilan, serta kemurahan hatinya",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_010_3": {
+  "answer": "Raja Dewa Singha",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_010_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_011_0": {
+  "answer": "Jakarta",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_011_1": {
+  "answer": "Penindjauan",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_011_2": {
+  "answer": "delapan tahun",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_011_3": {
+  "answer": "Angkatan Pujangga Baru",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_011_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_012_0": {
+  "answer": "Kepala Staf Korem Letnan Kolonel Sugiono",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_012_1": {
+  "answer": "21 Oktober 1965",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_012_2": {
+  "answer": "Taman Makam Pahlawan Semaki Yogyakarta",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_012_3": {
+  "answer": "kunci mortir",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_012_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_013_0": {
+  "answer": "Putri Konda",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_013_1": {
+  "answer": "Gumansalangi terus memaksa",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_013_2": {
+  "answer": "merasa tidak pantas untuk tinggal dengan orang yang sehat",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_013_3": {
+  "answer": "seorang bujangan",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_013_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_014_0": {
+  "answer": "cantik dan lemah lembut",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_014_1": {
+  "answer": "membela kebenaran",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_014_2": {
+  "answer": "patuh",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_014_3": {
+  "answer": "nyawanya",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_014_4": {
+  "answer": "membantu orang tuanya dan menghormati ayah dan ibunya",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_015_0": {
+  "answer": "rimpu mpida",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_015_1": {
+  "answer": "dua lembar",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_015_2": {
+  "answer": "katente tembe",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_015_3": {
+  "answer": "sejak datangnya Islam di Dompu",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_015_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_016_0": {
+  "answer": "bahasa Konjo Pesisir",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_016_1": {
+  "answer": "pengucapan dan intonasinya",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_016_2": {
+  "answer": "tidak ada tingkatan bahasa, baik kasar maupun halus",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_016_3": {
+  "answer": "rumpun bahasa Sulawesi Selatan",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_wiki_016_4": {
+  "answer": "",
+  "model": "gemini-3.8-flash"
+ },
+ "sd_seed_000_0": {
+  "answer": "Rustam",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_000_1": {
+  "answer": "Etek Rosni harus dioperasi di rumah sakit Bukittinggi",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_000_2": {
+  "answer": "2022",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_000_3": {
+  "answer": "Datuak Rajo Mangkuto dan dua mamak dari suku Piliang",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_000_4": {
+  "answer": "",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_001_0": {
+  "answer": "Mama Rambu Lapu",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_001_1": {
+  "answer": "Kupang",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_001_2": {
+  "answer": "tali rafia",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_001_3": {
+  "answer": "hampir delapan bulan",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_001_4": {
+  "answer": "",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_002_0": {
+  "answer": "Ibu Suharti",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_002_1": {
+  "answer": "Pak Lurah Sastrodiharjo",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_002_2": {
+  "answer": "dua tahun",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_002_3": {
+  "answer": "gerabah dan jajan pasar",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_002_4": {
+  "answer": "1998",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_003_0": {
+  "answer": "tedong bonga",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_003_1": {
+  "answer": "Pa' Lembang",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_003_2": {
+  "answer": "Daniel",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_003_3": {
+  "answer": "liang batu di tebing Lemo",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_003_4": {
+  "answer": "seratus tiga puluh",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_004_0": {
+  "answer": "Nyai Mimi",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_004_1": {
+  "answer": "gula merah cair",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_004_2": {
+  "answer": "menolak memakai pengawet",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_004_3": {
+  "answer": "menjelang hari Lebaran dan acara maulid",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_004_4": {
+  "answer": "Rangi Mimi",
+  "model": "gemini-3.6-flash"
+ },
+ "sd_seed_005_0": {
+  "answer": "marga Ongge",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_005_1": {
+  "answer": "Ondofolo Samuel Felle",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_005_2": {
+  "answer": "memilih bermusyawarah di honai besar milik marga Hamadi",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_005_3": {
+  "answer": "Bapak Yulianus Wally",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_005_4": {
+  "answer": "tiga hari",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_006_0": {
+  "answer": "seorang saudagar bernama Daeng Pabbola",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_006_1": {
+  "answer": "Daeng Matutu",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_006_2": {
+  "answer": "menunggu angin barat",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_006_3": {
+  "answer": "empat ratus ringgit",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_006_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_007_0": {
+  "answer": "Gus Ahmad Zaki",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_007_1": {
+  "answer": "Kiai Muhammad Fauzi",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_007_2": {
+  "answer": "memilih berdakwah di Kalimantan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_007_3": {
+  "answer": "pengajian kitab sorogan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_007_4": {
+  "answer": "dua belas santri",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_008_0": {
+  "answer": "Teruna Dharma",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_008_1": {
+  "answer": "Yowana Kerti",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_008_2": {
+  "answer": "talinya putus",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_008_3": {
+  "answer": "Bapak Nyoman Gede",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_008_4": {
+  "answer": "dua puluh delapan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_009_0": {
+  "answer": "istrinya, Bu Siti Aminah",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_009_1": {
+  "answer": "sekitar enam minggu",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_009_2": {
+  "answer": "berpuasa mutih tiga hari dan tidak boleh berbicara kasar kepada siapa pun",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_009_3": {
+  "answer": "tiga tahun",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_009_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_010_0": {
+  "answer": "Damang Kepala Adat, Bapak Nyaru Lampang",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_010_1": {
+  "answer": "Antang",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_010_2": {
+  "answer": "lima buah guci",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_010_3": {
+  "answer": "burung enggang kembali terlihat",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_010_4": {
+  "answer": "tiga ratus hektare",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_011_0": {
+  "answer": "Tuan Van Dijk",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_011_1": {
+  "answer": "tiga ratus",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_011_2": {
+  "answer": "Ki Sarmin",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_011_3": {
+  "answer": "mengurangi jumlah buruh menjadi separuhnya",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_011_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_012_0": {
+  "answer": "Slamet",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_012_1": {
+  "answer": "Joko",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_012_2": {
+  "answer": "gadis remaja dari SMP setempat",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_012_3": {
+  "answer": "Mbah Wiryo",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_012_4": {
+  "answer": "lima puluh kilogram",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_013_0": {
+  "answer": "Kramat",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_013_1": {
+  "answer": "Buyung",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_013_2": {
+  "answer": "tertipu oleh seorang agen dari Medan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_013_3": {
+  "answer": "pinjaman dari mamaknya",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_013_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_014_0": {
+  "answer": "tiga hari",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_014_1": {
+  "answer": "Maret",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_014_2": {
+  "answer": "untuk memutus hama wereng",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_014_3": {
+  "answer": "Ibu Luh Sari",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_014_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_015_0": {
+  "answer": "Pak Karnadi",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_015_1": {
+  "answer": "Mbah Rohmat",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_015_2": {
+  "answer": "tumpeng",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_015_3": {
+  "answer": "Ki Sutarno",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_015_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_016_0": {
+  "answer": "Rahmat Alting",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_016_1": {
+  "answer": "Gubernur Maluku Utara",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_016_2": {
+  "answer": "terlalu lapuk",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_016_3": {
+  "answer": "campuran kapur dan putih telur",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_016_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_017_0": {
+  "answer": "Om Fredy",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_017_1": {
+  "answer": "Tante Meity",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_017_2": {
+  "answer": "satu jam",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_017_3": {
+  "answer": "daun woka",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_017_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_018_0": {
+  "answer": "Tulang Sihombing",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_018_1": {
+  "answer": "ulos sadum",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_018_2": {
+  "answer": "dua bulan sebelumnya",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_018_3": {
+  "answer": "parboru",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_018_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_019_0": {
+  "answer": "Cak Samsul",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_019_1": {
+  "answer": "1985",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_019_2": {
+  "answer": "dana kematian dan biaya berobat",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_019_3": {
+  "answer": "sebagian beralih menjadi pengemudi ojek daring",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_019_4": {
+  "answer": "seribu rupiah",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_020_0": {
+  "answer": "Bambang Hartadi",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_020_1": {
+  "answer": "Jepang dan Belanda",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_020_2": {
+  "answer": "empat bulan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_020_3": {
+  "answer": "warung makan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_020_4": {
+  "answer": "sekitar tiga ratus",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_021_0": {
+  "answer": "dua bulan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_021_1": {
+  "answer": "Kelurahan 30 Ilir",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_021_2": {
+  "answer": "kemakmuran",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_021_3": {
+  "answer": "memakai benang perak yang harganya lebih murah",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_021_4": {
+  "answer": "2019",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_022_0": {
+  "answer": "Kampung Bebesen",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_022_1": {
+  "answer": "Ibrahim Kadir",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_022_2": {
+  "answer": "syair sindiran mengenai kebiasaan lawannya terlambat datang",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_022_3": {
+  "answer": "syairnya lebih kaya perumpamaan",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_022_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_023_0": {
+  "answer": "pukul tujuh",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_023_1": {
+  "answer": "Ibu Hafsah",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_023_2": {
+  "answer": "jukung sudur",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_023_3": {
+  "answer": "tiga puluh ribu rupiah",
+  "model": "gemini-3-flash-preview"
+ },
+ "sd_seed_023_4": {
+  "answer": "",
+  "model": "gemini-3-flash-preview"
+ }
+}
