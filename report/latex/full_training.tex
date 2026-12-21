@@ -1,0 +1,58 @@
+\subsection{Dari sembilan pembaca ke satu XLM-R-large}
+\label{sec:full}
+\paragraph{Memperluas kumpulan kandidat.}
+Kami menambahkan XLM-R-large umum dari eksperimen~10 ke enam pembaca di Bagian~\ref{sec:transfer}. F1 mencapai $81{,}74$. Selanjutnya, kami menguji mmBERT-base sebagai sumber representasi subkata multibahasa yang berbeda. Kami melatih 16 blok terakhir dan kepala ekstraksi ($80{,}8$ juta parameter) selama empat \textit{epoch} pada CPU Kaggle dengan AdamW, laju belajar $3\times10^{-5}$ dan ukuran kelompok efektif 16. mmBERT sendiri meraih F1 $79{,}78$. Gabungan delapan pembaca mencapai EM $74{,}79$ dan F1 $82{,}81$. Setiap konfigurasi memakai $6.435$ soal latih dan pemilihan aturan pada $803$ soal \textit{dev}.
+
+Kami juga menguji apakah penyesuaian sebagian XLM-R-large SQuAD2 bermanfaat ketika data latih terbatas. Kami melatih delapan blok terakhir dan kepala ekstraksi ($100{,}8$ juta parameter) selama empat \textit{epoch} pada CPU Kaggle dengan laju belajar $1{,}5\times10^{-5}$ dan ukuran kelompok efektif 16. Pembaca ini mencapai F1 $81{,}84$ sendiri dan $83{,}26$ bersama tiga IndoBERT dan dua XLM-R beku. Sebagai pembaca kesembilan, model ini membawa F1 menjadi $83{,}93$ dan EM $76{,}14$. Ini hasil tertinggi kami dengan seluruh aturan keputusan dipelajari pada \textit{dev} internal. Biaya menjalankan sembilan pembaca mendorong kami menguji sejauh mana satu pembaca dapat menyamai hasil ini.
+
+\paragraph{Apakah pengalaman menjawab soal bahasa Inggris membantu?}
+Eksperimen~14 membandingkan XLM-R-large umum dengan arsitektur yang sama setelah pelatihan SQuAD~2.0 \citep{deepsetlarge}. Pelatihan perantara dapat membantu transfer lintas bahasa \citep{phang2020english}. Kedua model menyandikan pertanyaan dan paragraf bersama. Proyeksi linear mengubah setiap vektor subkata menjadi dua skor batas. Skor pada token pertama mewakili pilihan untuk mengosongkan jawaban.
+
+Kami memperbarui seluruh $558{,}8$ juta parameter masing-masing model di GPU Kaggle selama sepuluh \textit{epoch} dengan \textit{seed} 42. AdamW memakai laju puncak $1{,}5\times10^{-5}$, peluruhan bobot $0{,}01$, ukuran kelompok efektif 16, pemanasan 10\% dan penurunan linear. Kami membandingkan pemilihan satu \textit{epoch} dengan rata-rata aritmetika bobot akhir \textit{epoch} 4 hingga 10 \citep{schmidt2023free}. Rentang ini ditetapkan dari riwayat eksperimen~08 sebelum pelatihan ulang. Rata-rata bobot hanya memerlukan satu inferensi per jendela.
+
+\paragraph{Pemisahan pelatihan dan kalibrasi.}
+Seluruh $8.042$ soal latih kini dipakai untuk memperbarui parameter. Karena itu, kami tidak lagi menilai model ini pada \textit{dev} atau uji internal. Kami membagi $2.003$ soal validasi resmi menjadi lima lipatan menurut 120 karakter pertama paragraf yang telah dinormalisasi ($968$ kelompok). Untuk setiap lipatan, empat lipatan lainnya menentukan ambang selisih skor kosong terhadap skor rentang terbaik, serta \textit{epoch} jika diperlukan. Setiap soal dinilai satu kali di luar lipatan kalibrasinya. Pemilihan arsitektur tetap dipengaruhi eksperimen sebelumnya pada validasi yang sama. Hasil ini bersifat eksploratif.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Inisialisasi dan keputusan & EM & F1 & Rerata & F1 berjawab & Akurasi kosong \\
+\midrule
+Umum, satu \textit{epoch} & 75,44 & 82,95 & 79,19 & 77,64 & 92,37 \\
+Umum, rata-rata bobot & 75,54 & 83,00 & 79,27 & 77,73 & 92,37 \\
+SQuAD2, satu \textit{epoch} & 75,89 & 83,75 & 79,82 & 78,59 & 92,93 \\
+\rowcolor{paperblue}SQuAD2, rata-rata bobot & 77,28 & \textbf{84,78} & 81,03 & 79,89 & 93,48 \\
+Verifikator kedua model rata-rata & 77,13 & 84,36 & 80,75 & 79,62 & 92,79 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\textit{Eksperimen 14. Skor resmi dikalikan 100. Verifikator memakai dua kandidat dan dipelajari pada empat lipatan kalibrasi.}
+\end{center}
+
+Dengan perataan bobot yang sama, inisialisasi SQuAD2 menaikkan F1 sebesar $1{,}78$ poin (interval 95\% dari $0{,}64$ hingga $2{,}91$). Pada inisialisasi SQuAD2, perataan menaikkan F1 sebesar $1{,}04$ poin dibanding pemilihan satu \textit{epoch} (dari $0{,}25$ hingga $1{,}82$). Kami menggunakan $5.000$ sampel ulang berpasangan menurut paragraf. Interval selisih terhadap verifikator dua model masih mencakup nol. Kami memilih satu pembaca untuk replikasi karena memberikan F1 tertinggi di tabel dan lebih murah dijalankan.
+
+\paragraph{Perbandingan dengan skrining awal.}
+Untuk mereproduksi prosedur eksperimen~08, kami juga memilih \textit{epoch} dan ambang pada seluruh validasi dengan evaluator repositori. F1 mencapai $82{,}92$ untuk model umum dan $84{,}62$ untuk SQuAD2. Selisih terhadap hasil awal $82{,}41$ mencakup perubahan \textit{seed}. Ketiga skor ini optimistis karena proses seleksi memakai soal yang dinilai. Berkas per ID eksperimen~08 tidak tersedia untuk uji berpasangan.
+
+\subsection{Ketahanan keputusan menjawab}
+\paragraph{Pelatihan sebagian (eksperimen 16).}
+Untuk mengurangi perhitungan, kami menyimpan representasi keluaran 18 blok awal XLM-R-large SQuAD2 dan melatih enam blok terakhir serta kepala ekstraksi selama lima \textit{epoch}. F1 dengan kalibrasi silang naik dari $70{,}85$ untuk pembaca beku menjadi $82{,}02$ untuk satu \textit{epoch} terpilih. Rata-rata bobot \textit{epoch} 2 hingga 5 meraih $81{,}36$. Jadi, manfaat perataan bergantung pada jadwal pelatihan. Ketika pembaca rata-rata ditambahkan ke tiga IndoBERT dan dua XLM-R beku, pemilihan aturan pada empat lipatan dalam menghasilkan F1 $83{,}05$ di lima lipatan luar. Kontrol tanpa pembaca tambahan mencapai $79{,}16$.
+
+\paragraph{Perubahan bentuk pertanyaan (eksperimen 17).}
+Kami menguji kepekaan terhadap huruf kapital awal, spasi sebelum tanda tanya, serta tambahan instruksi \textit{Berdasarkan informasi dalam teks, jawab pertanyaan berikut.} Paragraf dan jawaban acuan dipertahankan. Tiga versi dari setiap soal selalu berada di lipatan yang sama. Verifikator menggabungkan pembaca beku, pembaca rata-rata eksperimen~16, dan campuran kedua skor batas dengan bobot $25\%$ dan $75\%$. Varian augmentasi mempelajari ketiga bentuk soal dengan bobot sepertiga per bentuk.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Sistem & Asli & Dinormalisasi & Dengan instruksi & Berubah \\
+\midrule
+Pembaca rata-rata & 81,36 & 80,46 & 72,26 & 373 \\
+Verifikator dengan tipografi & 81,29 & 80,13 & 71,82 & 375 \\
+Verifikator tanpa tipografi & 81,50 & 80,41 & 72,32 & 361 \\
+\rowcolor{paperblue}Tanpa tipografi, dengan augmentasi & 80,91 & 80,20 & \textbf{78,48} & 195 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\textit{Tiga kolom F1 resmi dan jumlah soal yang berganti antara jawaban kosong dan terisi dari versi asli ke versi dengan instruksi.}
+\end{center}
+
+Kelima lipatan memilih augmentasi berdasarkan rata-rata F1 ketiga bentuk. Dibandingkan verifikator tanpa tipografi, augmentasi memulihkan $6{,}17$ poin saat instruksi ditambahkan, dengan biaya $0{,}60$ poin pada soal asli. Uji ini hanya mengukur satu perubahan terkontrol. Pada $169$ pertanyaan asli sepanjang sedikitnya 60 karakter, model SQuAD2 rata-rata eksperimen~14 meraih F1 $83{,}82$, dibanding $84{,}87$ pada pertanyaan yang lebih pendek.

@@ -1,0 +1,80 @@
+{
+  "trials": {
+    "baseline": {
+      "C": 0.1,
+      "dev_oof_f1": 0.7770329616458065,
+      "grid": {
+        "0.01": 0.7734336003271455,
+        "0.1": 0.7770329616458065,
+        "1.0": 0.7631414370646721
+      },
+      "scores": {
+        "exact_match": 0.6660009985022466,
+        "token_f1": 0.7392831816771729,
+        "score": 0.7026420900897097,
+        "has_ans_count": 1282,
+        "has_ans_exact_match": 0.5202808112324493,
+        "has_ans_token_f1": 0.6347770771445987,
+        "no_ans_count": 721,
+        "no_ans_exact_match": 0.9251040221914009,
+        "no_ans_token_f1": 0.9251040221914009
+      },
+      "errors": {
+        "false_abstentions": 188,
+        "false_answers": 54,
+        "wrong_span": 165,
+        "partial": 262,
+        "correct": 1334
+      },
+      "vs_baseline": {
+        "delta_f1": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "improved": 0,
+        "worse": 0
+      }
+    },
+    "question": {
+      "C": 0.01,
+      "dev_oof_f1": 0.7787792280231697,
+      "grid": {
+        "0.01": 0.7787792280231697,
+        "0.1": 0.772384185764154,
+        "1.0": 0.7618923333249082
+      },
+      "scores": {
+        "exact_match": 0.6615077383924114,
+        "token_f1": 0.7349061150984643,
+        "score": 0.6982069267454378,
+        "has_ans_count": 1282,
+        "has_ans_exact_match": 0.5117004680187207,
+        "has_ans_token_f1": 0.626378274993933,
+        "no_ans_count": 721,
+        "no_ans_exact_match": 0.9278779472954231,
+        "no_ans_token_f1": 0.9278779472954231
+      },
+      "errors": {
+        "false_abstentions": 221,
+        "false_answers": 52,
+        "wrong_span": 142,
+        "partial": 263,
+        "correct": 1325
+      },
+      "vs_baseline": {
+        "delta_f1": -0.004377066578708739,
+        "ci95": [
+          -0.011994283528441162,
+          0.0028580309087522142
+        ],
+        "improved": 55,
+        "worse": 69
+      }
+    }
+  },
+  "dev_probe_auc": {
+    "question": 0.8944981032245183
+  },
+  "selected": "question"
+}

@@ -1,0 +1,73 @@
+{
+  "scorer_sha256": "d451cd43afd8e838c5aa69740b09c77421b8d96601a3cbb4265f44f70ba3d191",
+  "validation_sha256": "38a829e2b3a383128d127dd0bfda3f160e51409c44e4ed37f5a9ebb09813c12b",
+  "n": 2003,
+  "models": {
+    "lightgbm_seed13": {
+      "exact_match": 0.43834248627059413,
+      "token_f1": 0.47358970234811876,
+      "score": 0.4559660943093564,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.22776911076443057,
+      "has_ans_token_f1": 0.2828394491445267,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.812760055478502,
+      "no_ans_token_f1": 0.812760055478502
+    },
+    "bidaf_seed13": {
+      "exact_match": 0.4148776834747878,
+      "token_f1": 0.44996115713142126,
+      "score": 0.43241942030310454,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.1310452418096724,
+      "has_ans_token_f1": 0.18585974862264984,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.9195561719833565,
+      "no_ans_token_f1": 0.9195561719833565
+    },
+    "indobert_seed13_dev_f1": {
+      "exact_match": 0.618572141787319,
+      "token_f1": 0.6931285726015877,
+      "score": 0.6558503571944534,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.4656786271450858,
+      "has_ans_token_f1": 0.5821657807495935,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.8904299583911235,
+      "no_ans_token_f1": 0.8904299583911235
+    },
+    "learned": {
+      "exact_match": 0.6330504243634548,
+      "token_f1": 0.6952845732429503,
+      "score": 0.6641674988032026,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.4719188767550702,
+      "has_ans_token_f1": 0.5691536663070421,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.9195561719833565,
+      "no_ans_token_f1": 0.9195561719833565
+    },
+    "single_seed": {
+      "exact_match": 0.6135796305541688,
+      "token_f1": 0.6814308766854548,
+      "score": 0.6475052536198118,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.437597503900156,
+      "has_ans_token_f1": 0.5436084602191619,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.926490984743412,
+      "no_ans_token_f1": 0.926490984743412
+    },
+    "vote": {
+      "exact_match": 0.6290564153769346,
+      "token_f1": 0.6958939724122947,
+      "score": 0.6624751938946146,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.4625585023400936,
+      "has_ans_token_f1": 0.5669856682853552,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.9251040221914009,
+      "no_ans_token_f1": 0.9251040221914009
+    }
+  }
+}

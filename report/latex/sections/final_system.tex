@@ -6,10 +6,12 @@
 \label{sec:final}
 Setelah laporan antara, pengembangan berfokus pada \textit{test set} resmi ($1.935$ pertanyaan). Bagian ini menjelaskan protokol evaluasi baru (Subbab~\ref{sec:protocol}), komponen dan \textit{pipeline} sistem akhir (Subbab~\ref{sec:pipeline}), hasil validasi dan \textit{leaderboard} (Subbab~\ref{sec:final-results}), serta analisis error yang memandu setiap iterasi (Subbab~\ref{sec:final-errors}). Setiap eksperimen memiliki folder sendiri (\expdir{NN-*}) berisi kode, \texttt{PREREG.md}, hasil, dan \texttt{summary.md}.
 
+\paragraph{Penomoran eksperimen.} Dua rangkaian eksperimen berjalan paralel di tim sehingga nomor \texttt{09}--\texttt{18} terpakai dua kali. Pada bagian ini, nomor \texttt{09}--\texttt{19} merujuk ke folder \texttt{09-plm-reader-nbest} hingga \texttt{19-span-refiner}, bukan ke eksperimen bernomor sama pada bagian-bagian sebelumnya (\texttt{09-plm-seed-consensus} hingga \texttt{18-xlmr-seeds}).
+
 \subsection{Protokol Evaluasi}
 \label{sec:protocol}
 
-\paragraph{Metrik.} Skor \textit{leaderboard} adalah rata-rata $\tfrac{1}{2}(\text{EM} + \text{F1})$ dengan normalisasi panitia (\texttt{data/raw/scoring\_script.py}); implementasi kami (\texttt{experiments/global/mrc/official\_metric.py}) diverifikasi identik dengan skrip tersebut. Untuk pertanyaan $i$ dengan prediksi $\hat{A}_i$ dan himpunan gold $\mathcal{G}_i$,
+\paragraph{Metrik.} Skor \textit{leaderboard} adalah rata-rata $\tfrac{1}{2}(\text{EM} + \text{F1})$ dengan normalisasi panitia (\texttt{data/\allowbreak raw/\allowbreak scoring\_\allowbreak script.py}); implementasi kami (\texttt{experiments/global/mrc/official\_metric.py}) diverifikasi identik dengan skrip tersebut. Untuk pertanyaan $i$ dengan prediksi $\hat{A}_i$ dan himpunan gold $\mathcal{G}_i$,
 \begin{equation}
   s_i = \tfrac{1}{2}\Big(\max_{A \in \mathcal{G}_i} \text{EM}(\hat{A}_i, A) + \max_{A \in \mathcal{G}_i} \text{F1}(\hat{A}_i, A)\Big),
   \qquad \text{skor} = \frac{100}{N}\sum_{i=1}^{N} s_i ,

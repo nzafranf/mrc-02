@@ -1,0 +1,37 @@
+{
+  "model": "deepset/xlm-roberta-base-squad2",
+  "revision": "a5fab9908c8d856e8c583fd41ba6d92444e46477",
+  "mode": "zero",
+  "threshold": -3.2014265060424805,
+  "dev": {
+    "exact_match": 0.663760896637609,
+    "token_f1": 0.7131193916498357,
+    "score": 0.6884401441437223,
+    "has_ans_count": 432,
+    "has_ans_exact_match": 0.44907407407407407,
+    "has_ans_token_f1": 0.5408214617935606,
+    "no_ans_count": 371,
+    "no_ans_exact_match": 0.9137466307277629,
+    "no_ans_token_f1": 0.9137466307277629
+  },
+  "official_val": {
+    "exact_match": 0.5571642536195707,
+    "token_f1": 0.6337995674332187,
+    "score": 0.5954819105263947,
+    "has_ans_count": 1282,
+    "has_ans_exact_match": 0.37597503900156004,
+    "has_ans_token_f1": 0.49571024459339885,
+    "no_ans_count": 721,
+    "no_ans_exact_match": 0.8793342579750347,
+    "no_ans_token_f1": 0.8793342579750347
+  },
+  "vs_indobert_f1": {
+    "delta_f1": -0.07943870358632638,
+    "ci95": [
+      -0.101453356223624,
+      -0.05857172840842145
+    ],
+    "improved": 276,
+    "worse": 474
+  }
+}

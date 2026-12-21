@@ -63,6 +63,7 @@ class Feat:
     end: int
     lost: bool  # answerable but answer fell outside truncated context
     n_ctx_words: int  # whitespace words of original context (for buckets)
+    style: tuple[bool, bool] = (False, False)
 
 
 def featurize(ex: dict, vocab: Vocab, max_ctx: int = 400, max_q: int = 40) -> Feat:
@@ -82,7 +83,8 @@ def featurize(ex: dict, vocab: Vocab, max_ctx: int = 400, max_q: int = 40) -> Fe
     c_w = [NULL] + [vocab.wid(t) for t, _, _ in ctx]
     c_c = [[PAD]] + [vocab.cids(t) for t, _, _ in ctx]
     return Feat(ex["id"], ctx, q, c_w, [vocab.wid(t) for t, _, _ in q], c_c,
-                [vocab.cids(t) for t, _, _ in q], start, end, lost, len(ex["context"].split()))
+                [vocab.cids(t) for t, _, _ in q], start, end, lost, len(ex["context"].split()),
+                (ex["question"].rstrip().endswith(" ?"), ex["question"].lstrip()[:1].islower()))
 
 
 def _pad2(seqs: list[list[int]]) -> torch.Tensor:
@@ -94,9 +96,8 @@ def _padc(seqs: list[list[list[int]]]) -> torch.Tensor:
     m = max(len(s) for s in seqs)
     out = torch.zeros(len(seqs), m, MAX_WORD_CHARS, dtype=torch.long)
     for i, s in enumerate(seqs):
-        for j, w in enumerate(s):
-            if w:
-                out[i, j, : len(w)] = torch.tensor(w[:MAX_WORD_CHARS])
+        if s:
+            out[i, :len(s)] = torch.tensor([w[:MAX_WORD_CHARS] + [0] * (MAX_WORD_CHARS - len(w)) for w in s])
     return out
 
 
@@ -104,5 +105,6 @@ def collate(feats: list[Feat]) -> dict:
     return {
         "c_w": _pad2([f.c_w for f in feats]), "q_w": _pad2([f.q_w for f in feats]),
         "c_c": _padc([f.c_c for f in feats]), "q_c": _padc([f.q_c for f in feats]),
+        "style": torch.tensor([f.style for f in feats], dtype=torch.float32),
         "start": torch.tensor([f.start for f in feats]), "end": torch.tensor([f.end for f in feats]),
     }

@@ -1,0 +1,147 @@
+{
+  "seed42": {
+    "folds": [
+      {
+        "key": "seed42",
+        "threshold": 4.0712890625,
+        "calibration_f1": 0.8507439259353621
+      },
+      {
+        "key": "seed42",
+        "threshold": -0.39599609375,
+        "calibration_f1": 0.8517778994703085
+      },
+      {
+        "key": "seed42",
+        "threshold": 1.0986328125,
+        "calibration_f1": 0.8537526862315308
+      },
+      {
+        "key": "seed42",
+        "threshold": 0.770782470703125,
+        "calibration_f1": 0.8509567503307934
+      },
+      {
+        "key": "seed42",
+        "threshold": -0.39599609375,
+        "calibration_f1": 0.8468389728324967
+      }
+    ],
+    "refit": {
+      "key": "seed42",
+      "threshold": 0.770782470703125,
+      "calibration_f1": 0.8504582479072141
+    },
+    "released": {
+      "exact_match": 0.7728407388916625,
+      "token_f1": 0.8478498610223019,
+      "score": 0.8103452999569822,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.6817472698907956,
+      "has_ans_token_f1": 0.7989417095379633,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.9348127600554785,
+      "no_ans_token_f1": 0.9348127600554785
+    },
+    "repository_percent": {
+      "n": 2003,
+      "exact": 77.28407388916625,
+      "f1": 84.52533336714664,
+      "HasAns_n": 1282,
+      "HasAns_exact": 68.17472698907956,
+      "HasAns_f1": 79.48848887238279,
+      "NoAns_n": 721,
+      "NoAns_acc": 93.48127600554785,
+      "pred_noans_rate": 37.09435846230654
+    },
+    "errors": {
+      "false_abstentions": 69,
+      "false_answers": 47,
+      "wrong_span": 86,
+      "partial": 253,
+      "correct": 1548
+    },
+    "vs_seed42": {
+      "delta_f1": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "improved": 0,
+      "worse": 0
+    }
+  },
+  "seed42_original": {
+    "folds": [
+      {
+        "key": "seed42_original",
+        "threshold": 4.10009765625,
+        "calibration_f1": 0.8507439259353621
+      },
+      {
+        "key": "seed42_original",
+        "threshold": -0.318359375,
+        "calibration_f1": 0.8517778994703085
+      },
+      {
+        "key": "seed42_original",
+        "threshold": 1.052734375,
+        "calibration_f1": 0.8537526862315308
+      },
+      {
+        "key": "seed42_original",
+        "threshold": 0.8020172119140625,
+        "calibration_f1": 0.8509567503307934
+      },
+      {
+        "key": "seed42_original",
+        "threshold": -0.318359375,
+        "calibration_f1": 0.8468389728324967
+      }
+    ],
+    "refit": {
+      "key": "seed42_original",
+      "threshold": 0.8020172119140625,
+      "calibration_f1": 0.8504582479072141
+    },
+    "changed_oof": 0,
+    "released": {
+      "exact_match": 0.7728407388916625,
+      "token_f1": 0.8478498610223019,
+      "score": 0.8103452999569822,
+      "has_ans_count": 1282,
+      "has_ans_exact_match": 0.6817472698907956,
+      "has_ans_token_f1": 0.7989417095379633,
+      "no_ans_count": 721,
+      "no_ans_exact_match": 0.9348127600554785,
+      "no_ans_token_f1": 0.9348127600554785
+    },
+    "repository_percent": {
+      "n": 2003,
+      "exact": 77.28407388916625,
+      "f1": 84.52533336714664,
+      "HasAns_n": 1282,
+      "HasAns_exact": 68.17472698907956,
+      "HasAns_f1": 79.48848887238279,
+      "NoAns_n": 721,
+      "NoAns_acc": 93.48127600554785,
+      "pred_noans_rate": 37.09435846230654
+    },
+    "errors": {
+      "false_abstentions": 69,
+      "false_answers": 47,
+      "wrong_span": 86,
+      "partial": 253,
+      "correct": 1548
+    },
+    "vs_seed42": {
+      "delta_f1": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "improved": 0,
+      "worse": 0
+    }
+  }
+}

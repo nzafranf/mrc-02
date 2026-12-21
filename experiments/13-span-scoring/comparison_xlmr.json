@@ -1,0 +1,32 @@
+{
+  "threshold": -0.650390625,
+  "repository_percent": {
+    "n": 2003,
+    "exact": 72.790813779331,
+    "f1": 80.2826922640448,
+    "HasAns_n": 1282,
+    "HasAns_exact": 63.57254290171607,
+    "HasAns_f1": 75.2778725467096,
+    "NoAns_n": 721,
+    "NoAns_acc": 89.18169209431345,
+    "pred_noans_rate": 36.79480778831752
+  },
+  "released_fraction": {
+    "exact_match": 0.72790813779331,
+    "token_f1": 0.8057074464889942,
+    "score": 0.766807792141152,
+    "has_ans_count": 1282,
+    "has_ans_exact_match": 0.6357254290171607,
+    "has_ans_token_f1": 0.7572792631181389,
+    "no_ans_count": 721,
+    "no_ans_exact_match": 0.8918169209431346,
+    "no_ans_token_f1": 0.8918169209431346
+  },
+  "delta_repository_f1_by_group": {
+    "HasAns": -0.7785735307187446,
+    "NoAns": -1.3479780329505755
+  },
+  "historical_08_repository_f1": 82.4092438277141,
+  "delta_repository_f1": -2.1265515636693095,
+  "note": "08 used the whole train file and picked its epoch and threshold on validation."
+}

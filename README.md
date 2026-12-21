@@ -4,6 +4,9 @@ Extractive, SQuAD v2 style reading comprehension on Indonesian Wikipedia passage
 or abstain (44% of questions are unanswerable). The brief is in
 [miscellaneous/docs/Proyek_Akhir_NLP_Gasal_2026__MRC.pdf](miscellaneous/docs/Proyek_Akhir_NLP_Gasal_2026__MRC.pdf).
 
+Before launching an experiment, read [AGENTS.md](AGENTS.md) and reserve the run in the
+[shared experiment registry](experiments/REGISTRY.md).
+
 ## Layout
 ```
 data/                 raw/, processed/ (grouped split, official_val, slice tags), splits/ (ids, hashes, fixed orders)
@@ -18,6 +21,16 @@ experiments/
   06-llm-api-offtheshelf/       off-the-shelf API LLMs through the same harness
   07-llm-offtheshelf-fewshot/   off-the-shelf LLMs with a task instruction and frozen few-shot demos (Kaggle/Colab GPU)
   08-plm-encoder-screen/        other encoders in the 04 harness (m-BERT, mDeBERTa, XLM-R-large, ...), full train (Kaggle T4)
+  09-plm-seed-consensus/        learned abstention and span selection from three saved IndoBERT runs
+  10-aldo-kaggle/               BiDAF typography and self-attention, XLM-R fine-tuning, SeaLLMs and SEA-LION
+  11-f1-verifier/               token F1 verification, multilingual transfer and reader combinations
+  12-answerability-probe/       answerability probes and typography-aware pairwise span ranking
+  13-span-scoring/              frozen multilingual QA logits and cross-reader span scoring
+  14-xlmr-full/                 full training set, XLM-R-large initialization and checkpoint averaging
+  15-confidence/                confidence calibration with candidate distributions and training-only labels
+  16-cached-xlmr/               full-course XLM-R-large adaptation on cached lower layers
+  17-robustness/                question formatting, instruction prefixes and verifier robustness
+  18-xlmr-seeds/                three-seed XLM-R-large SQuAD2 replication and logit averaging
 report/
   latex/              main.tex, references.bib
   assets/             cross-model tables and figures used by the report
@@ -64,6 +77,8 @@ if the console shows encoding errors. LaTeX (MiKTeX or TeX Live) is outside the 
 
 Score any prediction file:
 `python experiments/global/run.py mrc.evaluate --gold data/processed/dev.jsonl --pred <preds.jsonl> --na-threshold-search`.
+
+The [final submission runbook](miscellaneous/docs/final_submission.md) covers official-test inference and Codabench ZIPs.
 
 ## Current dev results (no-answer threshold tuned on dev)
 | Model | F1 |

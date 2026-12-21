@@ -1,0 +1,75 @@
+{
+  "scorer_sha256": "d451cd43afd8e838c5aa69740b09c77421b8d96601a3cbb4265f44f70ba3d191",
+  "validation_sha256": "38a829e2b3a383128d127dd0bfda3f160e51409c44e4ed37f5a9ebb09813c12b",
+  "n": 1000,
+  "models": {
+    "seallms": {
+      "config": {
+        "name": "SeaLLMs/SeaLLMs-v3-1.5B-Chat",
+        "revision": "560ccd5b29391001dcd28ae9e5b3ead80ac76114",
+        "prompt": "Jawab pertanyaan hanya berdasarkan konteks. Salin persis satu potongan teks terpendek dari konteks yang menjawab pertanyaan. Jika jawabannya tidak ada, tulis unanswerable. Jangan beri penjelasan.\n\nKonteks: {}\n\nPertanyaan: {}\nJawaban:",
+        "n": 1000,
+        "device": "Tesla T4",
+        "max_new_tokens": 32,
+        "batch_size": 8,
+        "do_sample": false
+      },
+      "predictions_sha256": "24070e31f7890bdadfed3cf5809bda606919069a3aee4555ddc62b8dfdfdfb1c",
+      "generation": {
+        "invalid": 773,
+        "literal": 226,
+        "abstain": 1
+      },
+      "official_validation": {
+        "exact_match": 0.359,
+        "token_f1": 0.39691539644972645,
+        "score": 0.37795769822486325,
+        "has_ans_count": 640,
+        "has_ans_exact_match": 0.1140625,
+        "has_ans_token_f1": 0.17330530695269744,
+        "no_ans_count": 360,
+        "no_ans_exact_match": 0.7944444444444444,
+        "no_ans_token_f1": 0.7944444444444444
+      },
+      "empty": 774
+    },
+    "sealion": {
+      "config": {
+        "name": "aisingapore/Qwen-SEA-LION-v4-4B-VL",
+        "revision": "d0734aa1b8113fce90997a83c1e4afe2c37c6205",
+        "prompt": "Jawab pertanyaan hanya berdasarkan konteks. Salin persis satu potongan teks terpendek dari konteks yang menjawab pertanyaan. Jika jawabannya tidak ada, tulis unanswerable. Jangan beri penjelasan.\n\nKonteks: {}\n\nPertanyaan: {}\nJawaban:",
+        "n": 1000,
+        "device": "Tesla T4",
+        "max_new_tokens": 32,
+        "batch_size": 8,
+        "do_sample": false
+      },
+      "predictions_sha256": "f7b067e75e164bf3f5ce096f6046d57dc468d6584e165a71b62470c5d09349cd",
+      "generation": {
+        "literal": 658,
+        "abstain": 285,
+        "invalid": 57
+      },
+      "official_validation": {
+        "exact_match": 0.527,
+        "token_f1": 0.6642307789362333,
+        "score": 0.5956153894681167,
+        "has_ans_count": 640,
+        "has_ans_exact_match": 0.421875,
+        "has_ans_token_f1": 0.6362980920878649,
+        "no_ans_count": 360,
+        "no_ans_exact_match": 0.7138888888888889,
+        "no_ans_token_f1": 0.7138888888888889
+      },
+      "empty": 342,
+      "vs_seallms": {
+        "delta": 0.21765769124325351,
+        "ci95": [
+          0.18319351371202186,
+          0.2522079592763198
+        ],
+        "changed": 618
+      }
+    }
+  }
+}

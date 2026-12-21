@@ -1,0 +1,36 @@
+\subsection{Replikasi XLM-R-large dengan tiga \textit{seed}}
+\label{sec:replica}
+Apakah hasil eksperimen~14 bergantung pada satu inisialisasi acak? Pada eksperimen~18 kami melatih ulang pembaca SQuAD2 di dua sesi GPU Kaggle terpisah dengan \textit{seed} 13 dan 87. Kami mempertahankan data, revisi model, pengoptimal, serta rentang perataan bobot yang sama. \textit{Seed} 42 menggunakan hasil eksperimen~14. Ketiga pembaca dipertahankan tanpa seleksi berdasarkan skor individu.
+
+\paragraph{Menggabungkan bukti sebelum memilih jawaban.}
+Untuk setiap token $i$ dalam jendela yang sama, misalkan $s_{mi}$ dan $e_{mi}$ adalah skor awal dan akhir dari pembaca $m$. Setelah memeriksa kesamaan ID, jendela, dan posisi karakter, kami menghitung
+\[
+  S(i,j)=\frac{1}{3}\sum_{m\in\{13,42,87\}}\left(s_{mi}+e_{mj}\right).
+\]
+Kami memeriksa 20 posisi awal dan 20 posisi akhir terbaik per jendela, dengan panjang jawaban maksimal 30 subkata. Selisih skor kosong terendah dan skor rentang terbaik dibandingkan dengan ambang. Sebagai pembanding, verifikator dari eksperimen~11 hanya dapat memilih salah satu dari tiga usulan individual atau mengosongkan jawaban. Kami menguji verifikator dengan dan tanpa dua fitur tipografi.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Metode & EM & F1 & Rerata & F1 berjawab & Akurasi kosong \\
+\midrule
+\textit{Seed} 13 & 77,48 & 84,98 & 81,23 & 79,81 & 94,17 \\
+\textit{Seed} 42 & 77,28 & 84,78 & 81,03 & 79,89 & 93,48 \\
+\textit{Seed} 87 & 77,13 & 84,41 & 80,77 & 78,91 & 94,17 \\
+Verifikator tanpa tipografi & 77,28 & 84,92 & 81,10 & 80,03 & 93,62 \\
+Verifikator dengan tipografi & 77,43 & 85,02 & 81,23 & 80,11 & 93,76 \\
+Rata-rata logit, ambang nol & 78,28 & 85,50 & 81,89 & 80,62 & 94,17 \\
+\rowcolor{paperblue}Rata-rata logit, kalibrasi silang & 78,23 & \textbf{85,55} & 81,89 & 81,32 & 93,07 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\textit{Validasi resmi dengan bobot inferensi FP16. Seluruh ambang terlatih dan verifikator mengikuti lima lipatan yang sama dengan eksperimen~14. Ambang nol merupakan pemeriksaan tambahan tanpa kalibrasi.}
+\end{center}
+
+Rata-rata logit dengan kalibrasi silang memberi F1 tertinggi. Dibandingkan \textit{seed} 42, F1 naik pada 67 soal dan turun pada 51 soal. Kenaikan rata-rata $0{,}76$ poin memiliki interval 95\% dari $-0{,}01$ hingga $1{,}59$ poin. Selisih terhadap \textit{seed} 13 sebesar $0{,}57$ poin juga memiliki interval yang mencakup nol. Kami memilih rata-rata logit untuk memaksimalkan F1 teramati. Jika biaya inferensi menjadi kendala, \textit{seed} 13 hanya memerlukan satu pembaca.
+
+\paragraph{Sumber perubahan.}
+Dibandingkan \textit{seed} 42, soal berjawaban yang keliru dikosongkan turun dari 69 menjadi 47, sementara jawaban keliru pada soal tanpa acuan naik dari 47 menjadi 50. Kalibrasi mengubah 20 keputusan dibanding ambang nol. Kenaikan F1 hanya $0{,}05$ poin. Pada 169 pertanyaan panjang, F1 keseluruhan mencapai $85{,}88$ tetapi F1 pada 80 pertanyaan berjawaban hanya $76{,}43$. Pada pertanyaan pendek, F1 berjawaban mencapai $81{,}65$. Proporsi soal tanpa jawaban dapat menyamarkan kesulitan ekstraksi.
+
+\paragraph{Reproduksibilitas.}
+Sebelum konversi bobot ke FP16, F1 individual mencapai $84{,}98$, $84{,}78$ dan $84{,}46$ untuk \textit{seed} 13, 42, dan 87. Setelah kalibrasi ulang, hanya tiga keputusan pada \textit{seed} 87 yang berubah. Dengan evaluator repositori, prediksi hasil rata-rata logit yang sama meraih F1 $85{,}30$. Kami tidak menggabungkan skor dua evaluator dalam satu perbandingan.

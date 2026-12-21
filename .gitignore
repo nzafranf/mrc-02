@@ -48,6 +48,30 @@ data/val/
 **/analysis/official_val/hard_examples.jsonl
 **/predictions_official_val/
 experiments/07-llm-offtheshelf-fewshot/result/*official_val*
+
+# Unlabeled official test questions, per-model predictions, and submissions remain local.
+data/test/
+data/raw/official_test.jsonl
+data/processed/official_test.jsonl
+**/preds_official_test*.jsonl
+**/preds_official_val_*.jsonl
+
+# Private experiment bundles, checkpoints and prediction exports
+experiments/10-aldo-kaggle/build/
+experiments/10-aldo-kaggle/out/
+experiments/11-f1-verifier/out/
+experiments/12-answerability-probe/out/
+experiments/13-span-scoring/out/
+experiments/14-xlmr-full/build/
+experiments/14-xlmr-full/out/
+experiments/15-confidence/out/
+experiments/16-cached-xlmr/out/
+experiments/17-robustness/out/
+experiments/16-cached-xlmr/build/
+
+experiments/18-xlmr-seeds/out/
+experiments/18-xlmr-seeds/build/
+
 experiments/09-plm-reader-nbest/kaggle/build/
 experiments/09-plm-reader-nbest/kaggle/out/
 # Public IDK-MRC, re-downloaded by mrc.prepare_external (contains validation and test gold: never train on it raw)

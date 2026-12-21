@@ -1,0 +1,30 @@
+\subsection{Dasar pemilihan model}
+Apakah paragraf memberi bukti yang cukup untuk menjawab pertanyaan? Jika ada bukti, di mana batas jawabannya? Kami memilih model yang memungkinkan kedua keputusan ini diperiksa dari sudut berbeda. Skor skrining pada Tabel~\ref{tab:pilihan} memakai evaluator awal dan prosedur seleksi eksperimen~08.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{2.85cm}p{4.35cm}p{8.05cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Representasi} & \textbf{Alasan diuji dan keputusan} \\
+\midrule
+Aturan (01) & Token, bobot IDF, bentuk kandidat & Patokan untuk mengukur manfaat belajar. Tumpang tindih kata sulit membedakan dua pertanyaan yang hanya berbeda satu pewatas. \\
+LightGBM (02) & Vektor fitur pertanyaan, kalimat, dan kandidat & Dipertahankan sebagai sistem klasik yang bisa diaudit. Jika tahap awal menolak pertanyaan, tahap berikutnya tidak dapat memulihkan jawabannya. \\
+BiDAF-lite (03) & Kata dan karakter dengan penyelarasan dua arah & Mengisolasi peran perhatian ketika data latih terbatas. Frekuensi abstain yang tinggi memotivasi eksperimen~10. \\
+IndoBERT (04, 09) & Subkata kontekstual dan dua skor per posisi & Acuan pralatih bahasa Indonesia. Variasi antarhasil pelatihan memungkinkan pengujian konsensus tanpa melatih ulang encoder. \\
+\midrule
+m-BERT & Subkata multibahasa dengan kapitalisasi & Pembanding multibahasa ukuran dasar. F1 sebesar $77{,}3$ masih di bawah mDeBERTa dalam skrining. \\
+mDeBERTa-v3 & Vektor isi dan posisi relatif & Menguji manfaat informasi posisi untuk menentukan batas. F1 $80{,}3$ menjadikannya alternatif bila sumber daya untuk XLM-R terbatas. \\
+NusaBERT-large & Subkata dengan cakupan bahasa Nusantara & Menguji manfaat kosakata lokal. F1 $76{,}4$ belum mengungguli m-BERT meskipun model lebih besar. \\
+IndoBERT-lite & ALBERT dengan parameter bersama & Diuji untuk efisiensi. Kami menghentikan konfigurasi ini karena $1.998$ dari $2.003$ prediksi kosong. \\
+XLM-R-large & Subkata multibahasa dalam pasangan pertanyaan dan paragraf & F1 tertinggi pada skrining ($82{,}4$). Kami memilihnya untuk pelatihan ulang dengan ambang yang dipelajari pada \textit{dev} internal. \\
+\midrule
+Qwen (05, 07) & Token instruksi, contoh, konteks dan pertanyaan & Versi kecil menguji jalur inferensi. Versi 14B menguji manfaat contoh, dengan risiko jawaban terlalu panjang. \\
+Gemini dan Nemotron (06) & Instruksi dan teks yang dikirim melalui API & Uji kelayakan terbatas pada 22 dan 25 soal. Sampel kecil dan ketentuan kompetisi untuk API membatasi penggunaannya. \\
+SeaLLMs dan SEA-LION & Token percakapan dengan instruksi Indonesia & Menguji kemampuan model regional menyalin bukti dan menolak pertanyaan. Keluaran di luar paragraf dihitung terpisah. \\
+\bottomrule
+\end{tabular}
+\caption{Pertimbangan pemilihan model. Peringkat skrining berlaku untuk konfigurasi yang diuji.}
+\label{tab:pilihan}
+\end{table}
