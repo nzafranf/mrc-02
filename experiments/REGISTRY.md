@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 22 inference | Aldo / aldo/22-dense-review | Prepare a local archive from the fixed 22 cascade, private inference authorized for this run only | Unlabeled test, frozen checkpoints, seed 42, selector fit on official validation only | pbm-mrc-aldo-final22-{q,s,d}, registry only | reserved 2026-12-21 14:35 | Private jobs after merge, local ZIP checks only |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
