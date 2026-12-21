@@ -108,3 +108,30 @@ Reserve a run before repeating it. The source hash for the staged run.py
 was dd2733a17dfb3fcecf28b65d7a3d299f228edf61ca97b29d3df541099d53e7bf.
 The [aggregate results](scores.json) exclude all questions and predictions.
 No test inference or competition submission was performed.
+
+## Private test inference
+
+After the validation comparison, the owner authorized a separate private
+inference run on 21 December 2026. The three private Kaggle jobs used the
+same frozen checkpoints, prompts, and seed as the validation runs. Only
+passages, questions and literal candidate spans were staged. Question IDs,
+the segment map, the trained selector and the archive stayed local.
+
+1. Run Qwen on every question. Use the team's existing passage classification
+   from the report branch at 62c5fa2 to distinguish IDK from new passages.
+2. For the 838 IDK questions, retain XLM-R on normalized agreements. Review
+   the 262 disagreements with Gemma 26B using Qwen and reader suggestions.
+   For the 1,097 questions on new passages, use the paraphrase protocol with
+   only Qwen suggestions and review every question.
+3. Keep the original group intact whenever Gemma 26B abstains or its answer
+   cannot be aligned. Gemma 31B processed 246 of 1,114 groups. Use its
+   grounded nonempty outputs only for missing proposals.
+4. Fit the fixed selector on official validation only, then apply it to IDK.
+   For new passages, use the reviewed answer, retaining empty answers and
+   falling back to Qwen for invalid spans.
+
+The organizer's parser and the local ZIP check verified 1,935 unique IDs in
+the original order and literal or empty answers. The archive stays outside
+Git. The 83.95 score covers the original grouped validation protocol.
+The combined routing policy has no measured test score. Nothing was
+submitted to the competition.
