@@ -7,7 +7,6 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 23 | Aldo / aldo/23-evidence-review | Can a source-blind choice between candidate spans and abstention improve 22? Compare two option orders with frozen Gemma 4 31B Q4 | Validation only, same five passage folds and synthetic split, seed 42 | pbm-mrc-aldo-evidence23, registry only | reserved 2026-12-21 17:01 | Run private validation and compare with the fixed 22 cascade |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -39,6 +38,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [21](21-gemma-review/summary.md) | Aldo | Gemma 4 26B A4B reviews experiment 20 disagreements. Private Kaggle gemma21 v1 and v2 completed on 21 Dec | Grouped validation on 2,003 questions, F1 87.13, EM 80.03, score 83.58 (+0.68 vs 20). Additional review on agreements scored 83.01. No submission |
 | [22](22-dense-review/summary.md) | Aldo | Gemma 31B Q4 fills missing 26B review spans. Private Kaggle dense22 v1 completed 21 Dec | Grouped validation on 2,003 questions, F1 87.63, EM 80.28, score 83.95 (+0.37 vs 21). Dense alone scored 83.72. No submission |
 | [22 inference](22-dense-review/summary.md#private-test-inference) | Aldo | Private Kaggle pbm-mrc-aldo-final22-{q,s,d}-run v1 completed 21 Dec at 15:50 WIB | Archive verified locally for all 1,935 IDs. No submission or test score |
+| [23](23-evidence-review/summary.md) | Aldo | Gemma 31B choices in two orders, private evidence23 v8 and v10 complete 21 Dec | Grouped validation on 2,003 questions. Broad selector 83.88, two-span blend 84.18 (+0.22 vs 22, interval includes zero). No test inference |
 
 ## Handing off existing results
 
