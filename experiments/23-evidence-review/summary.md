@@ -48,3 +48,11 @@ questions. Each question is presented twice, once per order. The score
 for each letter is the probability among returned option tokens, with a
 one-hot fallback if alternatives are unavailable. No source or reliability
 indicator appears in the prompt.
+
+The first 300 choices returned multiple option scores in only 33 cases.
+Before opening predictions, add an agreement-only binary comparison
+(votes). It uses a single signed feature recording agreement in both
+orders for the review versus the reader. This removes any dependence on
+how many alternative scores the server returned. Treat single-choice
+outputs as votes, never as calibrated probabilities. Report the four
+fixed subgroups from ceiling.py separately.

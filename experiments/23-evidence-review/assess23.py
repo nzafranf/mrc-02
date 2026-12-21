@@ -113,13 +113,16 @@ def compare(train, held, state, evidence):
     with redirect_stdout(StringIO()):
         prior = fit(train, base, alt)
     model = train_binary(train, base, alt, binary)
+    hard = {i: np.r_[x[:-3], x[-2]] for i,x in binary.items()}
+    vote_model = train_binary(train, base, alt, hard)
     pair = [(name, pair_fit(train, data), data) for name,data in [("rank",ranking),("control",control)]]
-    out = {k:{} for k in ["baseline","binary","direct","spans","rank","control"]}
+    out = {k:{} for k in ["baseline","binary","votes","direct","spans","rank","control"]}
     for row in held:
         i = row["id"]
         ref = route(prior, row, base[i], alt[i])
         out["baseline"][i] = ref
         out["binary"][i] = (alt[i][0] if model.predict([binary[i]])[0] else base[i]["pred_argmax"]) if i in binary else ref
+        out["votes"][i] = (alt[i][0] if vote_model.predict([hard[i]])[0] else base[i]["pred_argmax"]) if i in hard else ref
         out["direct"][i] = override(evidence.get(i), ref)
         out["spans"][i] = override(evidence.get(i), ref, True)
         for key, clf, design_rows in pair:
@@ -165,6 +168,20 @@ def assess(inputs, evidence):
         for label, limit in (("direct",False),("spans",True)):
             pred[label] = {i:override(evidence.get(i),v,limit) for i,v in ref.items()}
         result[name] = summarize(name,data[name],pred)
+    result["subgroups"] = {}
+    base, alt, _, _, _ = state
+    buckets = {}
+    for r in split:
+        i = r["id"]
+        x = base[i]["pred_argmax"]
+        g, status = alt[i]
+        label = ("unreviewed" if i not in evidence else "agreement" if status=="invalid" or N(x)==N(g)
+                 else "two_spans" if x and g else "answerability")
+        buckets.setdefault(label, []).append(r)
+    for name,rs in buckets.items():
+        result["subgroups"][name] = dict(n=len(rs), **{
+            k: round(100*np.mean([value(r,p[r["id"]]) for r in rs]),4) for k,p in oof.items()
+        })
     result["order_effects"] = {}
     for name,rows_ in data.items():
         recs = [evidence[r["id"]] for r in rows_ if r["id"] in evidence]
