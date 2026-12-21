@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 22 | Aldo / aldo/22-dense-review | Compare dense Gemma 4 31B Q4 with 21 on the same candidate review task | 20 v6 validation packets, same five folds, greedy seed 42 | pbm-mrc-aldo-dense22, registry only | reserved 2026-12-21 13:15 | Run private validation after merge |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
