@@ -1,0 +1,233 @@
+{
+  "official_val": {
+    "review": {
+      "exact_match": 80.03,
+      "token_f1": 87.1338,
+      "score": 83.5819,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "blind": {
+      "exact_match": 78.8817,
+      "token_f1": 86.2372,
+      "score": 82.5595,
+      "delta": -1.0224,
+      "ci95": [
+        -1.94,
+        -0.1388
+      ],
+      "improved": 53,
+      "worse": 83,
+      "changed": 149
+    },
+    "extended": {
+      "exact_match": 79.331,
+      "token_f1": 86.6841,
+      "score": 83.0075,
+      "delta": -0.5743,
+      "ci95": [
+        -1.2274,
+        0.073
+      ],
+      "improved": 29,
+      "worse": 42,
+      "changed": 77
+    },
+    "pair": {
+      "exact_match": 79.331,
+      "token_f1": 86.7361,
+      "score": 83.0336,
+      "delta": -0.5483,
+      "ci95": [
+        -1.1919,
+        0.066
+      ],
+      "improved": 32,
+      "worse": 44,
+      "changed": 83
+    }
+  },
+  "gain_per_fold": [
+    {
+      "blind": -0.3325,
+      "pair": -0.1775,
+      "extended": -0.0566
+    },
+    {
+      "blind": -2.1686,
+      "pair": -0.4784,
+      "extended": -1.1956
+    },
+    {
+      "blind": -1.4341,
+      "pair": -0.76,
+      "extended": -1.8798
+    },
+    {
+      "blind": -0.5857,
+      "pair": -0.3828,
+      "extended": 0.3264
+    },
+    {
+      "blind": -0.589,
+      "pair": -0.9433,
+      "extended": -0.0624
+    }
+  ],
+  "invalid": {
+    "shift_dev_tune": 0,
+    "shift_dev_report": 0,
+    "val_tune": 6,
+    "val_report": 4
+  },
+  "disagreements": {
+    "n": 592,
+    "review": {
+      "score": 62.9125,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "blind": {
+      "score": 59.7328,
+      "improved": 47,
+      "worse": 75,
+      "changed": 134
+    },
+    "extended": {
+      "score": 62.2879,
+      "improved": 22,
+      "worse": 24,
+      "changed": 50
+    },
+    "pair": {
+      "score": 61.2263,
+      "improved": 32,
+      "worse": 43,
+      "changed": 82
+    }
+  },
+  "agreements": {
+    "n": 1411,
+    "review": {
+      "score": 92.2539,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "blind": {
+      "score": 92.1366,
+      "improved": 6,
+      "worse": 8,
+      "changed": 15
+    },
+    "extended": {
+      "score": 91.7007,
+      "improved": 7,
+      "worse": 18,
+      "changed": 27
+    },
+    "pair": {
+      "score": 92.183,
+      "improved": 0,
+      "worse": 1,
+      "changed": 1
+    }
+  },
+  "val_report": {
+    "review": {
+      "exact_match": 80.6324,
+      "token_f1": 87.5738,
+      "score": 84.1031,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "blind": {
+      "exact_match": 80.1383,
+      "token_f1": 86.7637,
+      "score": 83.451,
+      "delta": -0.6521,
+      "ci95": [
+        -1.872,
+        0.5386
+      ],
+      "improved": 27,
+      "worse": 34,
+      "changed": 72
+    },
+    "pair": {
+      "exact_match": 80.83,
+      "token_f1": 87.6305,
+      "score": 84.2302,
+      "delta": 0.1271,
+      "ci95": [
+        -1.1667,
+        1.4039
+      ],
+      "improved": 35,
+      "worse": 33,
+      "changed": 73
+    },
+    "extended": {
+      "exact_match": 80.83,
+      "token_f1": 87.6418,
+      "score": 84.2359,
+      "delta": 0.1328,
+      "ci95": [
+        -0.7871,
+        1.0356
+      ],
+      "improved": 18,
+      "worse": 17,
+      "changed": 37
+    }
+  },
+  "shift_dev_tune": {
+    "review": {
+      "exact_match": 92.233,
+      "token_f1": 97.7901,
+      "score": 95.0116,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "blind": {
+      "exact_match": 83.4951,
+      "token_f1": 95.9643,
+      "score": 89.7297,
+      "delta": -5.2818,
+      "ci95": [
+        -8.6345,
+        -2.2789
+      ],
+      "improved": 1,
+      "worse": 11,
+      "changed": 12
+    }
+  },
+  "shift_dev_report": {
+    "review": {
+      "exact_match": 90.0,
+      "token_f1": 95.3878,
+      "score": 92.6939,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0
+    },
+    "blind": {
+      "exact_match": 79.0,
+      "token_f1": 92.4537,
+      "score": 85.7268,
+      "delta": -6.9671,
+      "ci95": [
+        -11.6614,
+        -2.257
+      ],
+      "improved": 2,
+      "worse": 13,
+      "changed": 15
+    }
+  }
+}

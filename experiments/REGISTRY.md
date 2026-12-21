@@ -7,7 +7,6 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 21 | Aldo / aldo/21-gemma-review | Compare Gemma 4 26B A4B with Qwen as the second reviewer in 20 | Reuse 20 v6 validation packets and folds, greedy seed 42, frozen Q5 | pbm-mrc-aldo-gemma21, registry only | reserved 2026-12-21 02:34 | Verify claim and run private review after merge |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -36,6 +35,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [17](17-robustness/summary.md) | Aldo | Case, spacing, prefix perturbations and verifier augmentation on 16 | 78.48 on prefixed questions with augmentation |
 | [18](18-xlmr-seeds/summary.md) | Aldo | Repeat SQuAD2 arm of 14 with seeds 13 and 87, reuse seed 42 | **85.55** equal logit mean, grouped calibration. Zero threshold 85.50 |
 | [20](20-mrc-transfer/summary.md) | Aldo | Qwen3.6-35B-A3B reviews candidate spans from 18, then logistic selection. Private Kaggle transfer20 v5 and v6 complete on 21 Dec | Grouped validation on 2,003 questions, F1 86.68, EM 79.13, course score 82.91 (+1.02 vs 18). No submission |
+| [21](21-gemma-review/summary.md) | Aldo | Gemma 4 26B A4B reviews experiment 20 disagreements. Private Kaggle gemma21 v1 and v2 completed on 21 Dec | Grouped validation on 2,003 questions, F1 87.13, EM 80.03, score 83.58 (+0.68 vs 20). Additional review on agreements scored 83.01. No submission |
 
 ## Handing off existing results
 
