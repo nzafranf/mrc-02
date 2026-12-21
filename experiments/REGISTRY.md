@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 23 | Aldo / aldo/23-evidence-review | Can a source-blind choice between candidate spans and abstention improve 22? Compare two option orders with frozen Gemma 4 31B Q4 | Validation only, same five passage folds and synthetic split, seed 42 | pbm-mrc-aldo-evidence23, registry only | reserved 2026-12-21 17:01 | Run private validation and compare with the fixed 22 cascade |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
