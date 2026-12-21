@@ -48,7 +48,7 @@ def summarize(name, split, predictions, groups=None):
 def verify(preds, folds, reference):
     if (preds != {r["id"]: r["pred"] for r in reference}
             or folds != {r["id"]: r["fold"] for r in reference}):
-        raise ValueError("Experiment 21 predictions or fold assignments changed")
+        raise ValueError("Reference predictions or fold assignments changed")
 
 
 def run(version="v1"):
