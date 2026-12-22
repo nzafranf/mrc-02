@@ -7,6 +7,8 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 26 | Aldo / aldo/26-candidate-reranker | Rank all grounded candidates from 18–25 plus abstention with grouped gradient boosting | Frozen proposals, seeds 13/42/87, five passage folds on 2,003 validation questions | pbm-mrc-aldo-rerank26, registry only | reserved 2026-12-22 13:06 | Train and compare with 23 on private Kaggle |
+| 23 inference | Aldo / aldo/26-candidate-reranker | Apply frozen two-span policy from 23 to cached 22 outputs | Private inference only, seed 42, two orders | pbm-mrc-aldo-final23-run, registry only | reserved 2026-12-22 13:06 | Verify archive locally, no competition submission |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
