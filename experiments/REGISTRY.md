@@ -7,7 +7,8 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 25 | Aldo / aldo/25-retrieved-examples | Independent Gemma 31B extraction with question-specific demonstrations retrieved from course train. Compare with 23 | Frozen Q4, seed 42, 2,003 official validation questions, five passage folds | pbm-mrc-aldo-retrieval25, registry only | reserved 2026-12-22 09:04 | Private Kaggle inference and grounded comparison |
+| 26 | Aldo / aldo/26-candidate-reranker | Rank all grounded candidates from 18–25 plus abstention with grouped gradient boosting | Frozen proposals, seeds 13/42/87, five passage folds on 2,003 validation questions | pbm-mrc-aldo-rerank26, registry only | reserved 2026-12-22 13:06 | Train and compare with 23 on private Kaggle |
+| 23 inference | Aldo / aldo/26-candidate-reranker | Apply frozen two-span policy from 23 to cached 22 outputs | Private inference only, seed 42, two orders | pbm-mrc-aldo-final23-run, registry only | reserved 2026-12-22 13:06 | Verify archive locally, no competition submission |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -41,6 +42,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [22 inference](22-dense-review/summary.md#private-test-inference) | Aldo | Private Kaggle pbm-mrc-aldo-final22-{q,s,d}-run v1 completed 21 Dec at 15:50 WIB | Archive verified locally for all 1,935 IDs. No submission or test score |
 | [23](23-evidence-review/summary.md) | Aldo | Gemma 31B choices in two orders, private evidence23 v8 and v10 complete 21 Dec | Grouped validation on 2,003 questions. Broad selector 83.88, two-span blend 84.18 (+0.22 vs 22, interval includes zero). No test inference |
 | [24](24-boundary-loss/summary.md) | Aldo | XLM-R-large seed 42 with joint span loss, private Kaggle boundary24 v1 complete 22 Dec | Validation on 2,003 questions. Single 81.06 vs 81.28, four readers 81.92 vs 81.89, review selector 83.91. Keep 23 at 84.18. No test inference |
+| [25](25-retrieved-examples/summary.md) | Aldo | Gemma 31B with retrieved course training examples. Private Kaggle retrieval25 v1 completed 22 Dec | Grouped validation on 2,003 questions. Standalone 77.62, selector 84.13 vs 84.18 for 23. Keep 23. No test inference |
 
 ### Second series using numbers 09–19
 

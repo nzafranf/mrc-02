@@ -1,0 +1,9 @@
+{
+  "n": 2003,
+  "distinct_from_all": 178,
+  "better_than_previous": 47,
+  "better_than_all": 37,
+  "new_exact_matches": 21,
+  "prior_oracle": 91.6614,
+  "expanded_oracle": 92.5438
+}
