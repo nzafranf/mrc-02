@@ -92,3 +92,33 @@ kaggle kernels output "$k/1" -p "$d/out/v1" --file-pattern '.*\.json$' -q
 
 The last two commands format and score a local validation CSV. No
 leaderboard action is part of this workflow.
+
+## Verified results, 22 December 2026
+
+Private Kaggle version 1 completed. All 2,003 questions were scored in
+their held-out passage folds. The organizer script reproduced EM, token
+F1 and their mean for all seven exported variants to four decimal places.
+Scores in the table are percentage points. See [scores.json](scores.json)
+for seed results, counts and paired intervals.
+
+| Decision | EM | F1 | Mean | Changes | Exact gains / losses |
+|---|---:|---:|---:|---:|---:|
+| Reference 23 | 80.63 | 87.72 | 84.18 | 0 | 0 / 0 |
+| EM correction, primary | 80.83 | 87.81 | 84.32 | 11 | 7 / 3 |
+| Without auxiliary probability | 80.88 | 87.79 | 84.33 | 9 | 6 / 1 |
+| Original candidates at inference | 80.83 | 87.81 | 84.32 | 11 | 7 / 3 |
+| Zero probability margin | 80.68 | 87.66 | 84.17 | 55 | 18 / 17 |
+
+The primary policy extended six answers and shortened five. It gained
+0.20 EM points (paired 95% interval −0.10 to +0.51) and 0.14 combined
+points (−0.06 to +0.35). One change affected F1 only. The score over
+individual seeds was 84.34 ± 0.01 and EM 80.88 ± 0.00. The ensemble
+is the prespecified comparison. The simpler control's combined gain
+also has an interval spanning zero.
+
+The original-only and expanded predictions were byte-identical. New
+candidates did not contribute directly at inference at the chosen margin.
+This comparison retains all training candidates and cannot identify the
+effect of training on extra spans. There is little evidence for the
+additional auxiliary model. Keep 23 as the test reference and treat
+27 as an exploratory refinement. No test inference or submission for 27.
