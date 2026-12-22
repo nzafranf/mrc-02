@@ -7,8 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 26 | Aldo / aldo/26-candidate-reranker | Rank all grounded candidates from 18–25 plus abstention with grouped gradient boosting | Frozen proposals, seeds 13/42/87, five passage folds on 2,003 validation questions | pbm-mrc-aldo-rerank26, registry only | reserved 2026-12-22 13:06 | Train and compare with 23 on private Kaggle |
-| 23 inference | Aldo / aldo/26-candidate-reranker | Apply frozen two-span policy from 23 to cached 22 outputs | Private inference only, seed 42, two orders | pbm-mrc-aldo-final23-run, registry only | reserved 2026-12-22 13:06 | Verify archive locally, no competition submission |
+| 27 | Aldo / aldo/27-em-boundaries | Correct nonempty spans with an exact-match classifier, new local expansions and trims, frozen abstentions from 23 | 2,003 validation questions, five passage folds, seeds 13/42/87, CPU | pbm-mrc-aldo-boundary27, registry only | reserved 2026-12-22 13:56 | Private Kaggle training and EM comparison |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -41,8 +40,10 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [22](22-dense-review/summary.md) | Aldo | Gemma 31B Q4 fills missing 26B review spans. Private Kaggle dense22 v1 completed 21 Dec | Grouped validation on 2,003 questions, F1 87.63, EM 80.28, score 83.95 (+0.37 vs 21). Dense alone scored 83.72. No submission |
 | [22 inference](22-dense-review/summary.md#private-test-inference) | Aldo | Private Kaggle pbm-mrc-aldo-final22-{q,s,d}-run v1 completed 21 Dec at 15:50 WIB | Archive verified locally for all 1,935 IDs. No submission or test score |
 | [23](23-evidence-review/summary.md) | Aldo | Gemma 31B choices in two orders, private evidence23 v8 and v10 complete 21 Dec | Grouped validation on 2,003 questions. Broad selector 83.88, two-span blend 84.18 (+0.22 vs 22, interval includes zero). No test inference |
+| [23 inference](23-evidence-review/summary.md#private-inference) | Aldo | Private Kaggle final23-run v1 completed 22 Dec | ZIP verified locally on 1,935 IDs. No competition submission |
 | [24](24-boundary-loss/summary.md) | Aldo | XLM-R-large seed 42 with joint span loss, private Kaggle boundary24 v1 complete 22 Dec | Validation on 2,003 questions. Single 81.06 vs 81.28, four readers 81.92 vs 81.89, review selector 83.91. Keep 23 at 84.18. No test inference |
 | [25](25-retrieved-examples/summary.md) | Aldo | Gemma 31B with retrieved course training examples. Private Kaggle retrieval25 v1 completed 22 Dec | Grouped validation on 2,003 questions. Standalone 77.62, selector 84.13 vs 84.18 for 23. Keep 23. No test inference |
+| [26](26-candidate-reranker/summary.md) | Aldo | Multi-candidate ranking on private Kaggle rerank26 v1, complete 22 Dec | Grouped validation on 2,003 questions. Pairwise boosting EM 79.68, score 83.47. Conservative edits at best tie 23 on EM (80.63). No test inference |
 
 ### Second series using numbers 09–19
 

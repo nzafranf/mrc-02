@@ -167,3 +167,21 @@ The aggregate files include [candidate ceilings](ceiling.json), [initial
 comparison](review_scores.json), [separate tasks](factor_scores.json) and
 [two-option review](duel_scores.json). The workers and raw results stay
 private. A fresh GPU run requires a new reservation and private inputs.
+
+## Private inference
+
+On 22 December 2026 the owner requested a local test archive using the
+two-span blend. Private Kaggle final23-run v1 reused the frozen model
+and prompts. The original 22 procedure remains unchanged on new passages
+and on all blank decisions. For the IDK segment, use the cached outputs
+of 22. Reconstruct missing dense reviewer votes on 82 original packets
+and compare 116 pairs of nonempty answers in both orders. Only input
+passages, questions and grounded suggestions go to the private worker.
+
+The local selector was fitted on all 2,003 validation questions after
+reproducing the original held-out predictions and fold assignments.
+The original selector matched 22 on all 116 affected cases. The blend
+changed 32 nonempty answers. The organizer's CSV reader verified the
+local archive, including the expected header. Additional checks verified
+all 1,935 IDs in order, literal spans, unchanged abstentions and one
+file named submission.csv. No competition submission was made.
