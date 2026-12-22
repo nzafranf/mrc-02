@@ -1,0 +1,56 @@
+# Rebuild report/main.pdf from report/latex/ and replace the PDF in the "report" release.
+# Runs only when started by hand: Actions > "Release report PDF" > Run workflow.
+name: Release report PDF
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Replace the PDF in the release (untick to only build it and keep it as a run artifact)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: report-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            latexmk texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+            texlive-lang-other cm-super
+
+      - name: Build the PDF
+        run: python3 miscellaneous/scripts/render_latex.py report/latex/main.tex report/main.pdf --clean
+
+      - name: Keep the PDF as a run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-pdf
+          path: report/main.pdf
+
+      - name: Replace the PDF in the release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse --short HEAD)
+          notes="Draft of the final report, built from \`report/latex/main.tex\` at ${sha} on $(TZ=Asia/Jakarta date '+%Y-%m-%d %H:%M') WIB. Rebuild it with the \"Release report PDF\" workflow (Actions tab). Red TODO notes mark unfinished parts."
+          if gh release view report >/dev/null 2>&1; then
+            gh release upload report report/main.pdf --clobber
+            gh release edit report --notes "$notes"
+          else
+            gh release create report report/main.pdf --target "$GITHUB_SHA" \
+              --title "Final report (draft PDF)" --notes "$notes"
+          fi
