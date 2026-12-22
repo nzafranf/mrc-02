@@ -1,0 +1,153 @@
+{
+  "official_val": {
+    "previous": {
+      "exact_match": 80.6291,
+      "token_f1": 87.7241,
+      "score": 84.1766,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0,
+      "blank": 728
+    },
+    "retrieval": {
+      "exact_match": 72.8907,
+      "token_f1": 82.3504,
+      "score": 77.6205,
+      "delta": -6.556,
+      "ci95": [
+        -8.1898,
+        -4.9705
+      ],
+      "improved": 139,
+      "worse": 306,
+      "changed": 513,
+      "blank": 792
+    },
+    "switch": {
+      "exact_match": 80.5292,
+      "token_f1": 87.7346,
+      "score": 84.1319,
+      "delta": -0.0447,
+      "ci95": [
+        -0.5161,
+        0.4138
+      ],
+      "improved": 21,
+      "worse": 21,
+      "changed": 44,
+      "blank": 729
+    },
+    "spans": {
+      "exact_match": 80.4294,
+      "token_f1": 87.5689,
+      "score": 83.9991,
+      "delta": -0.1774,
+      "ci95": [
+        -0.5676,
+        0.208
+      ],
+      "improved": 15,
+      "worse": 18,
+      "changed": 35,
+      "blank": 728
+    },
+    "vote": {
+      "exact_match": 80.3794,
+      "token_f1": 87.5893,
+      "score": 83.9844,
+      "delta": -0.1922,
+      "ci95": [
+        -0.5177,
+        0.1253
+      ],
+      "improved": 5,
+      "worse": 11,
+      "changed": 16,
+      "blank": 728
+    }
+  },
+  "val_report": {
+    "previous": {
+      "exact_match": 82.4111,
+      "token_f1": 89.1001,
+      "score": 85.7556,
+      "improved": 0,
+      "worse": 0,
+      "changed": 0,
+      "blank": 362
+    },
+    "retrieval": {
+      "exact_match": 73.3202,
+      "token_f1": 82.8126,
+      "score": 78.0664,
+      "delta": -7.6892,
+      "ci95": [
+        -9.9892,
+        -5.4899
+      ],
+      "improved": 54,
+      "worse": 163,
+      "changed": 256,
+      "blank": 395
+    },
+    "switch": {
+      "exact_match": 82.2134,
+      "token_f1": 88.8541,
+      "score": 85.5338,
+      "delta": -0.2218,
+      "ci95": [
+        -0.9927,
+        0.5539
+      ],
+      "improved": 10,
+      "worse": 17,
+      "changed": 28,
+      "blank": 364
+    },
+    "spans": {
+      "exact_match": 82.4111,
+      "token_f1": 88.9725,
+      "score": 85.6918,
+      "delta": -0.0638,
+      "ci95": [
+        -0.5811,
+        0.4634
+      ],
+      "improved": 6,
+      "worse": 11,
+      "changed": 18,
+      "blank": 362
+    },
+    "vote": {
+      "exact_match": 82.4111,
+      "token_f1": 89.2031,
+      "score": 85.8071,
+      "delta": 0.0515,
+      "ci95": [
+        -0.4299,
+        0.5497
+      ],
+      "improved": 5,
+      "worse": 4,
+      "changed": 9,
+      "blank": 362
+    }
+  },
+  "switch_gains": [
+    -0.4152,
+    0.395,
+    -0.2412,
+    -0.3427,
+    0.3809
+  ],
+  "retry_groups": 0,
+  "grounding": {
+    "exact": 1209,
+    "blank": 790,
+    "aligned": 2,
+    "invalid": 2
+  },
+  "oracle_only": 88.6441,
+  "extra_spans": 250,
+  "extra_improved": 82
+}

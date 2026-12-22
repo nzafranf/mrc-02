@@ -56,3 +56,86 @@ Use 10,000 paired passage bootstrap draws with seed 42. Repeat the
 comparison from val_tune to val_report as a secondary diagnostic.
 All scores are exploratory because validation has been studied repeatedly.
 No test inference or competition submission.
+
+## Results and recommendation
+
+Keep experiment 23. The primary selector scored **84.13**, down 0.04
+points from 84.18 using the full-precision scores. The paired 95%
+interval for the change was −0.52 to +0.41. The selector changed 44
+answers. Of those, 21 improved, 21 became worse and two tied. Two
+of five folds improved. The small difference does not establish that
+either system is better. All five local validation CSVs matched the
+standalone organizer script. See [aggregate metrics](scores.json).
+
+| Method | EM | Token F1 | Mean | val_report mean |
+|---|---:|---:|---:|---:|
+| Experiment 23 | 80.63 | 87.72 | 84.18 | 85.76 |
+| Gemma with retrieved examples alone | 72.89 | 82.35 | 77.62 | 78.07 |
+| Choose between 23 and retrieval | 80.53 | 87.73 | 84.13 | 85.53 |
+| Change nonempty answers only | 80.43 | 87.57 | 84.00 | 85.69 |
+| Retrieval agreement in span comparison | 80.38 | 87.59 | 83.98 | 85.81 |
+
+The first three metrics pool the five held-out folds. The last column
+uses the 991/1,012 split on the same questions. The primary selector
+correctly abstained on 686 of 721 unanswerable questions, up from 684.
+Exact matches on 1,282 answerable questions fell from 931 to 927.
+
+The [private Kaggle run](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-retrieval25)
+completed version 1 on 22 December with two T4 GPUs. Inference took
+6,591 seconds for 1,093 groups. No groups needed retries. Gemma produced
+1,209 literal spans, 790 blanks, two recoverable spans and two invalid
+outputs. The downloaded input digest matched the local packet file and
+the remote worker matched the staged script. All 2,003 IDs, predictions
+from 23 and fold assignments were verified.
+
+## What would it take to reach 90?
+
+Even with the reference answers, choosing between the final answer of
+23 and a valid new answer reaches only **88.64**. A separate
+[coverage check](coverage.json) looks at all earlier options in the
+experiment 23 ceiling analysis, including abstention, Qwen, both Gemma
+reviews and the nonempty spans of the three XLM-R seeds. Adding the new
+Gemma proposals raises that upper bound from 91.66 to **92.54**.
+These figures require an answer key. They are diagnostic limits, never
+model scores or test estimates.
+
+There were 250 nonempty proposals distinct from the two original
+finalists after normalization. Of these, 82 improved on the final
+prediction of 23. Against the entire candidate pool, 178 proposals were
+new, 37 beat every older option and 21 supplied a previously missing
+exact match. For a follow-up, train a verifier on out-of-fold training
+examples with multiple competing spans, including a blank. Evaluate
+whether it recovers those missed answers on held-out passages before
+paying for more generation. No test inference or submission was made.
+
+## Reproduction
+
+Use the repository environment, the private review caches for 18 and
+20–23, and the verified experiment 22 worker. Run from the repo root.
+The original private dataset was created with
+`kaggle datasets create --keep-tabular -p "$d/build/data"` and the
+worker ran via `kaggle kernels push -p "$d/build/kernel" --accelerator NvidiaTeslaT4`.
+The saved version suffices to reproduce the analysis.
+
+~~~sh
+d=experiments/25-retrieved-examples
+p=.venv/bin/python
+k=aldofhrzy/pbm-mrc-aldo-retrieval25/1
+"$p" -B "$d/stage25.py"
+"$p" -B -m unittest discover -s "$d"
+kaggle kernels status "$k"
+kaggle kernels output "$k" -p "$d/out/v1" --file-pattern '.*\.jsonl$' -q
+"$p" -B "$d/assess25.py" v1
+cmp "$d/scores.json" "$d/out/v1/scores.json"
+"$p" -B "$d/coverage25.py" v1 > "$d/out/v1/coverage.json"
+cmp "$d/coverage.json" "$d/out/v1/coverage.json"
+for key in previous retrieval switch spans vote; do
+  "$p" -B experiments/global/run.py mrc.make_submission \
+    --split-file data/processed/official_val.jsonl \
+    --pred "$d/out/v1/${key}_oof.jsonl" --as-is --out "$d/out/v1/${key}_val.csv"
+  "$p" -B ../scoring_script.py data/processed/official_val.jsonl "$d/out/v1/${key}_val.csv"
+done
+~~~
+
+The final loop formats and scores validation files locally. Raw predictions,
+example packets, manifests and CSVs stay in Git-ignored directories.
