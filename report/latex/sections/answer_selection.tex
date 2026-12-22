@@ -1,0 +1,80 @@
+% Source: experiments/20-mrc-transfer through 27-em-boundaries.
+\section{Memilih jawaban ketika pembaca berbeda pendapat}
+\label{sec:review}
+
+Pada pertanyaan yang meminta nama lain sebuah sungai, pembaca dapat memilih nama tempat saja atau menyertakan kata \textit{sungai}. Keduanya bisa menunjuk objek yang sama, tetapi hanya salah satu yang mungkin cocok persis dengan acuan. Ada dua keputusan di sini. Pertama, apakah paragraf mendukung jawaban? Kedua, jika ada bukti, di mana jawaban mulai dan berakhir? Kami menguji kedua keputusan itu secara terpisah.
+
+Kami menggabungkan dua temuan sebelumnya. Pembaca XLM-R pada Bagian~\ref{sec:replica} menghasilkan rentang teks yang dapat dilacak ke paragraf. Di sisi lain, percobaan pada Bagian~\ref{sec:final} memperlihatkan bahwa model generatif dapat membantu ketika bentuk pertanyaan bergeser. Kami menguji apakah model generatif juga dapat membantu menemukan batas jawaban ketika pembaca sudah menemukan bukti yang tepat.
+
+\subsection{Perbandingan yang setara}
+\label{sec:review-protocol}
+Kami membekukan pembaca XLM-R-large SQuAD2 dari \texttt{18-xlmr-seeds}. Tiga model memakai \textit{seed} 13, 42, dan 87. Masing-masing dilatih pada 8.042 soal selama sepuluh \textit{epoch} dengan perataan bobot \textit{epoch} 4--10. Kami memakai rata-rata logit dan ambang nol untuk membentuk usulan. Pembanding utama memakai ambang yang dikalibrasi silang. Keduanya memiliki skor gabungan 81,89 setelah pembulatan, meski keputusan pada 20 soal berbeda.
+
+Kami membagi 2.003 soal validasi menjadi lima lipatan berdasarkan 968 kelompok bacaan. Untuk menyatukan variasi penulisan, kami menghapus penanda sitasi numerik, menyeragamkan kapitalisasi serta spasi, lalu memakai 120 karakter pertama sebagai kunci. Setiap pemilih dilatih pada empat lipatan dan memprediksi lipatan kelima. Setiap soal menyumbang tepat satu prediksi. Kami menghitung interval 95\% dengan 10.000 pengambilan sampel ulang berpasangan pada tingkat kelompok bacaan (\textit{seed} 42). Kami mengurutkan kunci bacaan agar semua perbandingan di bagian ini memakai sampel ulang yang sama. Protokol ini berbeda dari pembagian tetap 991/1.012 soal pada Bagian~\ref{sec:protocol}. Hasil keduanya memakai soal yang saling tumpang tindih.
+
+\paragraph{Cara memilih dua usulan.}
+Misalkan $r$ adalah rentang dari pembaca dan $g$ usulan dari model generatif. Keduanya dapat kosong. Selama pelatihan, untuk setiap pasangan berbeda kami hitung $d_i=s_i(g)-s_i(r)$, dengan $s_i$ skor per soal pada Bagian~\ref{sec:protocol}. Kami abaikan pasangan dengan $d_i=0$. Regresi logistik berpenalti L2 ($C=0{,}1$) mempelajari tanda $d_i$ dengan bobot $|d_i|$. Dengan demikian, kesalahan memilih jawaban ketika seharusnya kosong mendapat bobot lebih besar daripada perbedaan kecil pada F1. Fiturnya mencakup selisih logit jawaban kosong dan rentang terbaik, panjang, irisan token, kapitalisasi, angka, serta kata tanya. Saat inferensi, pemilih mengambil $g$ bila peluangnya melebihi $0{,}5$.
+
+\paragraph{Bentuk keluaran.}
+Qwen3.6-35B-A3B dan Gemma 4 26B A4B menggunakan arsitektur campuran pakar, sedangkan Gemma 4 31B menggunakan seluruh lapisan padatnya. Kami menjalankan bobot terkuantisasi yang dibekukan di dua GPU T4 melalui \texttt{llama.cpp}. Setiap model menerima instruksi berbahasa Indonesia, paragraf, dan pertanyaan. Keluaran JSON memetakan nomor pertanyaan ke satu potongan teks atau string kosong. Kami mencari kecocokan literal terlebih dahulu. Bila hanya kapitalisasi, tanda baca, atau spasi yang berbeda, kami pulihkan rentang asli dengan normalisasi yang sama. Kami membedakan kegagalan pencocokan dari keputusan eksplisit untuk tidak menjawab.
+
+\subsection{Kapan tinjauan kedua membantu?}
+\label{sec:open-review}
+Pada eksperimen 20, Qwen mula-mula menjawab tanpa melihat prediksi XLM-R. Sebanyak 1.411 jawaban sama setelah normalisasi. Kami mempertahankan hasil pembaca untuk kelompok ini. Untuk 592 sisanya, peninjau menerima saran Qwen serta kandidat dari pembaca dan boleh mengusulkan rentang lain. Tabel~\ref{tab:review-growth} memperlihatkan perubahan ketika kami mengganti peninjau atau mempersempit tugasnya.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+No. & Perubahan & EM & F1 & Skor & $\Delta$ skor [IK 95\%] \\
+\midrule
+18 & XLM-R, tiga \textit{seed} & 78,23 & 85,55 & 81,89 & acuan \\
+20 & Qwen meninjau ulang & 79,13 & 86,68 & 82,91 & $+1{,}02$ [$0{,}08$, $1{,}99$] \\
+21 & Gemma 26B meninjau & 80,03 & 87,13 & 83,58 & $+0{,}68$ [$0{,}07$, $1{,}32$] \\
+22 & Gemma 31B melengkapi & 80,28 & 87,63 & 83,95 & $+0{,}37$ [$-0{,}09$, $0{,}86$] \\
+\rowcolor{paperblue}23 & Dua pilihan, dua urutan & \textbf{80,63} & \textbf{87,72} & \textbf{84,18} & $+0{,}22$ [$-0{,}18$, $0{,}65$] \\
+\bottomrule
+\end{tabular*}
+\caption{Prediksi di luar lipatan pelatihan pada 2.003 soal validasi resmi. Selisih dihitung terhadap baris sebelumnya sebelum pembulatan. Angka 18 di sini merujuk pada perataan logit, bukan sistem \texttt{18\_route}.}
+\label{tab:review-growth}
+\end{table}
+
+\paragraph{Peninjau dan biaya tinjauan (20--22).}
+Dengan satu kali pembacaan Qwen, pemilih mencapai 82,61. Tinjauan kedua menaikkan skor menjadi 82,91. Ketika Gemma 26B menggantikan Qwen pada tinjauan kedua, skor naik menjadi 83,58. Meninjau juga soal yang sudah disepakati justru menurunkannya menjadi 83,01. Gemma 31B sebagai satu-satunya peninjau mencapai 83,72. Kami mendapatkan 83,95 dengan mempertahankan usulan Gemma 26B dan memakai usulan 31B yang valid dan terisi hanya jika usulan 26B kosong atau gagal dicocokkan. Pemilih tetap dapat mempertahankan jawaban kosong dari XLM-R. Ukuran model dan kuantisasi berbeda, sehingga perbandingan ini tidak mengisolasi pengaruh jumlah parameter.
+
+\paragraph{Urutan pilihan dan keputusan kosong (23).}
+Ketika Gemma 31B menerima banyak alternatif termasuk jawaban kosong, pilihan berubah pada 75 dari 615 soal setelah urutannya dibalik. Pada 159 soal dengan perbedaan keputusan menjawab, penggantian langsung menurunkan skor dari 62,99 ke 32,02. Kami kemudian membatasi tinjauan pada 249 soal dengan dua usulan berbeda yang keduanya terisi. Model memilih huruf A atau B dalam kedua urutan. Pilihan berubah pada 17 soal. Jumlah pilihan, kelompok soal, dan instruksi berubah bersamaan, sehingga kami tidak dapat mengaitkan perbaikan dengan urutan saja.
+
+Untuk tiap rentang, kami gabungkan dukungan pembaca, kesepakatan antarmodel dan bukti pilihan dari kedua urutan. Jika peluang untuk kedua huruf tidak tersedia, kami memberi bobot satu pada huruf terpilih dan nol pada lainnya. Keputusan akhir memakai rata-rata tiga peluang untuk usulan generatif, yaitu dari pemilih eksperimen 22 dan dua pemilih khusus rentang, dengan dan tanpa bukti pilihan. Batas keputusan tetap $0{,}5$. Dari 42 perubahan, 24 menaikkan skor per soal, 15 menurunkannya, dan tiga seri. Semua keputusan kosong tetap sama.
+
+\paragraph{Dari mana kenaikan berasal?}
+Dibandingkan pembaca terkalibrasi pada eksperimen 18, sistem 23 meningkatkan EM dari 69,89 menjadi 72,62 pada 1.282 soal berjawaban. Akurasi mengosongkan 721 soal tanpa jawaban juga naik, dari 93,07 menjadi 94,87. Kenaikan skor gabungan keseluruhan sebesar 2,29 poin memiliki interval 95\% $[1{,}23,3{,}38]$. Ini mengukur seluruh perubahan sejak pembaca awal. Manfaat tambahan langkah terakhir saja masih belum pasti.
+
+\subsection{Sistem yang digunakan pada data uji}
+\label{sec:deployed}
+Validasi resmi hanya mencakup 96 pertanyaan yang ditandai sebagai bacaan baru. Kami memeriksa perilaku model secara terpisah pada 100 soal sintetis \texttt{shift\_dev\_report}. Tinjauan Qwen mencatat 87,50 dan Gemma 26B mencapai 92,69. Penambahan Gemma 31B untuk mengisi kekosongan mempertahankan 92,69. Memaksakan perbandingan dua rentang di kelompok ini justru menghasilkan 92,03. Karena itu, dua jalur berikut dipertahankan saat inferensi.
+
+\begin{center}
+\setlength{\fboxsep}{9pt}
+\colorbox{paperblue}{\begin{minipage}{.93\linewidth}\small
+\textbf{\color{inkblue}Alur inferensi eksperimen 23 untuk 1.935 pertanyaan}\\[3pt]
+Qwen membuat usulan awal. Fungsi $\sigma(C)$ pada Bagian~\ref{sec:protocol} menentukan jalur menggunakan teks paragraf.
+\par\medskip
+\begin{minipage}[t]{.47\linewidth}
+\textbf{838 soal pada bacaan IDK-MRC}\\
+Pertahankan rentang XLM-R untuk 576 kesepakatan. Tinjau 262 perbedaan dan terapkan pemilih logistik. Pada 116 pasangan terisi yang berbeda, bandingkan kedua urutan dengan Gemma 31B.
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\textbf{1.097 soal pada bacaan baru}\\
+Tinjau semua soal dengan Gemma 26B menggunakan saran Qwen. Pakai jawaban 31B yang terisi bila diperlukan. Pertahankan keputusan kosong yang sah. Kembali ke Qwen bila usulan akhir tidak valid.
+\end{minipage}
+\par\medskip
+\textbf{Pemeriksaan akhir.} Satu jawaban literal atau kosong untuk setiap ID. Dibandingkan eksperimen 22, sebanyak 32 jawaban berubah dan 432 jawaban tetap kosong.
+\end{minipage}}
+\end{center}
+
+Dalam implementasi eksperimen 22, kami mempertahankan kelompok pertanyaan asli agar konteks instruksi tetap sama. Gemma 31B memproses 246 dari 1.114 kelompok untuk melengkapi jawaban. Eksperimen 23 memerlukan 82 kelompok tambahan untuk menghitung dukungan model serta dua urutan untuk 116 pasangan. Pemilih dilatih ulang pada seluruh validasi sesudah evaluasi silang. Oleh karena jalur soal baru berbeda dari prosedur validasi, skor validasi tidak dapat dibaca sebagai perkiraan langsung skor uji.
+
+Pada 1.935 soal uji, eksperimen 22 dilaporkan memperoleh sekitar 83,9. Hasil Codabench yang dicatat tim pada 22 Desember untuk eksperimen 23 adalah \textbf{84,23} (EM 80,47 dan F1 87,99). Angka ini 2,06 poin di atas \texttt{18\_route} pada Tabel~\ref{tab:submissions}. Beberapa komponen berubah sekaligus, termasuk pembaca, peninjau dan aturan pemilihan. Kami tidak mengatribusikan selisih itu pada satu komponen ataupun menyimpulkan perbaikan per segmen dari skor agregat.

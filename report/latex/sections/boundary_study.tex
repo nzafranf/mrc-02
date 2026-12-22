@@ -1,0 +1,86 @@
+\subsection{Apakah masalahnya ada pada usulan atau pada pemilih?}
+\label{sec:boundaries}
+
+Pada validasi, eksperimen 23 menjawab tepat 1.615 dari 2.003 soal. Dari 388 kesalahan, 199 terjadi ketika prediksi memuat acuan secara utuh atau sebaliknya. Kedua jenis kesalahan hampir sama seringnya. Memangkas semua jawaban panjang berisiko merusak jawaban yang sudah tepat. Kami menguji apakah model perlu belajar membuat rentang baru atau cukup memilih rentang lama dengan lebih hati-hati.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.11}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Kesalahan eksperimen 23 & Jumlah & Acuan tersedia & Acuan belum tersedia \\
+\midrule
+Terlalu panjang & 103 & 45 & 58 \\
+Terlalu pendek & 96 & 49 & 47 \\
+Beririsan tanpa saling memuat & 38 & 8 & 30 \\
+Tidak ada irisan token & 70 & 22 & 48 \\
+Kosong meski ada jawaban & 44 & 27 & 17 \\
+Terisi tanpa bukti & 37 & 37 & 0 \\
+\midrule
+\textbf{Jumlah} & \textbf{388} & \textbf{188} & \textbf{200} \\
+\bottomrule
+\end{tabular*}
+\caption{Peluang memperbaiki EM pada validasi. Acuan tersedia jika salah satu pilihan eksperimen 26, termasuk jawaban kosong, cocok dengan satu alias setelah normalisasi. Pencocokan ini hanya untuk analisis.}
+\label{tab:em-pool}
+\end{table}
+
+\paragraph{Mengubah pelatihan pembaca (24).}
+Kami mengulang pelatihan XLM-R-large SQuAD2 dengan \textit{seed} 42 dan jadwal eksperimen 14. Untuk rentang $a$ hingga 30 subkata serta satu opsi kosong, kami menormalisasi jumlah logit awal dan akhir menjadi distribusi $p(a)$. Untuk acuan terisi $a^*$, imbalannya
+\[
+ R(a,a^*)=\tfrac{1}{2}\left(\mathbf{1}[a=a^*]+
+        \frac{2|a\cap a^*|}{|a|+|a^*|}\right)
+\]
+mengukur kesamaan posisi dan irisan subkata. Untuk acuan kosong hanya opsi kosong mendapat imbalan satu. Kami menambahkan $0{,}5\sum_a p(a)(1-R(a,a^*))$ pada entropi silang awal dan akhir, kecuali untuk acuan melebihi 30 subkata. Ukuran ini mendekati skor resmi, tetapi tidak mengenali semua alias atau kemunculan lain dari teks yang sama.
+
+Pada ambang nol dan rata-rata bobot \textit{epoch} 4--10, skor satu pembaca turun dari 81,28 menjadi 81,06. Dari 130 perubahan antarrentang terisi, 49 membaik dan 62 memburuk. Menambahkan pembaca keempat ke rata-rata logit hanya mengubah skor dari 81,89 ke 81,92. Kami mempertahankan tiga pembaca. Skor 83,91 pada Tabel~\ref{tab:followup} mengukur versi empat pembaca dengan pemilih dan tinjauan yang tersimpan.
+
+\paragraph{Mencari contoh yang mirip (25).}
+Kami meminta Gemma 31B menjawab tanpa melihat saran model lain. Dua indeks TF-IDF memakai unigram dan bigram kata serta rangkaian 3--5 karakter di dalam kata. Kami merata-ratakan kemiripan kosinus keduanya. Sesudah menyaring pertanyaan berulang, bacaan yang bertumpang tindih dengan validasi, serta cuplikan yang tidak layak, tersisa 7.775 contoh latih. Setiap pertanyaan memperoleh contoh terjawab dan tidak terjawab. Pertanyaan pertama setiap kelompok memperoleh satu contoh terjawab tambahan. Cuplikan contoh dibatasi 320 karakter.
+
+Prediksi mandiri mencapai 77,62. Dari 178 jawaban terisi yang berbeda dari seluruh pilihan lama, 37 mengungguli semua pilihan lama dan 21 memberikan kecocokan eksak yang sebelumnya tidak tersedia. Untuk menggabungkan jawaban baru dengan eksperimen 23, kami membentuk tiga lipatan tambahan di dalam setiap bagian pelatihan. Dengan begitu, pemilih kedua belajar dari prediksi yang dibuat tanpa label kelompok terkait. Pemilih mengganti 44 jawaban, dengan 21 perbaikan, 21 penurunan, dan dua seri.
+
+\paragraph{Memeringkat semua pilihan (26).}
+Jika kami memakai kunci validasi untuk memilih jawaban terbaik antara hasil akhir 23 dan usulan baru 25, batas atas skor gabungan mencapai 88,64. Bila seluruh usulan pembaca, Qwen, Gemma dan opsi kosong dipertimbangkan, batas atas naik dari 91,66 ke 92,54 setelah penambahan kandidat 25. Skor tersebut hanya mengukur cakupan pilihan. Tabel~\ref{tab:em-pool} menunjukkan bahwa 200 kesalahan EM masih akan tersisa bahkan dengan pilihan sempurna.
+
+Kami menyatukan teks yang sama setelah normalisasi. Setiap soal memiliki dua sampai tujuh pilihan dengan 77 fitur per pilihan, termasuk keyakinan pembaca, dukungan tiga \textit{seed}, kesepakatan peninjau, tipografi, irisan token dan bukti dari dua urutan. Untuk setiap pasangan dengan skor berbeda, kami melatih pohon \textit{gradient boosting} pada selisih fitur dalam kedua urutan. Bobotnya sebanding dengan selisih skor absolut dan dibagi jumlah pasangan yang tidak seri dalam soal itu. Kami memilih rentang dengan rata-rata peluang menang tertinggi terhadap lawan-lawannya. Model memakai 120 iterasi, laju belajar 0,055, maksimal sembilan daun dan tiga \textit{seed} (13, 42, 87).
+
+Skor turun ke 83,47. Regresi yang memprediksi skor tiap pilihan langsung mencapai 83,53 dan pemeringkat logistik mencapai 83,56. Membatasi penggantian pada rentang baru yang disepakati ketiganya memberi 84,20, tetapi hanya mengubah delapan jawaban. Tiga kecocokan eksak baru diimbangi hilangnya tiga kecocokan lama.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+No. & Sistem & EM & F1 & Skor & $\Delta$ skor [IK 95\%] \\
+\midrule
+23 & Pemilih dua rentang & 80,63 & 87,72 & 84,18 & acuan \\
+24 & Empat pembaca dan tinjauan & 80,28 & 87,54 & 83,91 & $-0{,}27$ [$-0{,}79$, $0{,}25$] \\
+25 & Pemilih dengan contoh serupa & 80,53 & 87,73 & 84,13 & $-0{,}04$ [$-0{,}51$, $0{,}42$] \\
+26 & Pemeringkat berpasangan & 79,68 & 87,25 & 83,47 & $-0{,}71$ [$-1{,}51$, $0{,}08$] \\
+\rowcolor{paperblue}27 & Koreksi EM utama & 80,83 & 87,81 & 84,32 & $+0{,}14$ [$-0{,}06$, $0{,}35$] \\
+27 & Tanpa model bantu & 80,88 & 87,79 & 84,33 & $+0{,}16$ [$-0{,}02$, $0{,}35$] \\
+27 & Tanpa batas selisih peluang & 80,68 & 87,66 & 84,17 & $-0{,}01$ [$-0{,}41$, $0{,}39$] \\
+\bottomrule
+\end{tabular*}
+\caption{Perbandingan dengan eksperimen 23 pada lima lipatan validasi yang sama. Setiap baris menguji alternatif terpisah. Baris berarsir adalah rancangan utama untuk koreksi EM. Tidak ada skor uji baru dari eksperimen 24--27.}
+\label{tab:followup}
+\end{table}
+
+\subsection{Mengoreksi batas tanpa mengubah keputusan kosong (27)}
+\label{sec:em-correction}
+Kami mengubah sasaran menjadi kecocokan eksak dengan salah satu alias sesudah normalisasi. Dari 3.457 usulan terisi, kami memperpendek atau memperpanjang satu sisi sebanyak satu atau dua kata. Kami memakai kemunculan literal pertama dan membatasi perluasan agar tidak melintasi pemisah kalimat. Setelah deduplikasi terdapat 21.539 rentang di seluruh validasi.
+
+\paragraph{Dua sumber bukti.}
+Model bantu belajar dari 4.415 kelompok contoh data latih setelah penyaringan tumpang tindih. Kami menggeser batas acuan pertama dan menandai rentang yang cocok dengan salah satu alias. Sebanyak 212 fitur menggambarkan kata di sekitar batas, kapitalisasi, tanda baca, angka dan kesamaan dengan pertanyaan. Model kedua menggabungkan fitur tersebut, peluang dari model bantu, dan 38 fitur bukti dari pembaca serta peninjau. Keduanya memakai \textit{gradient boosting} dengan 140 iterasi, laju belajar 0,065, maksimal sembilan daun, bobot total sama per soal, dan tiga \textit{seed}. Model kedua dilatih ulang dalam setiap lipatan.
+
+\paragraph{Kapan rentang diubah.}
+Jika eksperimen 23 mengosongkan jawaban, hasil tetap kosong. Jika terisi, kami hanya menerima kandidat yang memuat jawaban lama atau termuat di dalamnya sebagai urutan kata, dengan F1 antarrentang sekurang-kurangnya 0,5. Kami merata-ratakan peluang kecocokan eksak dari ketiga \textit{seed}. Kandidat terbaik menggantikan jawaban lama bila selisih peluangnya melebihi 0,20.
+
+\paragraph{Mengapa memangkas saja tidak cukup.}
+Pada salah satu soal validasi tentang waktu kelahiran, menghapus penanda perkiraan dan kata \textit{tahun} menghasilkan bentuk yang tepat. Pada soal lain yang menanyakan tahun pendirian universitas, acuan justru memuat tanggal lengkap. Menyisakan angka tahun menghilangkan kecocokan eksak. Sebaliknya, menambahkan kata \textit{sungai} pada nama geografis memperbaiki satu jawaban. Ketiga contoh memperlihatkan bahwa kecukupan informasi bagi pembaca dan kesamaan redaksi dengan anotasi dapat berbeda.
+
+\paragraph{Besarnya efek.}
+Enam jawaban diperpanjang dan lima dipendekkan. Tujuh menjadi tepat, tiga kehilangan kecocokan eksak, dan satu hanya berubah pada F1. EM naik 0,20 poin dengan interval 95\% $[-0{,}10,0{,}51]$. Skor gabungan naik 0,14 poin. Tanpa syarat selisih peluang, 55 jawaban berubah dengan 18 kecocokan baru dan 17 yang hilang. Tanpa model bantu, skor mencapai 84,33. Perbedaan kecil ini belum cukup untuk menyimpulkan bahwa model bantu diperlukan.
+
+Saat kami membatasi pilihan akhir ke rentang asli, seluruh prediksi utama tetap identik. Model masih melihat contoh perluasan dan pemangkasan selama pelatihan, sehingga pengaruh contoh tambahan pada pelatihan belum terpisah. Dengan hanya 11 perubahan dan interval yang mencakup nol, kami mempertahankan eksperimen 23 sebagai acuan uji. Eksperimen 27 memberikan indikasi bahwa membatasi perubahan lebih menjanjikan daripada mengganti semua jawaban dengan hasil pemeringkatan.

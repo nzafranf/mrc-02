@@ -2,16 +2,16 @@
 % analysis/results.md; every number below is copied from those files. Team: verify against the sources and rewrite
 % in your own words before submission (see the AI use declaration).
 
-\section{Fase Akhir: Dari \textit{Reader} ke Sistem Hibrida}
+\section{Perubahan sumber bacaan dan sistem hibrida}
 \label{sec:final}
-Setelah laporan antara, pengembangan berfokus pada \textit{test set} resmi ($1.935$ pertanyaan). Bagian ini menjelaskan protokol evaluasi baru (Subbab~\ref{sec:protocol}), komponen dan \textit{pipeline} sistem akhir (Subbab~\ref{sec:pipeline}), hasil validasi dan \textit{leaderboard} (Subbab~\ref{sec:final-results}), serta analisis error yang memandu setiap iterasi (Subbab~\ref{sec:final-errors}). Setiap eksperimen memiliki folder sendiri (\expdir{NN-*}) berisi kode, \texttt{PREREG.md}, hasil, dan \texttt{summary.md}.
+Setelah pelatihan pembaca, kami menguji pengaruh perubahan sumber paragraf pada kemampuan menjawab. Bagian ini merangkum rangkaian yang menghasilkan sistem \texttt{18\_route} dan percobaan pemangkasan pada eksperimen 19. Bagian~\ref{sec:review} membahas pengembangan berikutnya yang menggunakan pembaca dan cara peninjauan berbeda.
 
 \paragraph{Penomoran eksperimen.} Dua rangkaian eksperimen berjalan paralel di tim sehingga nomor \texttt{09}--\texttt{18} terpakai dua kali. Pada bagian ini, nomor \texttt{09}--\texttt{19} merujuk ke folder \texttt{09-plm-reader-nbest} hingga \texttt{19-span-refiner}, bukan ke eksperimen bernomor sama pada bagian-bagian sebelumnya (\texttt{09-plm-seed-consensus} hingga \texttt{18-xlmr-seeds}).
 
 \subsection{Protokol Evaluasi}
 \label{sec:protocol}
 
-\paragraph{Metrik.} Skor \textit{leaderboard} adalah rata-rata $\tfrac{1}{2}(\text{EM} + \text{F1})$ dengan normalisasi panitia (\texttt{data/\allowbreak raw/\allowbreak scoring\_\allowbreak script.py}); implementasi kami (\texttt{experiments/global/mrc/official\_metric.py}) diverifikasi identik dengan skrip tersebut. Untuk pertanyaan $i$ dengan prediksi $\hat{A}_i$ dan himpunan gold $\mathcal{G}_i$,
+\paragraph{Metrik.} Skor \textit{leaderboard} adalah rata-rata $\tfrac{1}{2}(\text{EM} + \text{F1})$ dengan normalisasi panitia (\path{scoring_script.py}); implementasi kami (\texttt{experiments/global/mrc/official\_metric.py}) diverifikasi identik dengan skrip tersebut. Untuk pertanyaan $i$ dengan prediksi $\hat{A}_i$ dan himpunan gold $\mathcal{G}_i$,
 \begin{equation}
   s_i = \tfrac{1}{2}\Big(\max_{A \in \mathcal{G}_i} \text{EM}(\hat{A}_i, A) + \max_{A \in \mathcal{G}_i} \text{F1}(\hat{A}_i, A)\Big),
   \qquad \text{skor} = \frac{100}{N}\sum_{i=1}^{N} s_i ,
@@ -22,9 +22,10 @@ dengan jawaban kosong bernilai benar hanya untuk pertanyaan \textit{unanswerable
 
 \paragraph{Uji signifikansi.} Selisih dua sistem $a$ dan $b$ diuji dengan \textit{paired bootstrap} \citep{berg2012empirical} yang di-\textit{resample} per paragraf ($10.000$ sampel), karena pertanyaan pada paragraf yang sama tidak saling bebas. Kami melaporkan selisih, interval kepercayaan $95\%$, dan $p$ dua sisi. Untuk operasi yang hanya mengubah sebagian jawaban, kami juga memakai uji tanda (\textit{exact sign test}) atas jumlah menang dan kalah.
 
-\paragraph{Pra-registrasi.} Sejak eksperimen \texttt{08}, hipotesis, varian, aturan seleksi, dan aturan \textit{submission} ditulis di \texttt{PREREG.md} sebelum hasil apa pun dihitung. Aturan \textit{submission} berbentuk ``kirim hanya jika ekspektasi utama terpenuhi pada \texttt{val\_report}''. Hasil yang gagal tetap dilaporkan (Subbab~\ref{sec:negative}).
+\paragraph{Pra-registrasi.} Dalam rangkaian ini, sejak eksperimen \texttt{08}, hipotesis, varian, aturan seleksi, dan aturan \textit{submission} ditulis di \texttt{PREREG.md} sebelum hasil apa pun dihitung. Aturan \textit{submission} berbentuk ``kirim hanya jika ekspektasi utama terpenuhi pada \texttt{val\_report}''. Hasil yang gagal tetap dilaporkan (Subbab~\ref{sec:negative}).
 
-\paragraph{Membaca skor \textit{test}.} Skor \textit{leaderboard} mencakup seluruh $1.935$ pertanyaan tanpa bagian privat. Jika dua \textit{submission} berbeda jawaban pada $k$ pertanyaan, \textit{standard error} selisih skornya paling besar $100\sqrt{k}/1.935$ poin (karena $s_i \in [0,1]$). Kami memakai batas ini untuk menilai apakah selisih skor \textit{test} melampaui \textit{noise}.
+\paragraph{Membaca skor uji.}
+Skor uji mencakup 1.935 soal. Ketika dua sistem berbeda pada $k$ soal, kami mencantumkan $100\sqrt{k}/1.935$ sebagai skala pembanding deskriptif dengan asumsi selisih skor per soal saling bebas dan berada dalam $[-1,1]$. Pertanyaan yang berbagi paragraf dapat berkorelasi. Karena itu angka ini tidak menggantikan interval berpasangan per paragraf atau uji signifikansi.
 
 \paragraph{Segmentasi sumber paragraf.} Data latih dan validasi berasal dari IDK-MRC \citep{putri2022idk}. Sekitar setengah \textit{test set} adalah paragraf baru yang ditulis mahasiswa (tugas individu). Fungsi segmen
 \begin{equation}
@@ -40,7 +41,7 @@ dengan $\text{key}(\cdot)$ kunci huruf/angka dari paragraf dan $\text{sh}_8$ him
 
 \paragraph{Dekontaminasi dan larangan data.} (1)~Gold \textit{test} tidak pernah dipakai, termasuk instans tugas individu milik anggota tim maupun kelompok lain, karena instans tersebut adalah gold \textit{test}. (2)~Data IDK-MRC publik hanya dipakai setelah dekontaminasi terhadap validasi dan \textit{test}; setelah dekontaminasi tidak ada data tambahan yang tersisa, sehingga tidak ada data IDK-MRC eksternal yang dipakai untuk pelatihan. (3)~Tidak ada \textit{checkpoint} yang telah di-\textit{fine-tune} pada IDK-MRC atau TyDiQA-ID. (4)~Segmentasi memakai teks paragraf saja. (5)~Data latih \textit{span refiner} (\texttt{19}) hanya berasal dari data latih resmi.
 
-\subsection{Komponen dan \textit{Pipeline} Sistem Akhir}
+\subsection{Komponen sistem berbasis segmen}
 \label{sec:pipeline}
 
 \subsubsection{\textit{Reader}: XLM-R-large dengan \textit{n-best} (\texttt{08}, \texttt{09})}
@@ -120,8 +121,8 @@ Untuk pertanyaan \texttt{idk}, misalkan $r$ jawaban \textit{reader} dan $g = S(\
 \end{equation}
 dengan fitur $\phi$: \textit{one-hot} tipe pertanyaan, $p(a^{*})$, $p_\emptyset$, indikator $r$ dan $g$ kosong, $\log(1 + |r|)$, $\log(1 + |g|)$ dalam kata, dan F1$(r, g)$. Model dilatih hanya pada pertanyaan dengan $g \ne r$ (\texttt{class\_weight=balanced}), dan $g$ dipilih jika probabilitasnya $> 0{,}5$. Koefisien terbesar: $p_\emptyset$ ($-1{,}60$), $p(a^{*})$ ($-0{,}73$), tipe \textit{who} ($+0{,}72$), dan tipe \textit{where} ($-0{,}67$). Artinya, LLM dipakai ketika \textit{reader} tidak yakin.
 
-\subsubsection{Sistem akhir (\textit{submission} \#4)}
-Algoritma~1 merangkum \textit{pipeline} akhir. Sistem ini termasuk arsitektur \textit{pipeline} karena menggabungkan modul yang dikembangkan terpisah: segmentasi, \textit{reader} PLM, LLM, \textit{grounding}, pemangkasan, dan \textit{router} logistik.
+\subsubsection{Penggabungan komponen pada \texttt{18\_route}}
+Algoritma~1 merangkum sistem keempat dalam rangkaian ini. Sistem ini termasuk arsitektur \textit{pipeline} karena menggabungkan modul yang dikembangkan terpisah: segmentasi, \textit{reader} PLM, LLM, \textit{grounding}, pemangkasan, dan \textit{router} logistik.
 
 \begin{center}
   \small
@@ -140,14 +141,15 @@ Algoritma~1 merangkum \textit{pipeline} akhir. Sistem ini termasuk arsitektur \t
 \subsection{Hasil}
 \label{sec:final-results}
 
-\paragraph{Riwayat \textit{submission}.} Tabel~\ref{tab:submissions} memuat seluruh \textit{submission} ke \textit{leaderboard}. Setiap \textit{submission} mengubah satu komponen dan dibangun hanya jika aturan pra-registrasinya terpenuhi.
+\paragraph{Perubahan menurut sumber bacaan.}
+Tabel~\ref{tab:submissions} membandingkan empat sistem pertama yang diuji tim. Urutan ini membantu memisahkan pengaruh penggantian penjawab pada segmen baru, pemangkasan, dan pemilihan jawaban pada segmen IDK-MRC. Hasil sistem berikutnya dijelaskan pada Bagian~\ref{sec:deployed}.
 
 \begin{table}[t]
   \centering
   \small
   \begin{tabular}{clp{5.6cm}rrrr}
     \toprule
-    \# & Nama & Sistem & Skor & EM & F1 & $\Delta$ / batas \\
+    \# & Nama & Sistem & Skor & EM & F1 & $\Delta$ / skala \\
     \midrule
     1 & \texttt{11\_ens\_seg} & \textit{reader} ENS+seg & 57,04 & 52,71 & 61,36 & \\
     2 & \texttt{12\_router} & \#1 + LLM pada 1.097 soal \texttt{new} & 81,32 & 76,49 & 86,15 & $+24{,}28$ / $1{,}37$ \\
@@ -155,15 +157,15 @@ Algoritma~1 merangkum \textit{pipeline} akhir. Sistem ini termasuk arsitektur \t
     4 & \texttt{18\_route} & \#3 + \textit{router} A pada segmen \texttt{idk} & \textbf{82,17} & \textbf{77,16} & \textbf{87,18} & $+0{,}62$ / $0{,}51$ \\
     \bottomrule
   \end{tabular}
-  \caption{Riwayat \textit{submission} pada \textit{test set} ($1.935$ soal). $\Delta$: selisih terhadap \textit{submission} sebelumnya; batas: $100\sqrt{k}/1.935$ dengan $k$ jumlah jawaban yang berubah.}
+  \caption{Empat sistem awal pada data uji ($1.935$ soal). $\Delta$: selisih terhadap \textit{submission} sebelumnya; skala pembanding: $100\sqrt{k}/1.935$ dengan $k$ jumlah jawaban yang berubah.}
   \label{tab:submissions}
 \end{table}
 
 \paragraph{\#1 ke \#2: segmen \texttt{new} adalah masalah utama.} \#1 hanya $57{,}04$, sekitar $10$ poin di bawah perkiraan internal. Karena \#1 dan \#2 identik pada $838$ soal \texttt{idk}, seluruh kenaikan $+24{,}28$ berada di segmen \texttt{new}, yaitu sekitar $+42{,}8$ poin pada segmen tersebut. Jika segmen \texttt{idk} bernilai seperti pada \texttt{val\_report} ($78$--$83$), \textit{reader} hanya meraih sekitar $37$--$41$ pada soal mahasiswa (pada \textit{shift-dev}: $55{,}8$). \textit{Shift-dev} melebih-lebihkan \textit{reader} dan meremehkan LLM pada soal mahasiswa.
 
-\paragraph{\#2 ke \#3: perbaikan batas yang tidak menyeberang.} Pada validasi, $S$ memberi $+6{,}94$, tetapi di \textit{test} hanya mengubah $56$ jawaban dan menaikkan skor $+0{,}23$ (di bawah batas $0{,}39$). Penyebabnya: \textit{containment snap} membutuhkan \textit{reader} yang yakin, sedangkan pada paragraf mahasiswa probabilitas median \textit{span} yang termuat hanya $0{,}001$. Kenaikan per jawaban yang berubah juga hanya sekitar $0{,}08$ (validasi: $0{,}32$--$0{,}56$).
+\paragraph{\#2 ke \#3: perbaikan batas yang tidak menyeberang.} Pada validasi, $S$ memberi $+6{,}94$, tetapi di \textit{test} hanya mengubah $56$ jawaban dan menaikkan skor $+0{,}23$ (di bawah skala pembanding $0{,}39$). Penyebabnya: \textit{containment snap} membutuhkan \textit{reader} yang yakin, sedangkan pada paragraf mahasiswa probabilitas median \textit{span} yang termuat hanya $0{,}001$. Kenaikan per jawaban yang berubah juga hanya sekitar $0{,}08$ (validasi: $0{,}32$--$0{,}56$).
 
-\paragraph{\#3 ke \#4: estimasi validasi menyeberang.} \textit{Router} A mengubah $99$ jawaban ($51$ jawaban diganti, $41$ dari kosong menjadi jawaban, $7$ dari jawaban menjadi kosong) dan menaikkan skor $+0{,}62$, di atas batas $0{,}51$. Pada segmen \texttt{idk} ini setara dengan $+0{,}62 \times 1.935 / 838 = +1{,}43$, dekat dengan perkiraan \texttt{val\_report} $+1{,}66$ [$0{,}16$; $3{,}18$]. Ini sesuai harapan karena segmen \texttt{idk} berasal dari sumber yang sama dengan validasi, sedangkan estimasi \texttt{17} untuk segmen mahasiswa tidak menyeberang.
+\paragraph{\#3 ke \#4: estimasi validasi menyeberang.} \textit{Router} A mengubah $99$ jawaban ($51$ jawaban diganti, $41$ dari kosong menjadi jawaban, $7$ dari jawaban menjadi kosong) dan menaikkan skor $+0{,}62$, di atas skala pembanding $0{,}51$. Pada segmen \texttt{idk} ini setara dengan $+0{,}62 \times 1.935 / 838 = +1{,}43$, dekat dengan perkiraan \texttt{val\_report} $+1{,}66$ [$0{,}16$; $3{,}18$]. Ini sesuai harapan karena segmen \texttt{idk} berasal dari sumber yang sama dengan validasi, sedangkan estimasi \texttt{17} untuk segmen mahasiswa tidak menyeberang.
 
 \begin{table}[t]
   \centering
@@ -242,17 +244,18 @@ Algoritma~1 merangkum \textit{pipeline} akhir. Sistem ini termasuk arsitektur \t
   \label{tab:convention}
 \end{table}
 
-\paragraph{Batas yang tidak dapat dipelajari (\texttt{19}).} Pada soal tempat \textit{span refiner} dan $S$ berbeda, \textit{refiner} umumnya mengembalikan artikel atau kata inti yang dibuang $S$. Gold sendiri tidak konsisten pada pola yang persis sama: ``\textit{seorang} imam misionaris \ldots'' mempertahankan artikel, sedangkan ``bidang yang meneliti peran logam dalam biologi'' membuang ``suatu''; ``\textit{gereja-gereja} Afrika-Amerika'' mempertahankan kata inti, sedangkan ``Trisuci Waisak'' membuang ``Hari Raya''. Model yang dilatih pada IDK-MRC mempelajari konvensi rata-rata dan menjadi berhati-hati ($\theta = 0{,}9$ terpilih), karena kasus individualnya tidak dapat diprediksi dari teks. Jadi, sisa \textit{partial match} setelah $S$ sebagian besar merupakan variasi anotasi, bukan kesalahan batas yang sistematis. Temuan ini konsisten dengan pemeriksaan label pada laporan antara ($11{,}7\%$ sampel latih dengan isu anotasi definitif).
+\paragraph{Variasi batas acuan (\texttt{19}).} Pada soal tempat \textit{span refiner} dan $S$ berbeda, \textit{refiner} umumnya mengembalikan artikel atau kata inti yang dibuang $S$. Gold sendiri tidak konsisten pada pola yang persis sama: ``\textit{seorang} imam misionaris \ldots'' mempertahankan artikel, sedangkan ``bidang yang meneliti peran logam dalam biologi'' membuang ``suatu''; ``\textit{gereja-gereja} Afrika-Amerika'' mempertahankan kata inti, sedangkan ``Trisuci Waisak'' membuang ``Hari Raya''. Model yang dilatih pada IDK-MRC mempelajari konvensi rata-rata dan menjadi berhati-hati ($\theta = 0{,}9$ terpilih), ketika pola serupa memiliki batas acuan yang berbeda. Hasil ini menunjukkan bahwa variasi anotasi dapat menjelaskan sebagian kecocokan parsial yang tersisa. Temuan ini konsisten dengan pemeriksaan label pada laporan antara ($11{,}7\%$ sampel latih dengan isu anotasi definitif).
 
 \paragraph{Soal mahasiswa.} Hanya $96$ soal validasi berasal dari populasi yang sama dengan segmen \texttt{new} \textit{test}. Pada soal-soal tersebut, dari $67$ soal yang dijawab Gemma, $35$ eksak dan $29$ \textit{partial}; pada $24$ dari $29$ jawaban lebih panjang dari gold, dan pada $26$ gold termuat di dalam jawaban. Gold mahasiswa cenderung berupa inti minimal (``Yasser Arafat'' untuk ``Alm.\ Yasser Arafat'', ``1905'' untuk ``tahun 1905'', ``2,717,300 km persegi'' untuk ``2,717,300 km persegi, 1,049,200 mil persegi''). Pemangkasan sempurna pada $26$ soal itu bernilai $+18{,}6$ poin pada segmen tersebut, tetapi tanpa gold mahasiswa yang cukup dan dengan \textit{reader} yang tidak yakin pada paragraf baru, hanya sebagian kecil yang dapat kami ambil (\#3).
 
-\paragraph{Kebutuhan model (ketentuan proyek 2.3).} \textit{Pipeline} klasik dengan \textit{feature engineering} (\texttt{02}, \textit{pipeline}, ML tradisional); BiDAF-lite (\texttt{03}, \textit{end-to-end}, \textit{neural network}); \textit{reader} PLM IndoBERT/XLM-R (\texttt{04}, \texttt{08}, \texttt{09}, \textit{end-to-end}, PLM); LLM \textit{few-shot} (\texttt{07}, \textit{end-to-end}, LLM); dan sistem hibrida akhir (\texttt{11}--\texttt{18}, \textit{pipeline}, PLM + LLM). \todo{Tim: pastikan prediksi \textit{test} dari minimal tiga model ini dilampirkan pada \textit{final submission}.}
+\paragraph{Cakupan arsitektur.}
+Sistem klasik menggunakan fitur dan beberapa tahap pemrosesan. BiDAF dan pembaca pralatih mempelajari ekstraksi secara langsung dari pasangan pertanyaan dan bacaan. Sistem hibrida menggabungkan komponen yang dilatih terpisah. Perbedaan ini memungkinkan kami menguji kontribusi representasi, keputusan menjawab, dan penempatan batas secara bertahap.
 
 \subsection{Keterbatasan}
 \begin{itemize}
-  \item \texttt{val\_report} dipakai oleh \texttt{13}, \texttt{16}, \texttt{17}, \texttt{18}, dan \texttt{19}. Setiap sistem belum pernah dilihat pada paruh tersebut, tetapi pemakaian berulang menaikkan peluang bahwa salah satu keberhasilan adalah kebetulan. Skor \textit{test} \#4 ($+1{,}43$ pada segmen \texttt{idk} vs $+1{,}66$ di validasi) memberi konfirmasi independen untuk \texttt{18}.
+  \item Eksperimen 13, 16, 17, 18, dan 19 memakai \texttt{val\_report} yang sama. Penggunaan berulang meningkatkan peluang menemukan perbaikan secara kebetulan. Kenaikan pada data uji untuk eksperimen 18 searah dengan hasil validasi. Tanpa kunci uji kami belum dapat mengukur ketidakpastian selisih tersebut per paragraf.
   \item \textit{Shift-dev} ditulis oleh LLM dan diverifikasi oleh LLM; set ini meremehkan kesulitan soal mahasiswa bagi \textit{reader}.
   \item Hanya $96$ soal validasi berasal dari populasi mahasiswa, dan gold-nya berisik.
-  \item LLM dijalankan melalui API gratis (kuota harian, galat HTTP 503); hasil bergantung pada versi model penyedia.
-  \item Gold \textit{test} akan dirilis setelah \textit{leaderboard} ditutup. \todo{Tim: tambahkan analisis per segmen dan per tipe pada gold \textit{test} setelah dirilis (23--24 Desember).}
+  \item Gemma pada rangkaian ini dijalankan melalui API gratis (kuota harian, galat HTTP 503); hasil bergantung pada versi model penyedia.
+  \item Saat laporan ini disusun, kunci data uji belum tersedia. Analisis kesalahan per pertanyaan menggunakan data validasi dan data sintetis.
 \end{itemize}
