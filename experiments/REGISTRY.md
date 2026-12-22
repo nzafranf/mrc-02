@@ -7,7 +7,6 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 27 | Aldo / aldo/27-em-boundaries | Correct nonempty spans with an exact-match classifier, new local expansions and trims, frozen abstentions from 23 | 2,003 validation questions, five passage folds, seeds 13/42/87, CPU | pbm-mrc-aldo-boundary27, registry only | reserved 2026-12-22 13:56 | Private Kaggle training and EM comparison |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -44,6 +43,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [24](24-boundary-loss/summary.md) | Aldo | XLM-R-large seed 42 with joint span loss, private Kaggle boundary24 v1 complete 22 Dec | Validation on 2,003 questions. Single 81.06 vs 81.28, four readers 81.92 vs 81.89, review selector 83.91. Keep 23 at 84.18. No test inference |
 | [25](25-retrieved-examples/summary.md) | Aldo | Gemma 31B with retrieved course training examples. Private Kaggle retrieval25 v1 completed 22 Dec | Grouped validation on 2,003 questions. Standalone 77.62, selector 84.13 vs 84.18 for 23. Keep 23. No test inference |
 | [26](26-candidate-reranker/summary.md) | Aldo | Multi-candidate ranking on private Kaggle rerank26 v1, complete 22 Dec | Grouped validation on 2,003 questions. Pairwise boosting EM 79.68, score 83.47. Conservative edits at best tie 23 on EM (80.63). No test inference |
+| [27](27-em-boundaries/summary.md) | Aldo | Exact match boundary correction, private Kaggle boundary27 v1 completed 22 Dec | Validation EM 80.83 vs 80.63 for 23. Score 84.32 (+0.14, interval includes zero). Eleven edits, all from existing candidates. No test inference |
 
 ### Second series using numbers 09–19
 
