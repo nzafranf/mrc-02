@@ -75,7 +75,7 @@ k=aldofhrzy/pbm-mrc-aldo-rerank26
 
 The original launch uses `kaggle datasets create --keep-tabular -p "$d/build/data"`
 and `kaggle kernels push -p "$d/build/kernel"`. Reuse the existing run for
-analysis. Once the job completes, run the following checks locally.
+analysis. Run the following checks locally.
 
 ~~~sh
 kaggle kernels status "$k/1"
@@ -87,9 +87,7 @@ kaggle kernels output "$k/1" -p "$d/out/v1" --file-pattern '.*\.json$' -q
 "$p" -B ../scoring_script.py data/processed/official_val.jsonl "$d/out/v1/pair_validation.csv"
 ~~~
 
-The last two commands format and score a local validation CSV. Model
-scores and raw predictions are kept in the ignored output directory
-pending verification.
+The last two commands format and score a local validation CSV. Raw predictions remain in the ignored output directory.
 
 ## Results and exact match analysis
 

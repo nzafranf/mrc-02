@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 27 | Aldo / aldo/27-em-boundaries | Correct nonempty spans with an exact-match classifier, new local expansions and trims, frozen abstentions from 23 | 2,003 validation questions, five passage folds, seeds 13/42/87, CPU | pbm-mrc-aldo-boundary27, registry only | reserved 2026-12-22 13:56 | Private Kaggle training and EM comparison |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
