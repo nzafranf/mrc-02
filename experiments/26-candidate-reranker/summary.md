@@ -90,3 +90,53 @@ kaggle kernels output "$k/1" -p "$d/out/v1" --file-pattern '.*\.json$' -q
 The last two commands format and score a local validation CSV. Model
 scores and raw predictions are kept in the ignored output directory
 pending verification.
+
+## Results and exact match analysis
+
+[Private Kaggle version 1](https://www.kaggle.com/code/aldofhrzy/pbm-mrc-aldo-rerank26)
+finished on 22 December. It scored all 2,003 held-out questions across
+968 passage groups with scikit-learn 1.6.1 and NumPy 2.1.3. The
+standalone organizer script reproduced all three models and all four
+exploratory edits below. The primary change in mean score was −0.71
+points, paired 95% interval [−1.54, +0.07]. Two folds improved.
+Across seeds the pairwise model averaged 83.42 ± 0.12 and the direct
+regressor 83.53 ± 0.05, using sample standard deviation. See
+[scores.json](scores.json) for the individual seeds.
+
+| Five-fold policy | EM | Token F1 | Mean |
+|---|---:|---:|---:|
+| Experiment 23 | 80.63 | 87.72 | 84.18 |
+| Pairwise boosting | 79.68 | 87.25 | 83.47 |
+| Direct utility regression | 79.83 | 87.24 | 83.53 |
+| Pairwise logistic regression | 80.03 | 87.09 | 83.56 |
+| Majority boundary edit | 80.23 | 87.78 | 84.00 |
+| Unanimous boundary edit | 80.58 | 87.78 | 84.18 |
+| Majority, new option only | 80.53 | 87.83 | 84.18 |
+| Unanimous, new option only | 80.63 | 87.76 | 84.20 |
+
+The last four rows were specified after seeing the initial results.
+They preserve experiment 23's blank decisions, changing a nonempty
+answer only if either normalized span contains the other as a contiguous
+word sequence. Majority requires two of three ranking methods to agree.
+Unanimity requires all three. A new option must differ from both original
+finalists. The last rule changed eight answers, gaining three exact
+matches and losing three. Its mean delta was +0.02 points, paired 95%
+interval [−0.17, +0.23]. Keep 23 for exact match.
+
+Of the 388 misses by 23, 103 answers were too long and 96 too short.
+An exact alternative was already present for 45 and 49 respectively.
+Another 38 had partial overlap, 70 had no overlap, 44 were false blanks
+and 37 should have been blank. Any alias matching after organizer
+normalization counts as correct. When several aliases permit different
+error categories, check overlong before short. Across all errors, 188
+could be corrected by perfect selection among the candidates, leaving
+200 that require new answers. This diagnostic uses reference labels.
+A useful next comparison would score exact matches directly and consider
+both contractions and expansions. The scorer already normalizes case and
+punctuation.
+
+Reproduce the [exploratory analysis](em.json) after the commands above
+with `"$p" -B "$d/em26.py"`. Compare the resulting files in out/v1 with
+the tracked JSON. Run the same validation CSV checks for utility, linear,
+majority, unanimous, new_option and new_unanimous. No test inference or
+competition submission was performed for this analysis.

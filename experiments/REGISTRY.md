@@ -7,7 +7,6 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
-| 26 | Aldo / aldo/26-candidate-reranker | Rank all grounded candidates from 18–25 plus abstention with grouped gradient boosting | Frozen proposals, seeds 13/42/87, five passage folds on 2,003 validation questions | pbm-mrc-aldo-rerank26, registry only | running v1 2026-12-22 13:11 | Await user notification, then verify held-out scores against 23 |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -43,6 +42,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 | [23 inference](23-evidence-review/summary.md#private-inference) | Aldo | Private Kaggle final23-run v1 completed 22 Dec | ZIP verified locally on 1,935 IDs. No competition submission |
 | [24](24-boundary-loss/summary.md) | Aldo | XLM-R-large seed 42 with joint span loss, private Kaggle boundary24 v1 complete 22 Dec | Validation on 2,003 questions. Single 81.06 vs 81.28, four readers 81.92 vs 81.89, review selector 83.91. Keep 23 at 84.18. No test inference |
 | [25](25-retrieved-examples/summary.md) | Aldo | Gemma 31B with retrieved course training examples. Private Kaggle retrieval25 v1 completed 22 Dec | Grouped validation on 2,003 questions. Standalone 77.62, selector 84.13 vs 84.18 for 23. Keep 23. No test inference |
+| [26](26-candidate-reranker/summary.md) | Aldo | Multi-candidate ranking on private Kaggle rerank26 v1, complete 22 Dec | Grouped validation on 2,003 questions. Pairwise boosting EM 79.68, score 83.47. Conservative edits at best tie 23 on EM (80.63). No test inference |
 
 ### Second series using numbers 09–19
 

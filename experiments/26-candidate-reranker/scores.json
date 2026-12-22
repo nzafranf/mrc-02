@@ -1,0 +1,144 @@
+{
+  "previous": {
+    "exact_match": 80.6291,
+    "token_f1": 87.7241,
+    "score": 84.1766
+  },
+  "pair": {
+    "exact_match": 79.6805,
+    "token_f1": 87.2535,
+    "score": 83.467,
+    "delta": -0.7096,
+    "ci95": [
+      -1.5405,
+      0.0673
+    ],
+    "improved": 47,
+    "worse": 64,
+    "changed": 122,
+    "blank": 746,
+    "seed_mean": 83.4156,
+    "seed_std": 0.1161
+  },
+  "utility": {
+    "exact_match": 79.8303,
+    "token_f1": 87.236,
+    "score": 83.5331,
+    "delta": -0.6434,
+    "ci95": [
+      -1.4741,
+      0.2043
+    ],
+    "improved": 50,
+    "worse": 63,
+    "changed": 122,
+    "blank": 751,
+    "seed_mean": 83.5308,
+    "seed_std": 0.0542
+  },
+  "linear": {
+    "exact_match": 80.03,
+    "token_f1": 87.0876,
+    "score": 83.5588,
+    "delta": -0.6178,
+    "ci95": [
+      -1.4487,
+      0.1886
+    ],
+    "improved": 50,
+    "worse": 68,
+    "changed": 132,
+    "blank": 744
+  },
+  "pair13": {
+    "exact_match": 79.5806,
+    "token_f1": 87.0967,
+    "score": 83.3387,
+    "delta": -0.8379,
+    "ci95": [
+      -1.656,
+      -0.0642
+    ],
+    "improved": 45,
+    "worse": 66,
+    "changed": 122,
+    "blank": 748
+  },
+  "pair42": {
+    "exact_match": 79.6306,
+    "token_f1": 87.0875,
+    "score": 83.359,
+    "delta": -0.8176,
+    "ci95": [
+      -1.6262,
+      -0.0551
+    ],
+    "improved": 45,
+    "worse": 65,
+    "changed": 120,
+    "blank": 745
+  },
+  "pair87": {
+    "exact_match": 79.7803,
+    "token_f1": 87.3178,
+    "score": 83.5491,
+    "delta": -0.6275,
+    "ci95": [
+      -1.4764,
+      0.1981
+    ],
+    "improved": 49,
+    "worse": 65,
+    "changed": 125,
+    "blank": 747
+  },
+  "utility13": {
+    "exact_match": 79.8303,
+    "token_f1": 87.1895,
+    "score": 83.5099,
+    "delta": -0.6667,
+    "ci95": [
+      -1.5183,
+      0.1901
+    ],
+    "improved": 50,
+    "worse": 63,
+    "changed": 122,
+    "blank": 750
+  },
+  "utility42": {
+    "exact_match": 79.7304,
+    "token_f1": 87.25,
+    "score": 83.4902,
+    "delta": -0.6864,
+    "ci95": [
+      -1.53,
+      0.1617
+    ],
+    "improved": 49,
+    "worse": 62,
+    "changed": 122,
+    "blank": 752
+  },
+  "utility87": {
+    "exact_match": 79.8802,
+    "token_f1": 87.3045,
+    "score": 83.5924,
+    "delta": -0.5842,
+    "ci95": [
+      -1.4411,
+      0.2586
+    ],
+    "improved": 51,
+    "worse": 62,
+    "changed": 122,
+    "blank": 753
+  },
+  "primary_delta_by_fold": [
+    -0.2925,
+    -1.9688,
+    0.1978,
+    0.2334,
+    -1.718
+  ]
+}
