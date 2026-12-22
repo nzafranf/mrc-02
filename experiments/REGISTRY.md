@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 28 | Aldo, `aldo/28-gemma-qlora` | Can NF4 QLoRA on Gemma 3 4B IT (unsloth bf46152) improve exact span copying and abstention over the same frozen model? | 8,042 training questions, 1 epoch, seed 42, greedy extraction on 2,003 official validation questions | `aldofhrzy/pbm-mrc-aldo-qlora28`, experiments/28-gemma-qlora, report/latex | reserved, 22 Dec 14:33 WIB | Verify validation without labels on private Kaggle, compare with 23 locally |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
