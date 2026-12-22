@@ -7,6 +7,7 @@
 
 | ID / variant | Owner / branch | Question and change from prior work | Split, schedule and seeds | Kernel / shared files | State / updated WIB | Next action |
 |---|---|---|---|---|---|---|
+| 25 | Aldo / aldo/25-retrieved-examples | Independent Gemma 31B extraction with question-specific demonstrations retrieved from course train. Compare with 23 | Frozen Q4, seed 42, 2,003 official validation questions, five passage folds | pbm-mrc-aldo-retrieval25, registry only | reserved 2026-12-22 09:04 | Private Kaggle inference and grounded comparison |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
