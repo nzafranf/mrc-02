@@ -114,7 +114,7 @@ Dataset latih awal memuat $8.042$ pertanyaan pada $3.271$ paragraf konteks yang 
 
 Pada gabungan \textit{train} dan \textit{dev}, panjang konteks rata-rata $82{,}6$ kata (median $71$, maksimum $2.798$), panjang pertanyaan rata-rata $5{,}6$ kata, dan panjang jawaban rata-rata $5{,}2$ kata (median $3$ kata; $23{,}5\%$ satu kata dan $36{,}0\%$ terdiri atas $2$--$3$ kata). Jawaban memiliki bias posisi awal yang kuat: $51{,}8\%$ dimulai pada kuartil pertama (Q1) konteks, $23{,}1\%$ pada Q2, $14{,}5\%$ pada Q3, dan hanya $10{,}5\%$ pada Q4. Berdasarkan tipe jawaban, distribusi didominasi oleh frasa huruf kecil ($30{,}8\%$), frasa kapital non-orang ($24{,}4\%$), tanggal/tahun ($17{,}9\%$), nama orang ($16{,}7\%$), dan angka ($10{,}3\%$).
 
-Audit \textit{data leakage} dengan pencocokan eksak dan \textit{cosine similarity} TF-IDF 5-gram karakter menunjukkan bahwa \textit{dev} terhadap \textit{train} sepenuhnya bersih ($0$ duplikat maupun \textit{near-duplicate} konteks dengan $\cos > 0{,}6$). Pada \textit{itest}, ditemukan $2$ dari $347$ konteks yang merupakan \textit{near-duplicate} dari \textit{train}/\textit{dev} karena perbedaan tanda kutip awal; keduanya dikecualikan pada evaluasi \textit{itest}. Untuk \textit{official validation}, audit memastikan tidak ada tumpang tindih konteks dengan \textit{train}/\textit{dev}/\textit{itest} (kemiripan 5-gram karakter maksimum $0{,}59$), dengan hanya $10$ pertanyaan generik yang berulang pada paragraf berbeda. Analisis fertilitas tokenizer pada $2.924$ konteks unik menunjukkan bahwa \texttt{indobert-base-p1} memerlukan rata-rata $1{,}46$ token per kata ($0{,}8\%$ konteks $>384$ token), \texttt{xlm-roberta-base} $1{,}58$ token per kata ($1{,}2\%$ $>384$), dan \texttt{Qwen2.5} $2{,}52$ token per kata ($4{,}6\%$ $>384$). Pemeriksaan kualitas label pada $60$ sampel acak \textit{train} \textit{answerable} juga menemukan $7$ kasus ($11{,}7\%$) dengan isu anotasi definitif (kesalahan batas, inkonsistensi satuan, atau jawaban ambigu), yang menjadi batas atas alami bagi capaian EM.
+Audit \textit{data leakage} dengan pencocokan eksak dan \textit{cosine similarity} TF-IDF 5-gram karakter menunjukkan bahwa \textit{dev} terhadap \textit{train} sepenuhnya bersih ($0$ duplikat maupun \textit{near-duplicate} konteks dengan $\cos > 0{,}6$). Pada \textit{itest}, ditemukan $2$ dari $347$ konteks yang merupakan \textit{near-duplicate} dari \textit{train}/\textit{dev} karena perbedaan tanda kutip awal; keduanya dikecualikan pada evaluasi \textit{itest}. Untuk \textit{official validation}, audit memastikan tidak ada tumpang tindih konteks dengan \textit{train}/\textit{dev}/\textit{itest} (kemiripan 5-gram karakter maksimum $0{,}59$), dengan hanya $10$ pertanyaan generik yang berulang pada paragraf berbeda. (Detail pada Lampiran~\ref{app:leakage}.) Analisis fertilitas tokenizer pada $2.924$ konteks unik menunjukkan bahwa \texttt{indobert-base-p1} memerlukan rata-rata $1{,}46$ token per kata ($0{,}8\%$ konteks $>384$ token, \textit{maximum input length} encoder model kami), \texttt{xlm-roberta-base} $1{,}58$ token per kata ($1{,}2\%$ $>384$), dan \texttt{Qwen2.5} $2{,}52$ token per kata ($4{,}6\%$ $>384$).
 
 \begin{figure}[t]
   \centering
@@ -124,7 +124,7 @@ Audit \textit{data leakage} dengan pencocokan eksak dan \textit{cosine similarit
 \end{figure}
 
 \paragraph{Artefak dataset dan struktur pertanyaan berpasangan.}
-Dari $1.631$ konteks dengan tepat dua pertanyaan pada \textit{train}+\textit{dev}, sebanyak $97{,}6\%$ ($1.592$ konteks) memiliki tepat satu pertanyaan \textit{answerable} dan satu pertanyaan \textit{unanswerable}. Pemeriksaan manual terhadap $40$ pasangan menunjukkan bahwa pertanyaan \textit{unanswerable} merupakan suntingan minimal dari kembarannya (penggantian entitas $11/40$, perubahan verba/atribut $9/40$, penambahan pewatas $6/40$, antonim $6/40$, fakta tidak ada $4/40$, salah eja nama $3/40$, dan negasi $1/40$), sehingga tumpang tindih leksikal terhadap konteks hampir identik ($0{,}47$ vs $0{,}50$). Lebih jauh, uji \textit{artifact probe} menggunakan regresi logistik TF-IDF pada teks pertanyaan saja (tanpa membaca konteks) mencapai akurasi $80{,}6\%$ dan AUC $0{,}901$ pada \textit{dev} (bandingkan dengan konteks saja: akurasi $53{,}8\%$, AUC $0{,}511$). Petunjuk tipografi semata menghasilkan akurasi $74{,}6\%$ (AUC $0{,}797$): pertanyaan yang diakhiri spasi sebelum tanda tanya (\texttt{" ?"}, $17{,}7\%$ data) hanya $2{,}6\%$ yang \textit{unanswerable} dibanding $53{,}1\%$ jika tidak ada, dan pertanyaan berawalan huruf kecil ($16{,}0\%$) hanya $11{,}5\%$ \textit{unanswerable} dibanding $50{,}4\%$. Temuan ini menjadi kontrol negatif penting agar skor akurasi \textit{NoAns} ditafsirkan secara kritis.
+Dari $1.631$ konteks dengan tepat dua pertanyaan pada \textit{train}+\textit{dev}, sebanyak $97{,}6\%$ ($1.592$ konteks) memiliki tepat satu pertanyaan \textit{answerable} dan satu pertanyaan \textit{unanswerable}. Pertanyaan \textit{unanswerable} umumnya merupakan suntingan kecil dari kembarannya (misalnya entitas, tanggal, atau relasi diganti). Proporsi kata dalam pertanyaan yang muncul pada konteks sebesar $0{,}50$ dan $0{,}47$ untuk pertanyaan \textit{answerable} dan \textit{unanswerable} berturut-turut, menunjukkan indikator ini kurang cukup untuk memisahkan kedua jenis pertanyaan tersebut. Karena itu, kami mencoba melatih \textit{classifier} sederhana yang hanya membaca teks pertanyaan, tanpa konteks. Setiap pertanyaan diubah menjadi vektor TF-IDF dari kata (1--2 kata) dan potongan karakter (2--5 karakter), lalu regresi logistik dilatih pada \textit{train} untuk menebak apakah pertanyaan tersebut dapat dijawab. Pengklasifikasi ini mencapai akurasi $80{,}6\%$ dan AUC $0{,}901$ pada \textit{dev}, sementara input konteks saja mendapat akurasi $53{,}8\%$ dan AUC $0{,}511$. Petunjuk tipografi semata menghasilkan akurasi $74{,}6\%$ (AUC $0{,}797$): pertanyaan yang diakhiri spasi sebelum tanda tanya (\texttt{" ?"}, $17{,}7\%$ data) hanya $2{,}6\%$ yang \textit{unanswerable} dibanding $53{,}1\%$ jika tidak ada, dan pertanyaan berawalan huruf kecil ($16{,}0\%$) hanya $11{,}5\%$ \textit{unanswerable} dibanding $50{,}4\%$. Temuan ini menjadi kontrol negatif penting agar skor akurasi \textit{NoAns} ditafsirkan secara kritis.
 
 \section{Model}
 \label{sec:models}
@@ -134,7 +134,7 @@ Kami mengembangkan rangkaian model yang mencakup arsitektur \textit{pipeline} ma
 \input{selection}
 
 \subsection{Baseline (Eksperimen 01)}
-Tiga \textit{baseline} tanpa pembelajaran digunakan sebagai batas bawah: \texttt{no\_answer} yang selalu memprediksi kosong (memanfaatkan proporsi \textit{unanswerable} dataset), \texttt{sliding\_window} \citep{richardson2013mctest} yang memilih \textit{chunk} kandidat (entitas kapital, angka, atau tanggal) di dalam jendela teks dengan skor tumpang tindih kata berbobot IDF tertinggi, serta \texttt{sliding\_window\_thr} yang menambahkan skor abstain $1 - \text{overlap}$ dengan \textit{threshold} yang di-\textit{tune} pada \textit{dev}.
+Tiga \textit{baseline} tanpa pelatihan model digunakan sebagai batas bawah: \texttt{no\_answer} yang selalu memprediksi kosong (memanfaatkan proporsi \textit{unanswerable} dataset), \texttt{sliding\_window} \citep{richardson2013mctest} yang memilih entitas pada kalimat yang paling mirip dengan pertanyaan, serta \texttt{sliding\_window\_thr} yang menambahkan \textit{threshold abstain} yang di-\textit{tune} pada \textit{dev}. Detail implementasi dijelaskan pada Lampiran~\ref{app:baselines}.
 
 \subsection{Pipeline Klasik (Eksperimen 02)}
 Model ini memenuhi ketentuan arsitektur \textit{pipeline} dan pendekatan \textit{machine learning} tradisional, terdiri atas tiga tahap yang dilatih terpisah di atas utilitas tokenisasi, \textit{light stemmer}, dan pemecah kalimat:
@@ -541,6 +541,53 @@ Kami mempertahankan sistem eksperimen 23 sebagai acuan uji dengan skor 84,23. Pe
 \end{longtable}
 }
 \end{landscape}
+\section{Audit Kebocoran Data}
+\label{app:leakage}
+Audit dijalankan dengan \texttt{eda/scripts/leakage\_audit.py} secara terpisah untuk konteks dan pertanyaan. Langkahnya sebagai berikut.
+\begin{enumerate}
+  \item \textbf{Normalisasi.} Teks diubah menjadi huruf kecil, penanda sitasi \texttt{[n]} dihapus, dan spasi beruntun diseragamkan, sama seperti saat pembagian data. Setiap partisi hanya menyimpan teks unik.
+  \item \textbf{Potongan 5 karakter.} Setiap teks dipecah menjadi potongan 5 karakter yang saling tumpang tindih, termasuk spasi. Contohnya, ``ibu kota'' menghasilkan \texttt{ibu\textvisiblespace k}, \texttt{bu\textvisiblespace ko}, \texttt{u\textvisiblespace kot}, dan \texttt{\textvisiblespace kota}. Potongan karakter tetap cocok meski ada perbedaan kecil seperti tanda kutip, tanda baca, atau imbuhan, yang akan terlewat jika perbandingan memakai kata utuh.
+  \item \textbf{Pembobotan TF-IDF.} Setiap teks menjadi vektor dengan satu bobot per potongan. TF adalah frekuensi potongan dalam teks tersebut yang diredam dengan logaritma ($1+\log \mathrm{tf}$). IDF memberi bobot besar pada potongan yang jarang, misalnya nama dan angka, dan bobot kecil pada potongan umum seperti ``yang''. Kosakata dan IDF dihitung dari gabungan teks unik semua partisi.
+  \item \textbf{\textit{Cosine similarity}.} Vektor dinormalisasi ke panjang 1 sehingga hasil kali titik dua vektor sama dengan \textit{cosine similarity}. Nilainya 1 untuk teks identik dan 0 untuk teks tanpa potongan yang sama. Untuk setiap teks di partisi $A$, kami mengambil kemiripan tertinggi terhadap semua teks di partisi $B$.
+  \item \textbf{Penghitungan.} Per pasangan partisi, kami mencatat jumlah teks yang identik setelah normalisasi, jumlah teks dengan kemiripan tertinggi $>0{,}6$ dan $>0{,}8$, serta kemiripan maksimum. Pasangan di atas ambang dibaca manual. Ambang $0{,}6$ ditetapkan dengan pertimbangan, bukan hasil penyetelan.
+\end{enumerate}
+
+\begin{center}\small
+\begin{tabular}{llrrrrr}
+\toprule
+ & Pasangan & Unik & Eksak & $>0{,}6$ & $>0{,}8$ & Maks. \\
+\midrule
+Konteks & \textit{dev} $\to$ \textit{train} & 291 & 0 & 0 & 0 & 0,471 \\
+ & \textit{itest} $\to$ \textit{train} & 347 & 0 & 1 & 1 & 0,998 \\
+ & \textit{itest} $\to$ \textit{dev} & 347 & 0 & 1 & 1 & 0,986 \\
+ & validasi $\to$ \textit{train} & 968 & 0 & 0 & 0 & 0,590 \\
+ & validasi $\to$ \textit{dev} & 968 & 0 & 0 & 0 & 0,441 \\
+ & validasi $\to$ \textit{itest} & 968 & 0 & 0 & 0 & 0,564 \\
+\midrule
+Pertanyaan & \textit{dev} $\to$ \textit{train} & 803 & 2 & 90 & 16 & 1,000 \\
+ & \textit{itest} $\to$ \textit{train} & 803 & 9 & 85 & 21 & 1,000 \\
+ & \textit{itest} $\to$ \textit{dev} & 803 & 2 & 13 & 2 & 1,000 \\
+ & validasi $\to$ \textit{train} & 2.000 & 10 & 250 & 52 & 1,000 \\
+ & validasi $\to$ \textit{dev} & 2.000 & 4 & 32 & 9 & 1,000 \\
+ & validasi $\to$ \textit{itest} & 2.000 & 1 & 35 & 4 & 1,000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dua konteks \textit{itest} yang melewati ambang hanya berbeda tanda kutip awal dari konteks \textit{train} dan \textit{dev}, sehingga keduanya dikecualikan dari evaluasi \textit{itest}. Tidak ada konteks validasi resmi yang melewati ambang. Kemiripan pertanyaan yang tinggi berasal dari pertanyaan generik yang muncul pada paragraf berbeda, misalnya ``berapa luas norwegia?'' yang muncul di validasi dan \textit{train} dengan paragraf yang berbeda. Tidak ada pasangan pertanyaan dan konteks yang sama persis di antara partisi mana pun, dan tidak ada ID soal yang tumpang tindih.
+
+\section{Detail \textit{Baseline} Tanpa Pelatihan}
+\label{app:baselines}
+Implementasi terdapat pada \texttt{experiments/01-baseline-trivial/baselines.py}. \texttt{no\_answer} selalu mengembalikan jawaban kosong. \texttt{sliding\_window} menjawab dengan tiga langkah berikut.
+\begin{enumerate}
+  \item \textbf{Memilih kalimat.} Kata isi pertanyaan diambil setelah kata fungsi dibuang dan setiap kata dipotong ke bentuk dasarnya. Setiap kata diberi bobot IDF yang dihitung dari konteks \textit{train}, sehingga kata langka seperti nama mendapat bobot besar dan kata umum mendapat bobot kecil. Skor sebuah kalimat konteks adalah jumlah bobot kata pertanyaan yang muncul di kalimat itu. Kalimat dengan skor tertinggi dipilih. Walau bernama \textit{sliding window}, jendela pada implementasi kami adalah satu kalimat.
+  \item \textbf{Mengumpulkan kandidat.} Kandidat jawaban pada kalimat terpilih adalah rangkaian kata berhuruf kapital (nama atau tempat, kecuali satu kata di awal kalimat), angka, dan tanggal (angka dan nama bulan).
+  \item \textbf{Memilih kandidat.} Kandidat yang memuat kata dari pertanyaan dilewati, karena jawaban jarang mengulang kata pertanyaan. Kandidat yang paling dekat dengan posisi kata pertanyaan di dalam kalimat lebih diutamakan. Kandidat mendapat bonus jika jenisnya sesuai dengan kata tanya: angka atau tahun untuk \textit{kapan} dan \textit{berapa}, serta nama untuk \textit{siapa} dan \textit{di mana}. Sistem ini selalu menjawab.
+\end{enumerate}
+\texttt{sliding\_window\_thr} memakai jawaban yang sama, ditambah pilihan untuk tidak menjawab. Nilai \textit{overlap} adalah proporsi bobot IDF kata pertanyaan yang ditemukan pada kalimat terpilih, dengan nilai 1 jika semua kata pertanyaan muncul. Skor abstain didefinisikan sebagai $1-\textit{overlap}$. Jika skor ini melewati ambang, sistem mengembalikan jawaban kosong. Ambang dipilih pada \textit{dev} untuk memaksimalkan skor.
+
+Sebagai contoh, untuk pertanyaan ``Kapan Universitas Indonesia didirikan?'', kalimat yang memuat \textit{universitas}, \textit{indonesia}, dan \textit{didirikan} mendapat skor tertinggi. Misalkan kandidat di dalamnya adalah ``Universitas Indonesia'', ``2 Februari 1950'', dan ``Jakarta''. ``Universitas Indonesia'' dilewati karena mengulang pertanyaan, sedangkan ``2 Februari 1950'' berupa tanggal dan sesuai dengan \textit{kapan}, sehingga kandidat ini dipilih. Jika kalimat terbaik hanya memuat kata \textit{indonesia}, nilai \textit{overlap} rendah dan skor abstain tinggi, sehingga \texttt{sliding\_window\_thr} dapat memilih untuk tidak menjawab.
+
 \section{Sumber Eksternal}
 Pelatihan dan evaluasi menggunakan partisi dari tim pengajar. Untuk eksperimen~11 hingga 18, kami juga memakai bobot XLM-R-base dan XLM-R-large dari deepset (CC BY 4.0) yang telah dilatih pada SQuAD~2.0. Berkas asli SQuAD~2.0 hanya dipakai untuk memeriksa tumpang tindih data. Audit repositori menemukan banyak pasangan pertanyaan dan konteks yang sama dengan IDK-MRC. Korpus eksternal tersebut tidak ditambahkan ke pelatihan untuk menghindari kebocoran. Eksperimen encoder menggunakan IndoBERT, m-BERT, mDeBERTa-v3, XLM-R, NusaBERT, mmBERT, dan IndoBERT-lite. Eksperimen generatif menggunakan Qwen2.5 dan uji terbatas Gemini serta Nemotron. Protokol eksperimen 10 mencakup SeaLLMs dan SEA-LION. Nama \textit{checkpoint}, versi dependensi, dan konfigurasi tersedia di ringkasan eksperimen, \texttt{pyproject.toml}, dan \texttt{uv.lock}. Implementasi memanfaatkan LightGBM, scikit-learn, PyTorch, dan Hugging Face Transformers.
 
