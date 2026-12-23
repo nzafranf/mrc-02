@@ -9,6 +9,7 @@
 |---|---|---|---|---|---|---|
 | 28 | Aldo, `aldo/28-gemma-qlora` | Can NF4 QLoRA on Gemma 3 4B IT (unsloth bf46152) improve exact span copying and abstention over the same frozen model? | 8,042 training questions, 1 epoch, seed 42, greedy extraction on 2,003 official validation questions | `aldofhrzy/pbm-mrc-aldo-qlora28`, experiments/28-gemma-qlora, report/latex | queued, v1, 22 Dec 14:42 WIB | Private T4 job requested, no results yet. Check v1 before retry, score frozen and adapted outputs locally |
 | 29 | Naufal / `exp/29-opus-pipeline` | Does Claude Opus 5.5 in place of Gemma 4 31B, with nothing else changed, improve #4 (`18_route`)? Parent: 12, 17 and 18 in the second series | val_tune, val_report, shift-dev (1,009 Anthropic API calls); test only if the pre-registered rule holds | Anthropic API, no Kaggle; no shared files | reserved 2026-12-23 06:30 WIB | Score validation, then decide on test calls |
+| 31 | Aldo, `aldo/31-qwen38` | Can Qwen3.8-27B UD-Q6_K (4af51b3) recover missing spans from 30 and the new-passage route? Independent read, evidence and two order checks | 2,003 official validation + 203 shift-dev, frozen, greedy seed 42 | `aldofhrzy/pbm-mrc-aldo-qwen38-31`, private T4 pair, experiments/31-qwen38 | reserved 2026-12-23 14:46 WIB | Validate per route before any private inference. No submission |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
