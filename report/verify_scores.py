@@ -1,12 +1,18 @@
 """Reproduce Section 9 validation tables from private out-of-fold predictions."""
-from pathlib import Path
+
+import argparse
 import sys
+from pathlib import Path
 
 import numpy as np
 
 EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
+sys.path.insert(0, str(EXPERIMENTS.parent / "data/raw"))
 sys.path.insert(0, str(EXPERIMENTS / "27-em-boundaries"))
 from stage27 import VAL, course, groups, passage, rows
+
+# stage27 registers the experiment 26 modules.
+# isort: split
 from em26 import evaluate
 
 # Label, output relative to experiments/, paired reference in the report.
@@ -25,6 +31,17 @@ SYSTEMS = [
 ]
 
 
+# Keep the earlier report reproducible without the private experiment 32 files.
+ROUTE_SYSTEMS = [
+    ("30", "32-route-audit/out/v1/baseline", None),
+    ("32-single", "32-route-audit/out/v1/single_task", "30"),
+    ("32-staged", "32-route-audit/out/v1/multi_stage", "30"),
+    ("32-joint", "32-route-audit/out/v1/multi_task", "30"),
+    ("32-staged-m", "32-route-audit/out/v1/stage_margin", "30"),
+    ("32-joint-m", "32-route-audit/out/v1/joint_margin", "30"),
+]
+
+
 def load_predictions(stem, split, folds):
     records = rows(EXPERIMENTS / f"{stem}_oof.jsonl")
     predictions = {r["id"]: r["pred"] for r in records}
@@ -38,6 +55,9 @@ def load_predictions(stem, split, folds):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--experiment32", action="store_true", help="Check the 32 vs 30 table only")
+    args = parser.parse_args()
     split = rows(VAL)
     gold = course.read_reference(VAL)
     ids = [r["id"] for r in split]
@@ -54,14 +74,19 @@ def main():
         print(f"  vs {ref}  delta {100 * delta:+.4f}  95% CI {result['score_delta_ci95']}")
 
     print("System          EM       F1     Mean  EM-answerable  EM-unanswerable")
-    for label, stem, ref in SYSTEMS:
+    systems = ROUTE_SYSTEMS if args.experiment32 else SYSTEMS
+    for label, stem, ref in systems:
         predictions[label] = load_predictions(stem, split, folds)
         scores[label] = course.score_rows(gold, predictions[label])
         fields = ("exact_match", "token_f1", "score", "has_ans_exact_match", "no_ans_exact_match")
         print(f"{label:12}", *(f"{100 * scores[label][k]:8.4f}" for k in fields))
         if ref:
             compare(label, ref)
-    compare("23", "18")
+    if args.experiment32:
+        compare("32-staged-m", "32-staged")
+        compare("32-joint", "32-staged")
+    else:
+        compare("23", "18")
 
 
 if __name__ == "__main__":

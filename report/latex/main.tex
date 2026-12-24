@@ -60,7 +60,7 @@ Kami meneliti dua sumber kesalahan pada pemahaman bacaan ekstraktif bahasa Indon
 Kami mengawali penelitian dengan mengukur seberapa jauh kesamaan kata dan cara penulisan pertanyaan dapat memprediksi ketersediaan jawaban. Kami kemudian membandingkan representasi kata, perhatian dua arah dan representasi kontekstual pralatih. Analisis jawaban yang hanya sebagian cocok memotivasi dua pengujian lanjutan. Pertama, dapatkah pembaca yang telah dilatih untuk menyalin teks memanfaatkan penalaran model generatif ketika gaya pertanyaan bergeser? Kedua, setelah kedua model menemukan bukti, kapan mengubah batas jawaban menguntungkan?
 
 \paragraph{Peta eksperimen.}
-Eksperimen 01--08 membangun pembanding bersama. Dua rangkaian berikutnya berjalan paralel dan menggunakan kembali nomor 09--18. Rangkaian pembaca pada Bagian~\ref{sec:models} hingga~\ref{sec:replica} mencakup konsensus IndoBERT, tipografi, pelatihan dan perataan logit XLM-R. Rangkaian pada Bagian~\ref{sec:final} menguji pembagian sumber bacaan dan pemilihan jawaban dengan Gemma hingga eksperimen 19. Bagian~\ref{sec:review} mempertemukan kedua rangkaian dalam eksperimen 20--27. Kami membedakan nama folder saat nomor eksperimen dapat mengacu pada dua metode.
+Eksperimen 01--08 membangun pembanding bersama. Dua rangkaian berikutnya berjalan paralel dan menggunakan kembali nomor 09--18. Rangkaian pembaca pada Bagian~\ref{sec:models} hingga~\ref{sec:replica} mencakup konsensus IndoBERT, tipografi, pelatihan dan perataan logit XLM-R. Rangkaian pada Bagian~\ref{sec:final} menguji pembagian sumber bacaan dan pemilihan jawaban dengan Gemma hingga eksperimen 19. Bagian~\ref{sec:review} mempertemukan kedua rangkaian dalam eksperimen 20--27. Eksperimen 32 menguji pelatihan multitugas dan aturan untuk mengganti jawaban acuan eksperimen 30. Kami membedakan nama folder saat nomor eksperimen dapat mengacu pada dua metode.
 
 \subsection{Definisi Task}
 
@@ -450,6 +450,7 @@ Perbandingan lintas eksperimen memperlihatkan transisi pola kesalahan yang jelas
 \clearpage
 \input{sections/answer_selection}
 \input{sections/boundary_study}
+\input{sections/route_audit}
 
 \section{Diskusi dan Kesimpulan}
 \label{sec:conclusions}
@@ -464,7 +465,7 @@ Dengan kalibrasi pada \textit{dev}, gabungan sembilan pembaca mencapai F1 83,93.
 Median panjang pertanyaan meningkat dari 38 karakter pada validasi menjadi 60 pada uji. Proporsi soal dengan panjang sedikitnya 60 karakter juga berubah dari 169/2.003 menjadi 976/1.935. Pada data uji terdapat 1.097 soal dari bacaan baru. Hanya 96 soal validasi masuk kategori ini. Performa tinggi pada soal sintetis tidak menjamin ketepatan pada soal mahasiswa. Perbandingan skor uji agregat juga tidak cukup untuk menunjukkan komponen mana yang berhasil pada tiap jenis soal. Kami tidak menggunakan kunci uji untuk melatih atau memilih model.
 
 \paragraph{Keputusan model.}
-Kami mempertahankan sistem eksperimen 23 sebagai acuan uji dengan skor 84,23. Perubahan pada eksperimen 24--27 membantu membedakan dua hambatan. Meskipun tersedia beberapa usulan, 200 dari 388 kesalahan EM belum memiliki pilihan tepat pada eksperimen 26. Sebaliknya, semua perbaikan yang dipilih eksperimen 27 sudah tersedia di antara kandidat lama. Pengujian selanjutnya perlu memisahkan pengaruh penambahan kandidat selama pelatihan dari pengaruhnya ketika memprediksi. Mengingat validasi telah digunakan berulang kali, selisih kecil pada sebelas soal perlu diperiksa pada sampel independen sebelum mengubah sistem.
+Kami mempertahankan sistem eksperimen 23 sebagai acuan uji dengan skor 84,23. Perubahan pada eksperimen 24--27 membantu membedakan dua hambatan. Meskipun tersedia beberapa usulan, 200 dari 388 kesalahan EM belum memiliki pilihan tepat pada eksperimen 26. Sebaliknya, semua perbaikan yang dipilih eksperimen 27 sudah tersedia di antara kandidat lama. Pengujian selanjutnya perlu memisahkan pengaruh penambahan kandidat selama pelatihan dari pengaruhnya ketika memprediksi. Pada eksperimen 32, syarat selisih skor prediksi di atas 0,15 mengurangi kesalahan penggantian jawaban. Skor validasi sistem bertahap naik dari 84,59 menjadi 85,90. Interval kepercayaan 95\% untuk selisih terhadap eksperimen 30 (85,53) masih mencakup nol. Kami mempertahankan eksperimen 30 sebagai acuan validasi. Penggunaan berulang data validasi membatasi kesimpulan tentang kinerja pada bacaan baru.
 
 \appendix
 \begin{landscape}
@@ -555,8 +556,11 @@ Sumber tambahan untuk fase akhir (Bagian~\ref{sec:final}, dengan penomoran ekspe
 \paragraph{Bobot dan perangkat lunak eksperimen 20--27.}
 Kami menjalankan bobot GGUF melalui \href{https://github.com/ggml-org/llama.cpp/releases/tag/b13543}{\texttt{llama.cpp} b13543} pada Kaggle privat dengan dekode serakah, \textit{seed} 42 dan mode penalaran dinonaktifkan. Tautan berikut menunjuk revisi yang dipakai untuk \href{https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/tree/a483e9e6cbd595906af30beda3187c2663a1118c}{Qwen3.6-35B-A3B (UD-Q4\_K\_M)}, \href{https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/tree/c099eb48e663fd284577b04978a94ffccb261841}{Gemma 4 26B A4B (UD-Q5\_K\_M)}, serta \href{https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/tree/c1ac76e99d5513b141e8adde7288b85c3f9c32ec}{Gemma 4 31B (Q4\_K\_M)}. Eksperimen 24 menggunakan \href{https://huggingface.co/deepset/xlm-roberta-large-squad2/tree/dafe59921a75cdffc06ed3ad6e45c581b22b85cc}{XLM-R-large SQuAD2}. Eksperimen 26--27 memakai scikit-learn di CPU. Daftar folder terdapat di \path{experiments/REGISTRY.md}. Setiap \path{summary.md} memuat perintah, ketergantungan, dan cara menghitung skor. Reproduksi dari keluaran tersimpan memerlukan akses ke artefak privat. Repositori menyimpan hasil agregat.
 
+\paragraph{Perangkat lunak eksperimen 32.}
+Kami melatih pemeringkat dengan PyTorch 2.11.0 pada CPU Kaggle privat menggunakan keluaran pembaca yang dibekukan. Ringkasan di \path{experiments/32-route-audit/summary.md} menjelaskan masukan privat dan langkah verifikasi.
+
 \section{Deklarasi Penggunaan AI}
-OpenAI Codex membantu menyusun metode dan kode rangkaian pembaca 09--18 serta eksperimen 20--27, menelusuri literatur BiDAF dan model regional, menjalankan eksperimen di Kaggle, memeriksa keluaran terhadap konteks, menghitung ulang metrik validasi, mengemas prediksi, dan menyunting laporan. Claude Code membantu implementasi, analisis statistik, dan penyusunan draf fase segmentasi pada Bagian~\ref{sec:final}. Claude Sonnet dan Gemini membantu membuat serta memeriksa data sintetis \textit{shift-dev}. Qwen dan Gemma berperan sebagai model yang menghasilkan atau menilai usulan jawaban dalam eksperimen. Skor uji bersumber dari catatan hasil Codabench tim.
+OpenAI Codex membantu menyusun metode dan kode rangkaian pembaca 09--18 serta eksperimen 20--27 dan 32, menelusuri literatur BiDAF dan model regional, menjalankan eksperimen di Kaggle, memeriksa keluaran terhadap konteks, menghitung ulang metrik validasi, mengemas prediksi, dan menyunting laporan. Claude Code membantu implementasi, analisis statistik, dan penyusunan draf fase segmentasi pada Bagian~\ref{sec:final}. Claude Sonnet dan Gemini membantu membuat serta memeriksa data sintetis \textit{shift-dev}. Qwen dan Gemma berperan sebagai model yang menghasilkan atau menilai usulan jawaban dalam eksperimen. Skor uji bersumber dari catatan hasil Codabench tim.
 
 \setlength{\bibsep}{3pt plus 1pt}
 \bibliographystyle{plainnat}
