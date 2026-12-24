@@ -1,0 +1,36 @@
+\subsection{Kapan pemeringkat sebaiknya mengganti jawaban? (32)}
+\label{sec:route-audit}
+
+Eksperimen 27 memperlihatkan bahwa perubahan kecil pada batas jawaban dapat menghilangkan kecocokan persis. Kami menguji apakah pemeringkat yang belajar beberapa tugas sekaligus lebih baik dalam memilih rentang. Sebagai acuan, eksperimen 30 membandingkan dukungan teks untuk pertanyaan pada bacaan yang sama dan menggunakan perbedaan itu untuk mengisi atau mengosongkan jawaban eksperimen 23. Pola jumlah pertanyaan per bacaan dapat berbeda pada sumber baru.
+
+\paragraph{Perbandingan terkendali.}
+Kami menyediakan 24.128 kandidat untuk 2.003 soal validasi. Setiap soal memiliki satu pilihan kosong. Kandidat lainnya berasal dari pembaca XLM-R, Qwen, Gemma, encoder tambahan dan perubahan batas seperti pada eksperimen 27. Pemeringkat menerima 276 ciri kandidat serta 116 ciri pertanyaan dan bacaan. Kami melatih setiap model selama 26 \textit{epoch} pada lima lipatan yang memisahkan 968 kelompok bacaan. Sebelum memilih jawaban, kami merata-ratakan prediksi dari tiga \textit{seed} (13, 42, 87). Sebagai pemeriksaan tambahan, kami melatih model pada 991 soal dan menilainya pada 1.012 soal \textit{val\_report} dari kumpulan validasi yang sama.
+
+Model satu tugas memperkirakan rata-rata EM dan F1 setiap kandidat, lalu memilih skor tertinggi. Sistem bertahap memakai skor yang sama dan mempertahankan keputusan eksperimen 30 tentang perlu tidaknya menjawab. Model multitugas mengikuti aturan tersebut dan menambahkan lima sasaran saat pelatihan, yaitu EM, F1, ketepatan batas awal, ketepatan batas akhir, dan keterjawaban. Prediksi eksperimen 30 hanya dipakai saat memilih jawaban.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Sistem & EM & F1 & Skor & Skor \textit{report}\\
+\midrule
+Acuan (30) & 81,88 & 89,18 & 85,53 & 86,90\\
+Satu tugas & 80,53 & 88,98 & 84,75 & 85,89\\
+Bertahap & 80,23 & 88,95 & 84,59 & 86,26\\
+Multitugas & 80,18 & 89,14 & 84,66 & 85,82\\
+\midrule
+Bertahap dengan ambang & 82,18 & 89,62 & \textbf{85,90} & 87,15\\
+Multitugas dengan ambang & 82,13 & 89,61 & 85,87 & \textbf{87,16}\\
+\bottomrule
+\end{tabular*}
+\caption{Hasil validasi eksperimen 32 dalam persen. Dua kontrol tambahan hanya mengganti rentang jika keunggulan skor prediksi kandidat baru atas jawaban lama melebihi 0,15 pada skala 0 sampai 1. Ambang ditetapkan sebelum pelatihan.}
+\label{tab:route-audit}
+\end{table}
+
+\paragraph{Mengapa ambang membantu?}
+Sistem bertahap mengubah 227 jawaban. Ambang menahan 115 perubahan yang akan menghilangkan 53 kecocokan persis dan memulihkan 14. Sebanyak 60 di antaranya memperpanjang rentang. Misalnya, penambahan kata \textit{sangat} setelah nama orang hanya menaikkan skor prediksi sebesar 0,026 sehingga sistem mempertahankan nama saja. Pada soal tentang awal pembangunan Monas, tambahan 0,627 membuat sistem melengkapi tahun dengan tanggal dan bulan sesuai rujukan. Dari 112 perubahan yang diterima, 33 memperbaiki EM dan 27 merusaknya.
+
+\paragraph{Keputusan.}
+Ambang meningkatkan skor sistem bertahap sebesar 1,31 poin dengan interval 95\% $[0{,}77;1{,}87]$ dari 10.000 sampel ulang berpasangan per bacaan. Terhadap eksperimen 30, keunggulannya hanya 0,37 poin dengan interval $[-0{,}23;0{,}99]$ dan muncul pada tiga dari lima lipatan. Di \textit{val\_report}, kedua kontrol dengan ambang menyamai EM acuan dan memperbaiki F1. Ketika dinilai terpisah, ketiga \textit{seed} sistem bertahap dengan ambang memperoleh 85,41, 85,34 dan 85,08. Ketiganya masih di bawah acuan.
+
+Sebelum pelatihan, kami mensyaratkan model multitugas tanpa ambang mengungguli acuan dan sistem bertahap pada EM, F1 dan skor gabungan, dengan batas bawah interval 95\% untuk kenaikan skor di atas nol. Ketiga metrik juga harus setidaknya sama pada \textit{val\_report}. Skor multitugas hanya 0,07 poin di atas sistem bertahap dan 0,87 poin di bawah acuan. Karena itu, kami mempertahankan eksperimen 30 untuk perbandingan validasi. Kami tidak menjalankan inferensi uji untuk eksperimen 32.
