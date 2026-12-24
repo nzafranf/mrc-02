@@ -9,7 +9,6 @@
 |---|---|---|---|---|---|---|
 | 28 | Aldo, `aldo/28-gemma-qlora` | Can NF4 QLoRA on Gemma 3 4B IT (unsloth bf46152) improve exact span copying and abstention over the same frozen model? | 8,042 training questions, 1 epoch, seed 42, greedy extraction on 2,003 official validation questions | `aldofhrzy/pbm-mrc-aldo-qlora28`, experiments/28-gemma-qlora, report/latex | queued, v1, 22 Dec 14:42 WIB | Private T4 job requested, no results yet. Check v1 before retry, score frozen and adapted outputs locally |
 | 29 | Naufal / `exp/29-opus-pipeline` | Does Claude Opus 5.5 in place of Gemma 4 31B, with nothing else changed, improve #4 (`18_route`)? Parent: 12, 17 and 18 in the second series | val_tune, val_report, shift-dev (1,009 Anthropic API calls); test only if the pre-registered rule holds | Anthropic API, no Kaggle; no shared files | reserved 2026-12-23 06:30 WIB | Score validation, then decide on test calls |
-| 35 | Aldo, `aldo/35-contrastive-reader` | Beyond 24/34, compare frozen 32+34 (A) against XLM-R-large SQuAD2 with learned joint spans (B), verified synthetic QA (C), and contrastive loss on the same examples (D) | Screen course train, seed 42, six matched epochs for B–D. Score 2,003 validation questions by passage source | `aldofhrzy/pbm-mrc-aldo-reader35`, private T4×2. Registry only | queued, v1, 24 Dec 19:49 WIB | Private dataset and checked code uploaded. Earlier queued drafts replaced. User will report completion. No test or submission |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
@@ -23,6 +22,7 @@ otherwise stated. Compare only rows with compatible splits, scorer and calibrati
 
 | ID | Owner | Scope already covered | Outcome or reuse |
 |---|---|---|---|
+| 35 (stopped) | Aldo | Joint span plus synthetic QA, private Kaggle reader35 v1 uploaded after leaderboard close | Run failed before training B–D because no generated pair passed filtering. Addendum 2 disallows new model development after 24 Dec 12:00 WIB. No leaderboard submission. Local notes on `aldo/35-contrastive-reader` |
 | [01](01-baseline-trivial/summary.md)–[02](02-classical-pipeline-lgbm/summary.md) | Team | Trivial, sliding window and LightGBM baselines | Reuse retrieval and ranking controls |
 | [03](03-nn-bidaf/summary.md)–[04](04-plm-indobert/summary.md) | Team | BiDAF with and without attention, IndoBERT fine-tuning | Seeds 13, 42, 87. IndoBERT outputs reused in 09 |
 | [05](05-llm-local-qwen/summary.md), [06](06-llm-api-offtheshelf/summary.md), [07](07-llm-offtheshelf-fewshot/summary.md) | Team | Local Qwen, limited API trials and few-shot inference | Different sample sizes. Check IDs before comparing |
