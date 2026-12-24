@@ -9,6 +9,7 @@
 |---|---|---|---|---|---|---|
 | 28 | Aldo, `aldo/28-gemma-qlora` | Can NF4 QLoRA on Gemma 3 4B IT (unsloth bf46152) improve exact span copying and abstention over the same frozen model? | 8,042 training questions, 1 epoch, seed 42, greedy extraction on 2,003 official validation questions | `aldofhrzy/pbm-mrc-aldo-qlora28`, experiments/28-gemma-qlora, report/latex | queued, v1, 22 Dec 14:42 WIB | Private T4 job requested, no results yet. Check v1 before retry, score frozen and adapted outputs locally |
 | 29 | Naufal / `exp/29-opus-pipeline` | Does Claude Opus 5.5 in place of Gemma 4 31B, with nothing else changed, improve #4 (`18_route`)? Parent: 12, 17 and 18 in the second series | val_tune, val_report, shift-dev (1,009 Anthropic API calls); test only if the pre-registered rule holds | Anthropic API, no Kaggle; no shared files | reserved 2026-12-23 06:30 WIB | Score validation, then decide on test calls |
+| 34 | Aldo, `aldo/34-pairwise-cross-encoder` | Does tuning the top two blocks of BGE reranker v2-m3 (953dc6f) with hard negatives and pairwise loss improve on 32 and 33? | 2,003 validation questions, five passage folds and report replay, two epochs, seeds 13/42/87 | `aldofhrzy/pbm-mrc-aldo-pair34`, experiments/34-pairwise-cross-encoder | reserved, 24 Dec 15:20 WIB | Private Kaggle T4 validation on the same proposals. No test inference or submission |
 
 Use one row per claim. States are `reserved`, `queued`, `running`, `blocked` or `handoff`.
 An empty table means no claims have been recorded here. Check the team's current branches
