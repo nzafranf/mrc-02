@@ -1,0 +1,22 @@
+{
+  "alias": "03_lightbgm.zip",
+  "augmented_rows": 7064,
+  "code_sha256": "5a22533f9f02b39cc13bffd0de69994c19ac9b4ac33451baf39580aadf71e626",
+  "inputs": {
+    "test": "af070de5111c2a93efd6577714cc55773b2671e2cf5c51271a6860ea814dfbc7",
+    "train": "0f8908f415d77da862373df1ad4f9df54d13da1ca0acd0bef6058b236da5dcdb",
+    "validation": "38a829e2b3a383128d127dd0bfda3f160e51409c44e4ed37f5a9ebb09813c12b"
+  },
+  "local_versions": {
+    "joblib": "1.5.3",
+    "lightgbm": "4.6.0",
+    "numpy": "2.5.4",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1"
+  },
+  "model": "Track 1 revised LightGBM",
+  "notebook": "T1_Tradisional_Bukti.ipynb",
+  "notebook_sha256": "567e46728cb38fb7ce183402308e62b7bf15d9452818382d8c66d4d39e49779c",
+  "output": "T1_Bukti.zip",
+  "rows": 1935
+}
