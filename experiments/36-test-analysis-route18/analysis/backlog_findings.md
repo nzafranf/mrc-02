@@ -292,6 +292,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 19 | Call LightGBM and BiDAF-lite **baselines**, not "pembanding" (comparison): the classical and the end-to-end neural baseline the pipelines are measured against. Rename the section "Pembanding tradisional dan end-to-end" and the table rows accordingly; links file and dependency graph (NB1/NB2 "pembanding") too | Required | Open |
 | 20 | Motivate the split by passage source with the evidence we had **before** the test gold, in order (section 8) | Required | Open |
 | 21 | Drop "pergeseran distribusi yang menjadi pusat pekerjaan kami" (Data section): the shift is one finding among several. Describe the full arc and the selection practices as plain facts of the method (section 9), without any meta-commentary about how the report wants to be read | Required | Open |
+| 22 | Add a half-page "Span boundary refinement" subsection covering rules (17), feature-based models (15, 27, 26) and the neural span refiner (19), with the refiner's test result as analysis at its pre-registered θ only. Review file: `analysis/span_refinement.md` | Proposed | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
