@@ -599,7 +599,10 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   $\texttt{num\_test\_data} = 1935$ (jumlah soal uji), dan $k$ jumlah jawaban yang berbeda. Satu soal menyumbang
   paling banyak $\texttt{max\_score}/\texttt{num\_test\_data} \approx 0{,}05$ poin. Jika $k$ perubahan dianggap
   saling bebas, sebagian saling meniadakan, sehingga galatnya tumbuh sebanding $\sqrt{k}$, bukan $k$. Contoh:
-  $k = 100$ memberi 0,52 poin. Batas ini konservatif dan mengabaikan korelasi antarsoal dalam satu paragraf."
+  $k = 100$ memberi 0,52 poin. Batas ini konservatif dan mengabaikan korelasi antarsoal dalam satu paragraf.
+  Kenaikan leaderboard yang lebih kecil dari batas ini kami anggap belum bermakna, karena besarnya masih setara
+  dengan variasi acak." This replaces the draft's last sentence, "Dengan ini, kenaikan kecil di leaderboard tidak
+  langsung dianggap nyata", which is vague about what "kecil" and "nyata" mean (Naufal).
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
