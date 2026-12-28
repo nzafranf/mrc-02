@@ -1,0 +1,259 @@
+% Laporan akhir 12 halaman (Addendum 2): batas 12 halaman di luar referensi, tanpa lampiran, font 11.
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\definecolor{inkblue}{HTML}{16435B}
+\titleformat{\section}{\large\sffamily\bfseries\color{inkblue}}{\thesection}{0.65em}{}[\vspace{-0.35em}\titlerule]
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{inkblue}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.6em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+\setlength{\emergencystretch}{1.5em}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[indonesian]{babel}
+
+\newcommand{\pt}{\,\text{poin}}
+
+\title{Pemahaman Bacaan Ekstraktif Bahasa Indonesia:\\ Pembaca XLM-R dan Model Bahasa Besar yang Dirutekan per Sumber Bacaan}
+\author{Kelompok \textit{udah bener itu kok}\\[2pt]
+Muhammad Aldo Fahrezy \quad Naufal Zafran Fadil \quad Fernando Lawrence}
+\date{Desember 2026}
+
+\setlength{\tabcolsep}{4.3pt}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Set uji tugas ini berasal dari dua sumber dengan perilaku sangat berbeda. Sebanyak 838 soal memakai bacaan IDK-MRC yang serupa dengan data latih, sedangkan 1.097 soal memakai bacaan baru tulisan mahasiswa. Pembaca XLM-R-large hasil \textit{fine-tuning} mencapai 78,2 pada bagian pertama tetapi hanya 40,9 pada bagian kedua, karena terlalu sering abstain. Kami membangun tiga sistem yang merutekan soal berdasarkan sumber bacaannya. Sistem pertama (18\_route) mengirim soal bacaan baru ke Gemma 4 31B. Jawaban model itu dikunci ke rentang literal, dipangkas mengikuti konvensi anotasi, lalu dipilih bersama jawaban pembaca oleh regresi logistik. Sistem ini memperoleh 82,17 pada leaderboard. Sistem kedua dan ketiga menjalankan Qwen dan Gemma berbobot terbuka di Kaggle untuk meninjau ketidaksepakatan dengan pembaca, dan memperoleh 83,90 serta 84,23. Analisis dengan kunci uji menunjukkan bahwa perutean ke LLM menyumbang +24,3 poin. Pada Model 1, 15,4\% keluaran hanya cocok sebagian dengan acuan.
+\end{abstract}
+
+% =====================================================================
+\section{Pendahuluan}
+Tugas ini adalah pemahaman bacaan ekstraktif bergaya SQuAD~2.0~\citep{rajpurkar2018know}. Untuk setiap pasangan paragraf dan pertanyaan, sistem mengembalikan rentang teks dari paragraf, atau jawaban kosong jika paragraf tidak memuat jawaban. Skor adalah rata-rata Exact Match (EM) dan F1 token, dengan normalisasi dari skrip resmi. Semua skor dalam laporan ini memakai skala 0--100.
+
+Laporan ini membahas tiga sistem dengan skor uji 82,17 hingga 84,23 (Tabel~\ref{tab:main}). Ketiganya memakai pembaca XLM-R-large dan memisahkan soal menurut sumber bacaannya. Kami menguji kapan pembaca perlu bantuan model generatif dengan membandingkan kedua sumber bacaan secara terpisah. LightGBM dan BiDAF-lite menjadi pembanding untuk mengukur peran fitur manual dan pembelajaran rentang secara langsung.
+
+% =====================================================================
+\section{Data}\label{sec:data}
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Set & Soal & Paragraf & Tak terjawab & Bacaan IDK-MRC & Panjang paragraf & Panjang jawaban \\
+\midrule
+Latih & 8.042 & 3.271 & 44,2\% & 95,5\% & 79,5 kata & 4,9 kata \\
+Validasi & 2.003 & 968 & 36,0\% & 95,2\% & 81,1 kata & 5,0 kata \\
+Uji & 1.935 & 1.326 & 21,2\% & 43,3\% & 106,9 kata & 4,0 kata \\
+\bottomrule
+\end{tabular}
+\caption{Statistik data. ``Bacaan IDK-MRC'' adalah porsi soal yang paragrafnya ditemukan di korpus publik IDK-MRC~\citep{putri2022idk}. Statistik uji dihitung setelah kunci jawaban dirilis.}
+\label{tab:data}
+\end{table}
+
+Tabel~\ref{tab:data} menunjukkan pergeseran distribusi yang menjadi pusat pekerjaan kami. Data latih dan validasi hampir seluruhnya berasal dari IDK-MRC. Pada set uji, 1.097 soal (56,7\%) memakai paragraf baru yang ditulis mahasiswa dalam tugas individu. Paragraf baru ini lebih panjang, jawabannya lebih pendek, dan porsi soal tak terjawabnya jauh lebih kecil: 14,6\% pada bacaan baru dibanding 29,8\% pada bacaan IDK-MRC di set uji. Panjang rata-rata pertanyaan meningkat dari 5,8 kata pada data latih dan 5,9 pada validasi menjadi 9,7 pada uji. Panjang dihitung per soal dengan pemisahan spasi, menggunakan acuan pertama untuk jawaban terisi.
+
+\paragraph{Penandaan sumber bacaan.} Kami menandai sebuah paragraf sebagai ``idk'' jika kunci huruf-angkanya sama dengan paragraf IDK-MRC, atau jika minimal separuh \textit{shingle} 8-katanya muncul di satu paragraf IDK-MRC. Paragraf lain ditandai ``new''. Aturan ini hanya membaca teks paragraf, tidak pernah jawaban IDK-MRC, sehingga dapat diterapkan pada set uji sebelum kunci dirilis.
+
+\paragraph{Pembagian validasi.} Validasi resmi dibagi per paragraf menjadi \textit{val\_tune} (991 soal, untuk seleksi) dan \textit{val\_report} (1.012 soal, untuk pelaporan), dengan stratifikasi keterjawaban dan \textit{seed} 13. Model 2 dan 3 juga memakai validasi silang lima lipatan berkelompok paragraf pada seluruh 2.003 soal.
+
+\paragraph{ShiftDev.} Validasi hampir tidak memuat bacaan baru (50 soal di \textit{val\_report}). Karena itu kami membangun set pengembangan sintetis berisi 203 soal pada 41 paragraf bergaya tugas mahasiswa. Sebanyak 17 tugas memakai paragraf Wikipedia bahasa Indonesia dan 24 meminta penulisan paragraf dari topik yang diberikan. Claude Sonnet menyusun soal dan Gemini memeriksa jawabannya. Dua dari 205 kandidat gugur. Kesepakatan kedua model dapat mencerminkan bias bersama. Set ini hanya dipakai untuk seleksi. Pembaca turun dari 80,4 pada \textit{val\_report} menjadi 43,8 pada ShiftDev, sehingga gejala yang kemudian muncul di set uji sudah terlihat lebih awal.
+
+% =====================================================================
+\section{Model}\label{sec:models}
+\subsection{Pembaca: XLM-RoBERTa large}
+Ketiga sistem berangkat dari pembaca ekstraktif XLM-R-large~\citep{conneau2020unsupervised}, yaitu \textit{encoder} Transformer 24 lapis (560 juta parameter) yang dilatih awal pada teks 100 bahasa. Pertanyaan dan paragraf dirangkai menjadi satu urutan. Paragraf panjang dipotong menjadi jendela 384 token dengan tumpang tindih 128 token. Dua proyeksi linear di atas representasi tiap token memberi logit awal $s_i$ dan akhir $e_j$. Skor rentang adalah $s_i+e_j$ untuk $i\le j$ dan panjang maksimal 30 token. Skor ``tanpa jawaban'' adalah $s_0+e_0$ pada token \texttt{<s>}, seperti pada BERT untuk SQuAD~2.0~\citep{devlin2019bert}. Pembaca menjawab kosong jika selisih skor tanpa jawaban terhadap rentang terbaik melewati ambang.
+
+\textbf{Pembaca Model 1} di-\textit{fine-tune} dari \texttt{FacebookAI/xlm-roberta-large} pada 8.042 soal latih: 6 epoch, laju belajar $1{,}5\times10^{-5}$, batch efektif 16, fp16, di GPU T4 Kaggle. Epoch dipilih dengan skor resmi pada \textit{val\_tune}. Tiga \textit{seed} (13, 42, 87) digabung dengan merata-ratakan probabilitas kandidat rentang. Ambang abstain ditetapkan terpisah per segmen: segmen ``idk'' disetel pada \textit{val\_tune}, segmen ``new'' pada ShiftDev.
+\textbf{Pembaca Model 2 dan 3} di-\textit{fine-tune} dari XLM-R-large yang sudah dilatih pada SQuAD~2.0~\citep{deepsetxlmr}, dengan perataan bobot epoch 4--10. Logit tiga \textit{seed} dirata-rata dengan margin nol, sehingga skor validasi berkelompoknya 81,89.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize, node distance=3mm and 4mm,
+  b/.style={draw,rounded corners=2pt,align=center,inner sep=2.5pt,fill=white,text width=#1},
+  b/.default=18mm,
+  e/.style={-{Stealth[length=1.6mm]},thick}]
+\node[b=15mm] (q) {paragraf +\\pertanyaan};
+\node[b=19mm,fill=blue!7,right=of q] (x) {XLM-R-large\\3 \textit{seed}, top-20};
+\node[b=19mm,right=of x] (t) {penanda sumber\\(\textit{shingle})};
+\node[b=30mm,fill=orange!12,above right=1mm and 5mm of t] (g) {\textbf{new}: Gemma 4 31B (M1) atau Qwen + tinjauan Gemma (M2/M3)};
+\node[b=23mm,fill=green!10,right=of g] (gt) {kunci ke rentang literal, pangkas (M1)};
+\node[b=30mm,fill=orange!12,below right=1mm and 5mm of t] (c) {\textbf{idk}: jawaban LLM vs jawaban pembaca};
+\node[b=23mm,fill=green!10,right=of c] (lr) {regresi logistik memilih salah satu};
+\draw[e] (q)--(x); \draw[e] (x)--(t); \draw[e] (t.east)--++(2mm,0)|-(g.west); \draw[e] (t.east)--++(2mm,0)|-(c.west); \draw[e] (g)--(gt); \draw[e] (c)--(lr);
+\end{tikzpicture}
+\caption{Struktur bersama ketiga sistem. Soal pada bacaan baru dijawab LLM. Pada bacaan IDK-MRC, jawaban pembaca dipertahankan kecuali regresi logistik memilih jawaban LLM.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Model 1: 18\_route (Naufal, Codabench 1133063)}
+Model 1 dibangun bertahap. Setiap tahap dikirim ke leaderboard, sehingga tahap-tahap ini sekaligus menjadi ablasinya (Tabel~\ref{tab:ladder}).
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{Ansambel dan ambang per segmen} (\#1). Tahap ini terdiri atas pembaca di atas saja.
+\item \textbf{LLM pada bacaan baru} (\#2). Pada bacaan baru, Gemma 4 31B (\nolinkurl{gemma-4-31b-it}) menerima satu permintaan per paragraf melalui Gemini API, dengan \textit{temperature} 0. Prompt berbahasa Indonesia meminta jawaban yang disalin persis dari paragraf. Prompt memuat paragraf, semua pertanyaan untuk paragraf itu, dan lima kandidat teratas pembaca ditambah opsi ``TIDAK ADA'', lalu meminta keluaran JSON. Jawaban kemudian dikunci ke paragraf: dicari dulu kecocokan persis tanpa memperhatikan huruf besar dan spasi, lalu rentang dengan F1 tertinggi jika F1 $\ge0{,}5$. Jika tidak ada yang lolos, sistem kembali ke jawaban pembaca. Sistem ini dipilih di antara varian perutean (semua soal, hanya soal yang pembacanya ragu, atau hanya kandidat pembaca) berdasarkan ShiftDev.
+\item \textbf{Pemangkasan ke konvensi anotasi} (\#3). LLM cenderung menjawab dengan frasa lengkap yang lebih panjang dari rentang emas. Aturan pemangkasan memotong jawaban ke kandidat pembaca yang terkandung di dalamnya, serta membuang sitasi, isi kurung, dan kata pembuka. Aturan dipilih pada \textit{val\_tune}.
+\item \textbf{Pemilih pada bacaan IDK-MRC} (\#4). Untuk soal ``idk'', Gemma juga dipanggil. Regresi logistik ($C=1$, bobot kelas seimbang) memutuskan, hanya ketika jawaban pembaca $r$ dan jawaban Gemma terpangkas $g$ berbeda, apakah $g$ dipakai. Fiturnya adalah tipe pertanyaan, probabilitas rentang terbaik dan probabilitas tanpa jawaban dari pembaca, kekosongan dan panjang kedua jawaban, serta F1 antara $r$ dan $g$. Model dilatih pada \textit{val\_tune}.
+\end{enumerate}
+Seluruh 2.335 permintaan dan respons Gemma disimpan sebagai Kaggle Dataset. Notebook submisi membangun ulang keempat berkas submisi dari log ini tanpa memanggil API, dan keempatnya identik byte demi byte dengan berkas yang dikirim. Biaya API nol karena seluruh panggilan memakai \textit{free tier}.
+
+\subsection{Model 2 dan 3: tinjauan kandidat dengan LLM berbobot terbuka (Aldo, Codabench 1138234 dan 1146986)}
+Kedua sistem memakai tiga pembaca XLM-R-large SQuAD2~\citep{deepsetxlmr} yang dilatih selama 10 epoch pada 8.042 soal resmi dengan laju belajar $1{,}5\times10^{-5}$, batch efektif 16 dan \textit{seed} 13, 42, dan 87. Bobot tiap pembaca dirata dari \textit{epoch} 4--10, lalu logit awal dan akhir rentang dirata antar-pembaca. Usulan generatif datang dari Qwen3.6-35B-A3B, Gemma 4 26B A4B (keduanya campuran pakar), dan Gemma 4 31B (padat). Bobot GGUF terkuantisasi dijalankan di Kaggle 2$\times$T4 melalui \texttt{llama.cpp}, dengan suhu nol dan \textit{seed} 42. Instruksi meminta satu rentang literal dari bacaan atau string kosong. Keluaran yang tidak dapat dipadankan dengan bacaan ditandai tidak valid.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{Bacaan IDK-MRC.} Qwen mula-mula menjawab tanpa melihat pembaca. Jawaban pembaca dipertahankan jika sepadan setelah normalisasi. Pada 262 soal dengan usulan berbeda, Gemma 26B meninjau kandidat Qwen dan pembaca. Jika ada usulan kosong atau tidak valid, Gemma 31B menerima seluruh kelompok pertanyaan itu, dan hanya usulan kosong atau tidak valid yang dapat diganti dengan rentang sah dan terisi. Pemilih regresi logistik ($C=0{,}1$) menilai pasangan rentang dengan margin logit jawaban kosong, panjang, irisan token, angka, kapitalisasi, dan kata tanya. \textbf{Model 2} (eksperimen 22) memakai hasil pemilih ini.
+\item \textbf{Duel dua rentang (Model 3, eksperimen 23).} Untuk 116 pasangan rentang terisi yang berbeda, Gemma 31B membandingkan keduanya dalam dua urutan. Bukti dari kedua urutan menjadi fitur salah satu pemilih khusus. Model 3 merata-ratakan tiga peluang dari pemilih awal dan dua pemilih khusus rentang, masing-masing tanpa dan dengan bukti duel. Keputusan kosong tidak diubah.
+\item \textbf{Bacaan baru.} Semua soal ditinjau Gemma 26B dengan saran Qwen. Aturan pengisian Gemma 31B yang sama berlaku, dan usulan tidak valid kembali ke Qwen. Jalur ini dipilih pada 100 soal ShiftDev-\textit{report}, tempat tinjauan Gemma 26B mencapai 92,69 dibanding Qwen 87,50.
+\end{enumerate}
+Pemilih khusus menggunakan regresi logistik dengan fitur yang distandardisasi. Targetnya ialah kandidat dengan skor lebih tinggi. Selisih absolut skor menjadi bobot contoh dan pasangan seri diabaikan. Pemilih dilatih dan dinilai dengan lima lipatan berkelompok bacaan pada 2.003 soal validasi, lalu dilatih ulang pada seluruh validasi untuk inferensi uji. Pelatihan XLM-R dan inferensi generatif berlangsung di Kaggle. Logit uji XLM-R dihitung di Apple MPS dan CSV semula dirakit lokal. Setelah penutupan leaderboard, notebook \texttt{udah-bener-itu-kok-submission-1138234} (v1) dan \texttt{-1146986} (v2) mengulang pemilihan dari logit serta keluaran tersimpan. Kedua CSV identik secara byte dengan CSV dalam arsip lokal tim untuk kedua ID, dan skornya cocok dengan leaderboard.
+
+% =====================================================================
+\section{Rancangan Eksperimen}\label{sec:design}
+\paragraph{Protokol.} Seleksi dilakukan pada \textit{val\_tune}, ShiftDev-\textit{tune}, atau lipatan pelatihan. Pelaporan dilakukan pada \textit{val\_report}, ShiftDev-\textit{report}, atau lipatan yang ditahan. Perbedaan antara dua sistem diuji dengan \textit{bootstrap} berpasangan 10.000 kali yang mengambil ulang seluruh paragraf~\citep{berg2012empirical}, karena soal pada paragraf yang sama saling berkorelasi. Sebelum submisi, kami juga menghitung batas galat standar untuk selisih skor uji, yaitu $100\sqrt{k}/1935$ jika $k$ jawaban berbeda. Dengan ini, kenaikan kecil di leaderboard tidak langsung dianggap nyata.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{llr}
+\toprule
+Tahap & Sistem & Skor validasi \\
+\midrule
+Klasik & LightGBM dengan fitur leksikal kandidat rentang & 45,60 \\
+Jaringan saraf & BiDAF-lite~\citep{seo2017bidirectional} & 43,24 \\
+
+\textit{Encoder} multibahasa & XLM-R-large, 1 \textit{seed} & 81,03 \\
+ & XLM-R-large, rata-rata logit 3 \textit{seed} & 81,89 \\
+Tinjauan LLM (Aldo) & + pemilih Qwen (20) $\to$ tinjauan Gemma 26B (21) & 82,91 $\to$ 83,58 \\
+ & + pengisian Gemma 31B (22, \textbf{Model 2}) & 83,95 \\
+ & + duel dua rentang (23, \textbf{Model 3}) & 84,18 \\
+\bottomrule
+\end{tabular}
+\caption{Perkembangan sistem pada 2.003 soal validasi resmi, dinilai dengan skrip resmi. Baris tinjauan LLM memakai validasi silang berkelompok. Validasi sudah dipakai berulang kali untuk eksplorasi, sehingga angka absolutnya optimistis.}
+\label{tab:progress}
+\end{table}
+
+\subsection{Pembanding tradisional dan end-to-end}
+Kedua pembanding memakai 6.435 soal latih, 803 soal pengembangan dan seed 13. Ambang jawaban kosong ditentukan pada data pengembangan. Skor uji pembanding dihitung dari arsip lokal sebelum penutupan yang dinilai setelah kunci dirilis. Kami mereproduksi kedua CSV di Kaggle tanpa kunci uji. Keduanya tidak memiliki ID leaderboard terverifikasi.
+
+\paragraph{LightGBM.} Pengklasifikasi LightGBM~\citep{ke2017lightgbm} menilai keterjawaban dari 27 fitur. Regresi logistik mengurutkan kalimat berdasarkan 16 fitur, termasuk BM25, kemiripan TF-IDF dan posisi kalimat. Dari dua kalimat terbaik, LambdaRank memilih rentang maksimal delapan kata memakai 56 fitur, termasuk kedekatan kata pertanyaan, kesesuaian tipe entitas dan pola kapitalisasi. Pada 432 soal pengembangan berjawaban, dua kalimat teratas memuat kalimat acuan pada 88,66\% kasus. Hanya 73,38\% memuat rentang acuan dalam daftar kandidat. Kesalahan pembentukan kandidat tidak dapat dipulihkan oleh pemeringkat.
+
+\paragraph{BiDAF-lite.} Pembaca ini mempelajari posisi awal dan akhir langsung dari pasangan bacaan dan pertanyaan. Vektor kata 100 dimensi dan 50 filter CNN karakter digabung lewat lapisan \textit{highway}. BiLSTM dengan ukuran tersembunyi 64 mengodekan kedua urutan. Perhatian dua arah menyelaraskan kata bacaan dengan pertanyaan dan menyoroti bagian bacaan yang relevan. Dua BiLSTM pemodelan memasok prediksi posisi awal dan akhir. Token khusus pada indeks nol mewakili jawaban kosong. Skor kosong adalah $p_s(0)p_e(0)/(p_s(0)p_e(0)+b)$ dengan $b$ hasil kali peluang terbaik untuk rentang sah hingga 30 token. Model memakai konteks maksimal 400 token, batch 32, laju belajar 0,002 dan dropout 0,2. Bobot terbaik berasal dari epoch 8.
+
+\paragraph{Dampak keputusan kosong.} Pada 1.525 soal uji berjawaban, LightGBM mengosongkan 1.083 dan BiDAF 1.222. Skornya masing-masing 25,79 dan 26,06. Pada bacaan baru saja, keduanya mencapai 13,81 dan 15,27. Sebagai perbandingan, selalu mengosongkan keluaran memberi 14,59 pada segmen tersebut. Perubahan proporsi soal tanpa jawaban membuat ambang dari data pengembangan sulit dialihkan. Pembaca pralatih juga memperoleh lebih banyak data latih, sehingga selisih skor tidak dapat diatribusikan pada arsitektur saja.
+
+\paragraph{Keputusan pada validasi.} Kami membandingkan dua cara memakai Gemma 31B pada lima lipatan yang sama. Memakai tinjauannya saja menghasilkan 83,72. Membatasi pengisian pada keluaran Gemma 26B yang kosong atau tidak valid menghasilkan 83,95. Selisih terhadap tinjauan 26B saja sebesar 0,37 poin dengan interval 95\% $[-0{,}09;0{,}85]$. Pada eksperimen 23, mengikuti keputusan langsung atas seluruh opsi menurunkan skor ke 79,43. Pilihan berubah pada 75 dari 615 soal saat urutan dibalik. Kami kemudian membatasi peninjauan pada dua rentang terisi dan mempertahankan keputusan kosong. Instruksi juga berubah, sehingga pengaruh jumlah opsi tidak terisolasi.
+
+% =====================================================================
+\section{Hasil}\label{sec:results}
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{Validasi} & \multicolumn{3}{c}{Uji (leaderboard)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Model & \textit{val\_report} & 5 lipatan & EM & F1 & Skor & Codabench \\
+\midrule
+Model 1: 18\_route & 82,93 & -- & 77,16 & 87,18 & 82,17 & 1133063 \\
+Model 2: tinjauan + pengisian (22) & 84,94 & 83,95 & 80,10 & 87,70 & 83,90 & 1138234 \\
+Model 3: + duel dua rentang (23) & 85,76 & 84,18 & 80,47 & 87,99 & \textbf{84,23} & 1146986 \\
+\bottomrule
+\end{tabular}
+\caption{Ketiga model yang dilaporkan. \textit{val\_report} adalah 1.012 soal yang sama untuk ketiganya. Model 1 tidak memiliki angka lima lipatan karena pemilihnya dilatih pada \textit{val\_tune}.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength\tabcolsep{3.6pt}
+\begin{tabular}{llrrrr}
+\toprule
+Tahap (Codabench) & Perubahan & Uji & IDK-MRC & Baru & Selisih [95\%] \\
+\midrule
+\#1 (1108781) & pembaca, ambang per segmen & 57,04 & 78,21 & 40,86 & \\
+\#2 (1108980) & + Gemma pada bacaan baru & 81,32 & 78,21 & 83,69 & +24,28 [22,03; 26,65] \\
+\#3 (1132602) & + pemangkasan & 81,55 & 78,21 & 84,10 & +0,24 [$-$0,18; 0,65] \\
+\#4 (1133063) & + pemilih pada bacaan IDK-MRC & 82,17 & 79,64 & 84,10 & +0,62 [$-$0,15; 1,40] \\
+\bottomrule
+\end{tabular}
+\caption{Ablasi Model 1 pada set uji. Keempat tahap dikirim ke leaderboard sebelum batas waktu, dan skor per segmen dihitung dengan kunci uji. Selisih dihitung terhadap tahap sebelumnya.}
+\label{tab:ladder}
+\end{table}
+
+Tabel~\ref{tab:main} memuat ketiga model. Urutannya sama di validasi dan uji, dan skor uji berada dalam 1 poin dari estimasi validasi lima lipatan untuk Model 2 dan 3. Tabel~\ref{tab:ladder} menunjukkan bahwa hampir seluruh kenaikan Model 1 berasal dari perutean ke LLM. Tahap ini mengubah 701 jawaban: 604 membaik dan 51 memburuk. Pemangkasan dan pemilih masing-masing kecil dan intervalnya mencakup nol jika dilihat dari set uji saja. Meski begitu, arahnya sesuai prediksi yang dicatat sebelum submisi. Untuk pemilih, estimasi \textit{val\_report} +1,66 $[0{,}16; 3{,}18]$ pada bacaan IDK-MRC terbukti di uji (+1,43), sesuai harapan karena validasi dan bacaan IDK-MRC uji berasal dari sumber yang sama. 
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrr@{\hspace{1.3em}}lrr}
+\toprule
+\multicolumn{3}{c}{Model 2/3 per sumber} & \multicolumn{3}{c}{Model 1: satu komponen diubah} \\
+\cmidrule(r{1.5em}){1-3}\cmidrule(l){4-6}
+Keluaran & IDK-MRC & Baru & Varian & Skor & Selisih [95\%] \\
+\midrule
+XLM-R & 79,48 & 52,05 & tanpa Gemma (baru) & 57,66 & $-$24,51 [$-$26,79; $-$22,33] \\
+Usulan Qwen & 74,23 & 78,34 & IDK-MRC selalu Gemma & 81,74 & $-$0,43 [$-$1,37; 0,61] \\
+22 (Model 2) & 81,44 & 85,78 & tanpa pemangkasan & 81,89 & $-$0,28 [$-$0,72; 0,15] \\
+23 (Model 3) & 82,20 & 85,78 & + aturan \textit{list} & 81,87 & $-$0,30 [$-$0,56; $-$0,07] \\
+ & & & satu \textit{seed} pembaca & 81,83--82,57 & interval mencakup 0 \\
+ & & & pemilih oracle & 84,92 & +2,75 \\
+\bottomrule
+\end{tabular}
+\caption{Ablasi uji pascakompetisi tanpa model baru. Kiri: skor arsip beku per sumber bacaan. Kanan: Model 1 dibangun ulang dari bagiannya, lalu satu komponen diubah; ambang dan pemilih di-fit ulang pada validasi seperti tahap aslinya, dan kunci uji hanya dipakai untuk menilai. Selisih terhadap 82,17.}
+\label{tab:ablation}
+\end{table}
+
+Tabel~\ref{tab:ablation} melengkapi tangga ini. Pada Model 2/3, urutan pembaca dan Qwen berbalik menurut sumber: pembaca unggul di IDK-MRC, Qwen di bacaan baru, dan tinjauan 22 menambah 7,44 poin atas Qwen di bacaan baru. Seluruh 32 perubahan Model 3 terjadi pada bacaan IDK-MRC (14 memperbaiki EM, 7 merusaknya), dengan selisih keseluruhan +0,33 $[-0{,}06; 0{,}75]$, sehingga keunggulannya belum pasti. Pada Model 1, menghapus Gemma di bacaan baru menghapus hampir seluruh kenaikan, sedangkan \textit{grounding}, \textit{fallback} pembaca, dan ambang per segmen masing-masing mengubah paling banyak 17 jawaban. Aturan \textit{list} yang ditolak validasi memang merugikan di uji: interval untuk aturan ini dan untuk penghapusan Gemma pada bacaan baru sama-sama berada di bawah nol. Pemilih oracle menunjukkan batas atas kenaikan skor keseluruhan sebesar 2,75 poin jika pemilihan pada bacaan IDK-MRC selalu tepat di antara kandidat yang tersedia: kandidatnya sudah ada, yang kurang adalah sinyal untuk memilih.
+
+% =====================================================================
+\section{Analisis}\label{sec:analysis}
+\subsection{Di mana model berhasil dan gagal}
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Hasil Model 1 pada uji & Bacaan IDK-MRC (838) & Bacaan baru (1.097) & Semua \\
+\midrule
+Benar persis & 74,9\% & 78,9\% & 77,2\% \\
+Batas: terlalu panjang & 6,2\% & 11,0\% & 8,9\% \\
+Batas: terlalu pendek & 7,2\% & 3,7\% & 5,2\% \\
+Batas: bergeser & 1,4\% & 1,2\% & 1,3\% \\
+Rentang salah & 4,5\% & 2,8\% & 3,6\% \\
+Abstain pada soal terjawab & 3,2\% & 1,6\% & 2,3\% \\
+Menjawab soal tak terjawab & 2,5\% & 0,7\% & 1,5\% \\
+\bottomrule
+\end{tabular}
+\caption{Jenis hasil Model 1 pada set uji, dihitung dengan kunci uji. ``Batas'' berarti F1 $>0$ tetapi tidak persis sama.}
+\label{tab:errors}
+\end{table}
+
+\paragraph{Kesalahan utama adalah batas rentang.} Pada Model 1, 15,4\% jawaban tumpang tindih dengan jawaban emas tetapi tidak persis sama (Tabel~\ref{tab:errors}). Jumlah ini jauh lebih besar daripada rentang yang salah sama sekali (3,6\%) dan kesalahan keputusan abstain (3,8\%). Polanya berbeda per sumber. Pada bacaan baru, jawaban terlalu panjang mendominasi (11,0\%), karena LLM menyertakan frasa penjelas yang tidak dimasukkan mahasiswa ke rentang emas. Pada bacaan IDK-MRC, jawaban terlalu pendek lebih sering (7,2\%), karena pembaca memotong frasa nama atau keterangan. Model 3 menunjukkan pola yang sama: dari 378 kesalahan EM, 232 tumpang tindih sebagian, 72 rentang salah, 48 abstain pada soal terjawab, dan 26 menjawab soal tak terjawab. Selisih F1 dan EM Model 3 sebesar 7,52 poin menunjukkan kredit parsial ini. Tumpang tindih token saja tidak menjamin bahwa kedua rentang menunjuk entitas yang sama.
+
+\paragraph{Soal terjawab pada bacaan IDK-MRC adalah sel terlemah.} Skornya 74,6, sedangkan soal terjawab pada bacaan baru mendapat 82,2. Keputusan abstain cukup andal di kedua sumber: 91,6 dan 95,0 pada soal tak terjawab. Paragraf IDK-MRC banyak memuat soal jebakan dengan kata yang tumpang tindih, dan rentang emasnya kerap memuat konteks tambahan yang tidak konsisten antaranotator.
+
+\paragraph{Tipe pertanyaan.} Pada bacaan baru, LLM menaikkan setiap tipe pertanyaan sebesar 33--53 poin dibanding pembaca. Contohnya ``di mana'' (30,8 $\to$ 84,1) dan ``siapa'' (37,9 $\to$ 87,4). Pada bacaan IDK-MRC, pemilih paling membantu soal ``siapa'' (76,0 $\to$ 80,5).
+
+\subsection{Apakah estimasi pengembangan bertahan di uji}
+Validasi memprediksi dengan baik bagian uji yang berasal dari sumber yang sama. Untuk pemilih IDK-MRC, prediksinya +1,66 dan hasil uji +1,43. ShiftDev tepat untuk LLM (86,0 vs 83,7 pada bacaan baru uji) tetapi terlalu optimistis untuk pembaca (55,8 vs 40,9). Pada soal mahasiswa yang asli, pembaca jauh lebih sering abstain daripada pada soal sintetis yang dibuat LLM. Set sintetis menangkap arah pergeseran tetapi meremehkan besarnya. Untuk pemangkasan, validasi memprediksi +0,9 hingga +1,6, sedangkan hasil uji hanya +0,24. Konvensi batas rentang mahasiswa tampaknya berbeda dari konvensi IDK-MRC yang dipakai untuk menyetel aturan.
+
+\subsection{Kapan perbandingan dua rentang membantu?}
+Ketika ditanya nama ibu kota Australia, kedua pembanding mengosongkan jawaban. Model 2 memilih Melbourne dan Model 3 memperbaikinya menjadi Canberra. Kedua kandidat sama-sama nama kota, sehingga pemeriksaan tipe entitas saja tidak cukup. Sebaliknya, pada soal perancang Monas, LightGBM memilih Sukarno dan BiDAF memilih 80 hektare. Model 2 mengambil kedua nama yang diminta, Frederich Silaban dan R. M. Soedarsono. Model 3 hanya mempertahankan nama pertama. Pemendekan menghilangkan satu entitas yang diperlukan.
+
+EM Model 3 mencapai 78,24\% untuk acuan satu kata (409 soal), 80,65\% untuk dua hingga empat kata (775), dan 66,86\% untuk lima kata atau lebih (341). Acuan panjang membuka lebih banyak kemungkinan salah batas tetapi juga dapat berbeda dalam jenis pertanyaan. Pengelompokan memakai panjang acuan pertama.
+
+\subsection{Keterbatasan}
+Validasi resmi dipakai berulang kali untuk eksplorasi, sehingga skor validasi absolut optimistis. Bacaan baru hanya terwakili oleh 96 soal validasi (50 pada bagian pelaporan) dan 203 soal sintetis. Pemangkasan disetel pada konvensi IDK-MRC dan sebagian besar tidak berpindah ke soal mahasiswa. Model 1 bergantung pada Gemini API. Meskipun semua respons tersimpan, menjalankan ulang dengan panggilan baru dapat memberi hasil berbeda jika model di sisi penyedia berubah. Model 2 dan 3 memakai kuantisasi 4--5 bit, sehingga perbandingan antar-LLM tidak memisahkan efek arsitektur dari efek kuantisasi.
+
+% =====================================================================
+\section{Kesimpulan}
+Pada Model 1, perutean soal bacaan baru ke Gemma menaikkan skor dari 57,04 menjadi 81,32. Pemangkasan dan pemilih IDK-MRC kemudian menghasilkan 82,17. Model 2 dan 3 menggunakan pembaca, model generatif dan pemilih yang berbeda. Karena itu selisih antarsistem tidak mengukur pengaruh satu komponen saja. Model 3 memperoleh skor tertinggi 84,23, tetapi interval selisih terhadap Model 2 masih mencakup nol. Kesalahan yang tersisa terutama melibatkan rentang yang hanya cocok sebagian dengan acuan.
+
+\section*{Deklarasi Penggunaan AI}
+OpenAI Codex membantu menyusun kode dan menjalankan eksperimen Aldo (09--18 seri pertama, 20--27, 32) serta memeriksa arsip, mereproduksi keluaran, menghitung metrik dan menyusun laporan. Claude Code membantu implementasi, analisis statistik, dan penyusunan draf seri kedua (09--19, 29, 36), notebook Kaggle Model 1, dan draf laporan ini. Claude Sonnet dan Gemini membuat dan memeriksa data sintetis ShiftDev. Gemma dan Qwen berperan sebagai model dalam eksperimen. Semua angka berasal dari skrip evaluasi dan catatan Codabench tim. 
+
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

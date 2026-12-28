@@ -24,11 +24,11 @@
 \def\yK{-50mm} \def\yD{-65mm} \def\yE{-83mm} \def\yF{-101mm}
 % --- span-extraction model (full width)
 \node[m=\W,minimum height=9mm]  (a1) at (0mm,\yA)   {XLM-R-large (umum), 3 \textit{seed}};
-\node[ch=\W,minimum height=9mm] (a2) at (62mm,\yA)  {XLM-R-large SQuAD2, 3 \textit{seed},\\rata bobot \textit{epoch} 4--10};
-\node[ch=\W,minimum height=9mm] (a3) at (124mm,\yA) {XLM-R-large SQuAD2, 3 \textit{seed},\\rata bobot \textit{epoch} 4--10};
+\node[ch=\W,minimum height=9mm] (a2) at (62mm,\yA)  {XLM-R-large SQuAD2, 3 \textit{seed},\\\textit{weight averaging} \textit{epoch} 4--10};
+\node[ch=\W,minimum height=9mm] (a3) at (124mm,\yA) {XLM-R-large SQuAD2, 3 \textit{seed},\\\textit{weight averaging} \textit{epoch} 4--10};
 \node[m=\W,minimum height=9mm]  (b1) at (0mm,\yB)   {dekode tiap \textit{seed} (top-20 rentang),\\lalu rata peluang rentang};
-\node[ch=\W,minimum height=9mm] (b2) at (62mm,\yB)  {rata logit awal/akhir,\\lalu dekode sekali (top-20)};
-\node[ch=\W,minimum height=9mm] (b3) at (124mm,\yB) {rata logit awal/akhir,\\lalu dekode sekali (top-20)};
+\node[ch=\W,minimum height=9mm] (b2) at (62mm,\yB)  {rata \textit{start/end logit},\\lalu dekode sekali (top-20)};
+\node[ch=\W,minimum height=9mm] (b3) at (124mm,\yB) {rata \textit{start/end logit},\\lalu dekode sekali (top-20)};
 \foreach \c/\x in {1/0mm,2/62mm,3/124mm}{\node[m=\W,minimum height=7mm] (c\c) at (\x,\yC) {klasifikasi bacaan IDK-MRC/mahasiswa};}
 % --- branch headers
 \foreach \c in {1,2,3}{
@@ -37,9 +37,9 @@
 }
 % --- student branch (left sub-column)
 \node[m]  (d1) at (S1|-0,\yD) {Gemma 4 31B (API) menjawab};
-\node[ch] (d2) at (S2|-0,\yD) {Qwen 3.6 35B mengusulkan, Gemma 4 26B meninjau, Gemma 31B mengisi kosong};
-\node[ch] (d3) at (S3|-0,\yD) {Qwen 3.6 35B mengusulkan, Gemma 4 26B meninjau, Gemma 31B mengisi kosong};
-\node[m]  (e1) at (S1|-0,\yE) {cocokkan ke paragraf (gagal: model ekstraksi)};
+\node[ch] (d2) at (S2|-0,\yD) {Qwen 3.6 mengusulkan, Gemma 26B meninjau, 31B mengisi kosong};
+\node[ch] (d3) at (S3|-0,\yD) {Qwen 3.6 mengusulkan, Gemma 26B meninjau, 31B mengisi kosong};
+\node[m]  (e1) at (S1|-0,\yE) {cocokkan ke paragraf (gagal: \textit{span-extraction model})};
 \node[ch] (e2) at (S2|-0,\yE) {usulan tak valid kembali ke Qwen};
 \node[ch] (e3) at (S3|-0,\yE) {usulan tak valid kembali ke Qwen};
 \node[m]  (f1) at (S1|-0,\yF) {pangkas ke konvensi anotasi};
@@ -47,14 +47,14 @@
 \node[no] (f3) at (S3|-0,\yF) {tanpa pemangkasan};
 % --- IDK-MRC branch (right sub-column)
 \node[m]  (g1) at (I1|-0,\yD) {Gemma 4 31B menjawab, lalu dipangkas};
-\node[ch] (g2) at (I2|-0,\yD) {Qwen menjawab; Gemma 26B meninjau 262 soal berbeda; Gemma 31B mengisi kosong};
-\node[ch] (g3) at (I3|-0,\yD) {Qwen menjawab; Gemma 26B meninjau 262 soal berbeda; Gemma 31B mengisi kosong};
+\node[ch] (g2) at (I2|-0,\yD) {Qwen menjawab; Gemma 26B meninjau 262 yang berbeda; 31B mengisi kosong};
+\node[ch] (g3) at (I3|-0,\yD) {Qwen menjawab; Gemma 26B meninjau 262 yang berbeda; 31B mengisi kosong};
 \node[no] (h1) at (I1|-0,\yE) {tanpa duel};
 \node[no] (h2) at (I2|-0,\yE) {tanpa duel};
 \node[p3] (h3) at (I3|-0,\yE) {duel Gemma 31B, dua urutan (116 pasangan)};
-\node[m]  (i1) at (I1|-0,\yF) {regresi logistik ($C{=}1$): model ekstraksi vs LLM};
-\node[ch] (i2) at (I2|-0,\yF) {regresi logistik ($C{=}0{,}1$) atas pasangan rentang};
-\node[p3] (i3) at (I3|-0,\yF) {rata 3 pemilih (2 memakai bukti duel)};
+\node[m]  (i1) at (I1|-0,\yF) {\textit{selector} ($C{=}1$): \textit{span-extraction model} vs LLM};
+\node[ch] (i2) at (I2|-0,\yF) {\textit{selector} ($C{=}0{,}1$) atas pasangan rentang};
+\node[p3] (i3) at (I3|-0,\yF) {rata 3 \textit{selector} (2 memakai hasil duel)};
 % --- arrows: trunk, fork, branches
 \foreach \c in {1,2,3}{
   \draw[e] (t\c) -- (a\c); \draw[e] (a\c) -- (b\c); \draw[e] (b\c) -- (c\c);
@@ -72,7 +72,7 @@
     \node[fit=(ki\c)(i\c),inner sep=0.9mm,fill=green!7,draw=green!45!black!60,rounded corners=2pt] {};
   }
 \end{scope}
-\node[font=\footnotesize\bfseries,rotate=90,anchor=south] at ($(B0.west)+(-1mm,0)$) {model ekstraksi rentang};
+\node[font=\footnotesize\bfseries,rotate=90,anchor=south] at ($(B0.west)+(-1mm,0)$) {\textit{span-extraction model}};
 % legend
 \node[m=12mm,minimum height=4mm,anchor=north west] (L1) at ($(f1.south west)+(0,-5mm)$) {sama};
 \node[ch=30mm,minimum height=4mm,right=2mm of L1] (L2) {berbeda dari Pipeline 1};

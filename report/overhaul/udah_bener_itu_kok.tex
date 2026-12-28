@@ -1,0 +1,372 @@
+% Laporan akhir (Addendum 2): paling banyak 12 halaman, tanpa lampiran, font 11pt, satu kolom.
+% Basis: final.tex dari Drive (26 Des 2026), direvisi sekali menurut keputusan 1--44 di
+% experiments/36-test-analysis-route18/analysis/backlog_findings.md (bagian 7).
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[indonesian]{babel}
+\graphicspath{{../assets/figures/}}
+\setlength{\emergencystretch}{2em}
+
+% Istilah tetap (keputusan 6, 17, 44)
+\newcommand{\nama}[1]{\textbf{\texttt{#1}}}
+\newcommand{\q}{\textit{question}}
+\newcommand{\Q}{\textit{Question}}
+\newcommand{\sem}{\textit{span-extraction model}}
+\newcommand{\sel}{\textit{selector}}
+\newcommand{\thr}{\textit{threshold}}
+\newcommand{\gold}{\textit{gold}}
+\newcommand{\ans}{\textit{answerable}}
+\newcommand{\unans}{\textit{unanswerable}}
+\newcommand{\Sem}{\textit{Span-extraction model}}
+\newcommand{\Sel}{\textit{Selector}}
+\newcommand{\Thr}{\textit{Threshold}}
+\newcommand{\Gold}{\textit{Gold}}
+
+\title{Pemahaman Bacaan Ekstraktif Bahasa Indonesia:\\ \textit{Span-Extraction Model} XLM-R dan LLM yang Dirutekan per Sumber Bacaan}
+\author{Kelompok \textit{udah bener itu kok}\\[2pt]
+Muhammad Aldo Fahrezy \quad Naufal Zafran Fadil \quad Fernando Lawrence}
+\date{Desember 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Ringkasan}
+Kami membangun tiga pipeline pemahaman bacaan ekstraktif; yang terbaik, \nama{Pipeline 3}, memperoleh 84,23 pada leaderboard (EM 80,47; F1 87,99). Ketiganya memakai \sem{} XLM-R-large dan memisahkan \q{} menurut sumber bacaan. \textit{Test set} memuat 838 \q{} pada bacaan IDK-MRC, yang serupa dengan \textit{train set}, dan 1.097 \q{} pada bacaan tulisan mahasiswa yang tidak ada di data latih maupun seleksi. \Sem{} saja mencapai 78,2 pada bacaan IDK-MRC tetapi hanya 40,9 pada bacaan mahasiswa karena terlalu sering abstain, dan bukti untuk memisahkan kedua sumber sudah tersedia sebelum \textit{test gold} dirilis. Pada bacaan mahasiswa, jawaban diserahkan kepada LLM (+24,3 poin); pada bacaan IDK-MRC, sebuah \sel{} memilih antara jawaban \sem{} dan LLM. \nama{Pipeline 2} dan \nama{Pipeline 3} menambahkan tinjauan oleh LLM berbobot terbuka, dan \nama{Pipeline 3} juga membandingkan dua rentang secara langsung. Setiap komponen dipilih pada \textit{validation set} atau ShiftDev sebelum dikirim.
+
+Analisis dengan \textit{test gold} menunjukkan bahwa sisa kesalahan terutama berupa batas rentang: pada \nama{Pipeline 1}, kesalahan batas menghabiskan 10,44 poin dan kesalahan isi 7,39. Mahasiswa menandai rentang \gold{} yang lebih pendek daripada anotator IDK-MRC. Kandidat yang benar sering sudah tersedia (\textit{oracle} 90,13), tetapi tidak ada \sel{} yang kami uji, baik aturan, fitur klasik, maupun model saraf, yang memilihnya dengan andal.
+
+% =====================================================================
+\section{Pendahuluan}
+Tugas ini adalah pemahaman bacaan ekstraktif bergaya SQuAD~2.0~\citep{rajpurkar2018know}. Untuk setiap pasangan paragraf dan \q, model mengembalikan satu rentang teks dari paragraf, atau jawaban kosong jika paragraf tidak memuat jawaban. Skor adalah rata-rata Exact Match (EM) dan F1 token terhadap jawaban \gold{} yang paling cocok. Kecuali dinyatakan lain, \emph{normalisasi} dalam laporan ini adalah normalisasi skrip resmi: huruf kecil, tanda baca dan simbol diganti spasi, titik pemisah ribuan dihapus, dan spasi berlebih dirapikan. Untuk prediksi $p$ dan \gold{} $g$ yang sudah dinormalisasi, EM bernilai 1 jika keduanya sama persis, dan
+\[
+\text{F1} = \frac{2PR}{P+R}, \qquad P = \frac{|p \cap g|}{|p|}, \quad R = \frac{|p \cap g|}{|g|},
+\]
+dengan $|p \cap g|$ jumlah token yang sama (dihitung sebagai kantong kata). Skor per \q{} adalah $\tfrac{1}{2}(\text{EM}+\text{F1}) \in [0,1]$, dan skor leaderboard adalah rata-ratanya pada skala 0--100.
+
+\paragraph{Istilah.} \emph{Pipeline} adalah rangkaian lengkap dari masukan sampai jawaban yang dikirim; ketiga pipeline disebut \nama{Pipeline 1}, \nama{Pipeline 2}, dan \nama{Pipeline 3}. Kata \emph{model} hanya dipakai untuk komponen di dalam pipeline: \sem{} adalah XLM-R yang di-\textit{fine-tune} untuk menandai rentang jawaban (satu \textit{seed} atau \textit{ensemble} tiga \textit{seed}); LLM adalah model generatif Gemma atau Qwen; \sel{} adalah regresi logistik yang memilih di antara dua kandidat jawaban. \emph{Bacaan IDK-MRC} adalah paragraf yang berasal dari korpus publik IDK-MRC~\citep{putri2022idk}; \emph{bacaan mahasiswa} adalah paragraf yang ditulis mahasiswa dalam \emph{tugas individu} mata kuliah ini, yaitu tugas ketika setiap mahasiswa menulis satu paragraf beserta \q-nya. \Q{} dari tugas individu hanya muncul di \textit{test set}.
+
+% =====================================================================
+\section{Data}\label{sec:data}
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+Set & \Q & Paragraf & \unans & Bacaan IDK-MRC & Panjang paragraf & Panjang jawaban \\
+\midrule
+\textit{Train} & 8.042 & 3.271 & 44,2\% & 95,5\% & 79,5 kata & 4,9 kata \\
+\textit{Validation} & 2.003 & 968 & 36,0\% & 95,2\% & 81,1 kata & 5,0 kata \\
+\textit{Test} & 1.935 & 1.326 & 21,2\% & 43,3\% & 106,9 kata & 4,0 kata \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Statistik data. Kolom ``Bacaan IDK-MRC'' adalah porsi \q{} yang paragrafnya ditemukan di IDK-MRC. Panjang jawaban memakai \gold{} pertama; statistik \textit{test set} dihitung setelah \textit{test gold} dirilis.}
+\label{tab:data}
+\end{table}
+
+\textit{Train set} dan \textit{validation set} hampir seluruhnya berasal dari IDK-MRC. Pada \textit{test set}, 1.097 \q{} (56,7\%) memakai bacaan mahasiswa. Bacaan ini lebih panjang, jawabannya lebih pendek, dan porsi \q{} \unans{} jauh lebih kecil: 14,6\% pada bacaan mahasiswa dibanding 29,8\% pada bacaan IDK-MRC. Panjang rata-rata teks \q{} naik dari 5,8 kata pada \textit{train set} menjadi 9,7 kata pada \textit{test set}.
+
+\paragraph{Klasifikasi bacaan IDK-MRC/mahasiswa.} Untuk setiap paragraf kami memeriksa apakah paragraf itu berasal dari IDK-MRC. Teks dinormalisasi lebih dulu (huruf kecil, hanya huruf dan angka). Paragraf dianggap bacaan IDK-MRC jika teksnya sama persis dengan satu paragraf IDK-MRC, atau jika minimal separuh dari urutan delapan kata berturut-turut di dalamnya juga muncul dalam satu paragraf IDK-MRC yang sama. Paragraf lain dianggap bacaan mahasiswa. Aturan ini hanya membaca teks paragraf, tidak pernah jawabannya, sehingga dapat dipakai sebelum \textit{test gold} dirilis. Hasilnya 838 \q{} pada bacaan IDK-MRC dan 1.097 pada bacaan mahasiswa.
+
+\paragraph{Pasangan \ans/\unans.} Sekitar tiga perempat \q{} \unans{} pada IDK-MRC adalah suntingan kecil dari \q{} \ans{} pada paragraf yang sama. Kami menyebut dua \q{} pada paragraf yang sama sebagai \emph{pasangan} jika keterjawabannya berlawanan dan irisan katanya (Jaccard atas kata huruf kecil) minimal 0,5; batas ini dipilih tanpa penyetelan. Pada \textit{train set}, 73,4\% \q{} \unans{} memiliki pasangan \ans, dan angkanya serupa pada \textit{validation set} (74,3\%) dan bacaan IDK-MRC uji (75,2\%). Pada bacaan mahasiswa hanya 1 dari 160 \q{} \unans{} yang memiliki pasangan: mahasiswa menulis \q{} \unans{} yang berdiri sendiri, biasanya satu per paragraf.
+
+\paragraph{Pembagian \textit{validation set}.} \textit{Validation set} resmi dibagi per paragraf menjadi \textit{val\_tune} (991 \q, untuk seleksi) dan \textit{val\_report} (1.012 \q, untuk pelaporan), dengan stratifikasi keterjawaban dan \textit{seed} 13. \nama{Pipeline 2} dan \nama{Pipeline 3} juga memakai \textit{5-fold cross-validation} yang dikelompokkan per paragraf (\textit{grouped}) pada seluruh 2.003 \q: semua \q{} dari satu paragraf masuk \textit{fold} yang sama, sehingga satu paragraf tidak pernah muncul sekaligus di data latih dan data evaluasi.
+
+\paragraph{ShiftDev.} \textit{Validation set} hanya memuat 96 \q{} di luar IDK-MRC (50 di \textit{val\_report}), dan tidak satu pun berasal dari tugas individu. Karena itu kami membangun ShiftDev, sebuah \textit{dev set} sintetis berisi 203 \q{} pada 41 paragraf bergaya tugas individu, sebelum \textit{test gold} dirilis dan tanpa melihat satu pun \q{} mahasiswa. Sebanyak 17 paragraf diambil dari Wikipedia bahasa Indonesia dan 24 ditulis dari topik yang diberikan. Claude Sonnet menyusun \q{} mengikuti ketentuan tugas individu, dan Gemini memeriksa jawabannya; dua dari 205 kandidat gugur. Kesepakatan dua model dapat mencerminkan bias bersama. ShiftDev dibagi menjadi ShiftDev-\textit{tune} dan ShiftDev-\textit{report}, dan hanya dipakai untuk seleksi.
+
+% =====================================================================
+\section{Mengapa \q{} dirutekan per sumber bacaan}\label{sec:why}
+Keputusan memisahkan kedua sumber bersandar pada lima bukti yang semuanya tersedia sebelum \textit{test gold} dirilis.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{Komposisi \textit{test set}.} \textit{Train set} dan \textit{validation set} sekitar 95\% bacaan IDK-MRC, sedangkan \textit{test set} hanya sekitar 44\%. Sisanya adalah \q{} dari tugas individu, yang tidak terwakili dalam data latih maupun seleksi.
+\item \textbf{Ketentuan tugas individu.} Ketentuan meminta satu paragraf bernuansa budaya Indonesia, \q{} parafrasa dan multi-langkah, serta paling banyak 20\% \q{} \unans{} yang ditulis sebagai jebakan irisan kata. \textit{Train set} memuat 44\% \q{} \unans.
+\item \textbf{Perilaku pada \textit{test set} tanpa label.} \Sem{} abstain pada 64\% \q{} bacaan mahasiswa, padahal ketentuan membatasi \q{} \unans{} pada 20\%.
+\item \textbf{Skor leaderboard pertama.} \Sem{} saja memperoleh 57,04, jauh di bawah estimasi \textit{validation set}.
+\item \textbf{ShiftDev.} Skor \sem{} turun dari 80,4 pada \textit{val\_report} menjadi 43,8 pada ShiftDev (selisih 36,6, interval 95\% $[28{,}6; 44{,}5]$), dengan pola abstain berlebihan yang sama.
+\end{enumerate}
+Sebaliknya, pada bacaan IDK-MRC \sem{} yang dilatih pada distribusi itu tetap setara dengan LLM: pada \textit{val\_report}, Gemma saja memperoleh 82,32 dan \sem{} 82,60. Karena itu LLM menggantikan \sem{} hanya pada bacaan mahasiswa, sedangkan pada bacaan IDK-MRC keduanya digabung.
+
+% =====================================================================
+\section{Model}\label{sec:models}
+\subsection{\Sem: XLM-RoBERTa large}
+Ketiga pipeline berangkat dari \sem{} XLM-R-large~\citep{conneau2020unsupervised}, yaitu \textit{encoder} Transformer 24 lapis (560 juta parameter) yang \textit{pretrained} pada teks 100 bahasa. Teks \q{} dan paragraf dirangkai menjadi satu urutan. Paragraf panjang dipotong menjadi jendela 384 token yang saling tumpang tindih 128 token. Untuk tiap posisi token $i \in \{0, 1, \dots, 383\}$ (bilangan bulat; posisi 0 adalah token \texttt{<s>}), representasi $h_i \in \mathbb{R}^{1024}$ diproyeksikan menjadi \textit{start logit} $s_i = w_s^\top h_i + b_s$ dan \textit{end logit} $e_i = w_e^\top h_i + b_e$. Logit adalah bilangan real tak terbatas ($s_i, e_j \in \mathbb{R}$), bukan peluang; softmax atas posisi mengubahnya menjadi peluang dalam $(0,1)$. Rentang $(i, j)$ dengan $i \le j \le i+29$ hanya diambil dari token paragraf, dengan skor $s_i + e_j$. Skor tanpa jawaban adalah $s_0 + e_0$, seperti pada BERT untuk SQuAD~2.0~\citep{devlin2019bert}. \Sem{} menjawab kosong jika skor tanpa jawaban melampaui skor rentang terbaik lebih dari sebuah \thr.
+
+\paragraph{\Sem{} \nama{Pipeline 1}.} XLM-R-large umum di-\textit{fine-tune} pada 8.042 \q{} \textit{train set}: 6 \textit{epoch}, \textit{learning rate} $1{,}5\times10^{-5}$, \textit{batch} efektif 16, dengan \textit{epoch} dipilih pada \textit{val\_tune}. Tiga \textit{seed} (13, 42, 87) digabung setelah dekode. Setiap \textit{seed} didekode sendiri: di tiap jendela diambil 20 posisi dengan \textit{start logit} tertinggi dan 20 dengan \textit{end logit} tertinggi, setiap pasangan sah dinilai dengan $s_i + e_j$ lalu dipetakan ke posisi karakter, dan disimpan 20 rentang karakter terbaik (\emph{top-20}) beserta skor tanpa jawaban terendah antarjendela. Softmax atas [tanpa jawaban, 20 rentang] mengubah skor itu menjadi peluang. \textit{Ensemble} merata-ratakan peluang setiap rentang karakter yang sama di ketiga \textit{seed} (rentang yang tidak muncul pada suatu \textit{seed} dihitung 0), menjawab dengan rentang berpeluang rata-rata tertinggi, dan abstain jika peluang tanpa jawaban dikurangi peluang rentang itu melampaui \thr. \Thr{} ditetapkan per segmen, dengan segmen bacaan IDK-MRC di-\textit{tune} pada \textit{val\_tune} dan segmen bacaan mahasiswa pada ShiftDev-\textit{tune}. Penggabungan pada rentang karakter tetap berlaku walaupun tokenisasi antar-\textit{encoder} berbeda.
+
+\paragraph{\Sem{} \nama{Pipeline 2} dan \nama{Pipeline 3}.} XLM-R-large yang sudah dilatih pada SQuAD~2.0~\citep{deepsetxlmr} di-\textit{fine-tune} 10 \textit{epoch} pada 8.042 \q{} dengan \textit{learning rate} $1{,}5\times10^{-5}$, \textit{batch} efektif 16, dan \textit{seed} 13, 42, dan 87, lalu bobot \textit{epoch} 4--10 dirata-ratakan (\textit{weight averaging}). Karena ketiga \textit{seed} memakai tokenisasi dan jendela yang sama, \textit{start logit} dan \textit{end logit} dirata-ratakan per token lebih dulu, lalu didekode sekali dengan pencarian top-20 yang sama. Skornya 81,89 pada \textit{5-fold cross-validation}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{pipelines_side_by_side.pdf}
+\caption{Ketiga pipeline berdampingan. Di bawah \sem{} dan klasifikasi bacaan, tiap pipeline bercabang menjadi jalur bacaan mahasiswa (kiri) dan bacaan IDK-MRC (kanan). Kotak abu-abu berbeda dari \nama{Pipeline 1}, kotak bergaris tebal berbeda dari \nama{Pipeline 2}, dan kotak putus-putus menandai modul yang tidak ada.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{\nama{Pipeline 1}: LLM lewat API dengan pemangkasan}
+\nama{Pipeline 1} dibangun dalam empat tahap.\footnote{Setiap tahap dikirim ke leaderboard, sehingga tahap-tahap ini sekaligus menjadi ablasi; hasilnya ada di Bagian~\ref{sec:results}, Tabel~\ref{tab:ladder}.}
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{Tahap 1: \textit{ensemble} dan \thr{} per segmen.} Hanya \sem{} di atas.
+\item \textbf{Tahap 2: LLM pada bacaan mahasiswa.} Gemma 4 31B menerima satu permintaan per paragraf dengan \textit{temperature} 0. Prompt berbahasa Indonesia memuat paragraf, semua \q{} untuk paragraf itu, dan lima kandidat teratas \sem{} ditambah opsi ``TIDAK ADA'', serta meminta jawaban yang disalin persis dari paragraf. Jawaban LLM dicocokkan ke paragraf. Jika jawaban itu muncul persis di paragraf, potongan itu dipakai; jika tidak, dipakai potongan paragraf (paling banyak lima kata lebih panjang) yang F1-nya terhadap jawaban LLM tertinggi, asalkan minimal 0,5. Jika tidak ada, dipakai jawaban \sem. Contoh: jawaban LLM ``pada tahun 1945'' tidak ada di paragraf ``\dots{} diproklamasikan pada 17 Agustus tahun 1945 \dots'', sehingga dipakai ``tahun 1945'' (F1 0,80). Batas 0,5 ditetapkan sebelum percobaan pertama. Varian perutean (semua \q, hanya \q{} yang membuat \sem{} ragu, atau hanya kandidat \sem) dibandingkan pada ShiftDev.
+\item \textbf{Tahap 3: pemangkasan ke konvensi anotasi.} LLM cenderung menjawab dengan frasa lengkap yang lebih panjang dari rentang \gold. Konvensi anotasi IDK-MRC kami simpulkan dari \gold{} \textit{validation set}, karena tidak diberikan secara tertulis: rentang \gold{} biasanya inti frasa benda atau angka, tanpa ``tahun'' di depan angka tahun, tanpa kata perkiraan (``sekitar'', ``hampir'') dan kata depan pembuka, dan daftar ditulis utuh. Aturan pemangkasan memotong jawaban LLM ke kandidat \sem{} yang terkandung di dalamnya, serta membuang sitasi, isi kurung, dan kata pembuka. Aturan dipilih pada \textit{val\_tune}.
+\item \textbf{Tahap 4: \sel{} pada bacaan IDK-MRC.} Gemma juga menjawab \q{} bacaan IDK-MRC. Ketika jawaban \sem{} $r$ dan jawaban Gemma terpangkas $g$ berbeda, regresi logistik ($C=1$, bobot kelas seimbang) memutuskan apakah $g$ dipakai. Fiturnya adalah tipe \q, peluang rentang terbaik dan peluang tanpa jawaban dari \sem, kekosongan dan panjang kedua jawaban, serta F1 antara $r$ dan $g$. \Sel{} dilatih pada \textit{val\_tune}.
+\end{enumerate}
+
+\subsection{\nama{Pipeline 2} dan \nama{Pipeline 3}: tinjauan kandidat oleh LLM berbobot terbuka}
+Usulan jawaban datang dari Qwen3.6-35B-A3B dan Gemma 4 26B A4B (keduanya \textit{mixture of experts}) serta Gemma 4 31B (\textit{dense}), semuanya dengan \textit{temperature} 0. Instruksi meminta satu rentang dari paragraf atau string kosong. Keluaran yang tidak ditemukan di paragraf, bahkan setelah normalisasi, ditandai tidak valid dan tidak dipakai; penggantinya disebut pada tiap jalur di bawah.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{Bacaan IDK-MRC (\nama{Pipeline 2}).} Qwen menjawab tanpa melihat \sem. Jika jawaban Qwen sama dengan jawaban \sem{} setelah normalisasi (576 \q), jawaban \sem{} dipakai tanpa tinjauan, karena dua model yang menjawab secara terpisah dan sepakat jarang salah: pada \textit{validation set} kelompok ini memperoleh 92,25, sedangkan \q{} yang tidak sepakat 62,91. Meninjau juga \q{} yang sepakat menurunkan skor \textit{validation set} ($-0{,}57$). Sisanya, 262 \q, ditinjau Gemma 26B, yang menerima kandidat Qwen dan \sem{} sebagai saran tanpa keterangan asal. Jika usulan Gemma 26B kosong atau tidak valid, Gemma 31B menjawab dengan masukan yang sama, dan hanya rentang terisi yang sah dari Gemma 31B yang dipakai. Usulan yang tetap tidak valid diganti jawaban \sem. Akhirnya \sel{} ($C=0{,}1$) memilih antara jawaban \sem{} dan jawaban peninjau dengan fitur margin logit tanpa jawaban, panjang, irisan token, angka, kapitalisasi, dan kata tanya.
+\item \textbf{Duel dua rentang (\nama{Pipeline 3}).} Duel adalah perbandingan langsung antara dua jawaban untuk \q{} yang sama: jawaban \sem{} dan jawaban peninjau. Duel hanya dijalankan pada 262 \q{} bacaan IDK-MRC yang ditinjau, dan hanya jika kedua jawaban sah, terisi, dan berbeda; syarat ini dipenuhi 116 \q. Jika salah satu jawaban kosong atau tidak valid, duel dilewati dan keputusan sebelumnya tetap berlaku. Gemma 31B hanya diberi kedua rentang, tanpa keterangan asalnya, dan diminta memilih yang lebih tepat. \Q{} diajukan dua kali dengan urutan dibalik agar urutan tidak memengaruhi pilihan. Hasil kedua urutan, yaitu apakah pilihannya sama dan peluang tiap pilihan, menjadi fitur tambahan. Jawaban akhir ditentukan oleh rata-rata tiga peluang bahwa rentang peninjau lebih baik: dari \sel{} \nama{Pipeline 2}, dari \sel{} yang hanya membandingkan dua rentang terisi tanpa hasil duel, dan dari \sel{} yang sama dengan hasil duel. Duel hanya memilih batas rentang; keputusan menjawab atau abstain tidak diubah, karena versi yang juga menawarkan jawaban kosong membuat model terlalu sering abstain (skor pada \q{} yang berbeda keputusan jawab/abstain turun dari 62,99 menjadi 32,02). Pada \textit{validation set}, duel menambah 0,22 poin (interval 95\% $[-0{,}19; 0{,}64]$).
+\item \textbf{Bacaan mahasiswa (\nama{Pipeline 2} dan \nama{Pipeline 3}).} Jalur ini tidak memakai \sem, karena \sem{} terlalu sering abstain pada bacaan mahasiswa. (1) Qwen menjawab semua \q{} dari satu paragraf dalam satu permintaan: salin satu rentang dari paragraf, atau kembalikan string kosong. (2) Gemma 26B menerima paragraf yang sama, setiap \q, dan jawaban Qwen sebagai ``saran otomatis'' tanpa keterangan asalnya. Instruksi menyatakan bahwa saran bisa kurang tepat, terlalu panjang, atau keliru, dan Gemma boleh memperbaikinya, mengabaikannya, atau menjawab kosong. Tidak ada diskusi bolak-balik: Gemma menjawab sekali, dan jawabannya menggantikan jawaban Qwen. (3) Jika jawaban Gemma 26B kosong atau tidak valid, Gemma 31B menjawab dengan masukan yang sama, dan hanya rentang terisi yang sah dari Gemma 31B yang dipakai. Jawaban kosong yang tersisa dipertahankan, sedangkan jawaban yang masih tidak valid kembali ke jawaban Qwen. Jalur ini tidak memakai \sel. Tinjauan Gemma 26B dipilih pada 100 \q{} ShiftDev-\textit{report}, tempat skornya 92,69 dibanding Qwen 87,50. Duel tidak dipakai di sini karena menurunkan skor ShiftDev-\textit{tune} sebesar 1,27.
+\end{enumerate}
+
+\paragraph{Contoh (rekaan).} Paragraf: ``Rina menanam cabai di kebun karena harga tomat turun pada tahun 2017.'' \Q: ``Mengapa Rina memilih cabai?'' Qwen menjawab tanpa melihat \sem: ``karena harga tomat turun''. \emph{Bacaan IDK-MRC:} \sem{} menjawab ``harga tomat turun pada tahun 2017''. Setelah normalisasi keduanya berbeda, sehingga \q{} ditinjau. Gemma 26B menerima kedua jawaban sebagai saran, tanpa keterangan asal, dan menjawab ``harga tomat turun''. Jawaban \sem{} dan peninjau sama-sama terisi dan berbeda, sehingga \q{} ini masuk duel: Gemma 31B diberi ``harga tomat turun pada tahun 2017'' dan ``harga tomat turun'' dalam dua urutan, dan hasilnya menjadi fitur bagi \sel. \emph{Bacaan mahasiswa:} hanya jawaban Qwen yang menjadi saran. Gemma 26B menjawab ``harga tomat turun'', dan jawaban ini langsung dipakai.
+
+\paragraph{Pelatihan \sel.} \Sel{} pada \nama{Pipeline 2} dan \nama{Pipeline 3} adalah regresi logistik dengan fitur yang distandardisasi. Targetnya adalah kandidat dengan skor lebih tinggi; selisih absolut skor menjadi bobot contoh, dan pasangan seri diabaikan. \Sel{} dilatih dan dinilai dengan \textit{5-fold cross-validation} pada 2.003 \q{} \textit{validation set}, lalu dilatih ulang pada seluruh \textit{validation set} untuk \textit{test set}. Semua keluaran model disimpan, sehingga berkas submisi ketiga pipeline dapat dibangun ulang tanpa memanggil model; notebook dan data pendukung tercantum di berkas tautan.
+
+% =====================================================================
+\section{Rancangan Eksperimen}\label{sec:design}
+\paragraph{Protokol.} Setiap eksperimen mencatat rencana, ekspektasi, dan aturan submisi sebelum skor dihitung. Seleksi dilakukan pada \textit{val\_tune}, ShiftDev-\textit{tune}, atau \textit{training fold}; pelaporan pada \textit{val\_report}, ShiftDev-\textit{report}, atau \textit{held-out fold}. Leaderboard hanya mengonfirmasi pilihan, tidak dipakai untuk memilih. Perbedaan antara dua pipeline atau komponen diuji dengan \textit{paired bootstrap} 10.000 kali yang mengambil ulang seluruh paragraf~\citep{berg2012empirical}, karena \q{} pada paragraf yang sama saling berkorelasi.
+
+Sebelum submisi, kami menghitung batas atas \textit{standard error} untuk selisih skor uji dua submisi: $\texttt{max\_score} \cdot \sqrt{k} / \texttt{num\_test\_data}$, dengan $\texttt{max\_score} = 100$ (skala skor), $\texttt{num\_test\_data} = 1935$ (jumlah \q{} uji), dan $k$ jumlah jawaban yang berbeda. Satu \q{} menyumbang paling banyak $\texttt{max\_score}/\texttt{num\_test\_data} \approx 0{,}05$ poin. Jika $k$ perubahan dianggap saling bebas, sebagian saling meniadakan, sehingga galatnya tumbuh sebanding $\sqrt{k}$, bukan $k$. Contoh: $k = 100$ memberi 0,52 poin. Batas ini konservatif dan mengabaikan korelasi antar-\q{} dalam satu paragraf. Kenaikan leaderboard yang lebih kecil dari batas ini kami anggap belum bermakna, karena kenaikan sebesar itu masih dapat diharapkan dari \textit{noise} saja.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llr}
+\toprule
+Kelompok & Komponen & Skor \textit{validation set} \\
+\midrule
+\textit{Baseline} klasik & LightGBM dengan fitur leksikal kandidat rentang & 45,60 \\
+\textit{Baseline} saraf & BiDAF-lite~\citep{seo2017bidirectional} & 43,24 \\
+\textit{Encoder pretrained} & IndoBERT~\citep{wilie2020indonlu}, 3 \textit{seed} & 66,42 \\
+LLM tanpa pelatihan & Qwen2.5-14B-Instruct, 7 contoh (1.000 \q) & 69,1 \\
+\textit{Encoder} multibahasa & XLM-R-large, 1 \textit{seed} & 81,03 \\
+ & XLM-R-large, rata-rata logit 3 \textit{seed} & 81,89 \\
+Tinjauan LLM & + Qwen dan \sel{} $\to$ tinjauan Gemma 26B & 82,91 $\to$ 83,58 \\
+ & + pengisian Gemma 31B (\nama{Pipeline 2}) & 83,95 \\
+ & + duel dua rentang (\nama{Pipeline 3}) & 84,18 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Perkembangan komponen pada 2.003 \q{} \textit{validation set}, dinilai dengan skrip resmi. Baris tinjauan LLM memakai \textit{5-fold cross-validation}. \textit{Validation set} dipakai berulang kali untuk eksplorasi, sehingga angka absolutnya optimistis.}
+\label{tab:progress}
+\end{table}
+
+\paragraph{Urutan pekerjaan.} \textit{Baseline} menetapkan batas bawah sekitar 45 (Tabel~\ref{tab:progress}). IndoBERT menaikkan skor sekitar 20 poin. Penyaringan \textit{encoder} (IndoBERT, mBERT, mDeBERTa, XLM-R) menunjukkan XLM-R-large unggul, misalnya +2,1 F1 atas mDeBERTa-v3-base, sehingga XLM-R-large menjadi \sem{} bersama. Analisis kesalahan pada \textit{validation set} memisahkan dua sumber kesalahan, yaitu keputusan abstain dan batas rentang. Komponen sesudahnya masing-masing menyasar salah satunya: perutean ke LLM dan \sel{} untuk keputusan abstain dan isi jawaban, pencocokan ke paragraf dan pemangkasan untuk batas rentang.
+
+\subsection{\textit{Baseline} klasik dan \textit{end-to-end}}
+Kedua \textit{baseline} memakai 6.435 \q{} \textit{train set}, 803 \q{} \textit{dev set}, dan \textit{seed} 13. \Thr{} jawaban kosong ditentukan pada \textit{dev set}. Skor uji \textit{baseline} dihitung dari arsip lokal yang dibuat sebelum leaderboard ditutup dan dinilai setelah \textit{test gold} dirilis.
+
+\paragraph{LightGBM.} \textit{Classifier} LightGBM~\citep{ke2017lightgbm} menilai keterjawaban dari 27 fitur. Regresi logistik mengurutkan kalimat berdasarkan 16 fitur, termasuk BM25, kemiripan TF-IDF, dan posisi kalimat. Dari dua kalimat teratas, LambdaRank memilih rentang dengan skor tertinggi berdasarkan 56 fitur, termasuk kedekatan kata \q, kesesuaian tipe entitas, dan pola kapitalisasi. Pada 432 \q{} \ans{} \textit{dev set}, dua kalimat teratas memuat kalimat \gold{} pada 88,66\% kasus, tetapi hanya 73,38\% memuat rentang \gold{} dalam daftar kandidat. Kesalahan pembentukan kandidat tidak dapat dipulihkan oleh \textit{ranker}.
+
+\paragraph{BiDAF-lite.} Model ini mempelajari posisi awal dan akhir langsung dari pasangan paragraf dan \q. \textit{Word embedding} 100 dimensi dan 50 filter CNN karakter digabung lewat \textit{highway network}. BiLSTM dengan \textit{hidden size} 64 mengodekan kedua urutan. \textit{Bidirectional attention flow} menyelaraskan kata paragraf dengan kata \q{} dan menyoroti bagian paragraf yang relevan. Dua BiLSTM pada \textit{modeling layer} memasok prediksi posisi awal dan akhir. Token khusus pada indeks nol mewakili jawaban kosong, dengan skor $p_s(0)p_e(0)/(p_s(0)p_e(0)+b)$, di mana $b$ adalah hasil kali peluang terbaik untuk rentang sah hingga 30 token. Model memakai konteks paling panjang 400 token, \textit{batch} 32, \textit{learning rate} 0,002, dan \textit{dropout} 0,2; bobot terbaik berasal dari \textit{epoch} 8.
+
+\paragraph{Dampak keputusan kosong.} Pada 1.525 \q{} uji \ans, LightGBM mengosongkan 1.083 jawaban dan BiDAF 1.222; skornya 25,79 dan 26,06. Pada bacaan mahasiswa saja keduanya mencapai 13,81 dan 15,27, sedangkan selalu menjawab kosong memberi 14,59. \Thr{} dari \textit{dev set} tidak berpindah ke porsi \q{} \unans{} yang berbeda.
+
+% =====================================================================
+\section{Hasil}\label{sec:results}
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{\textit{Validation set}} & \multicolumn{3}{c}{\textit{Test set} (leaderboard)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Pipeline & \textit{val\_report} & 5 \textit{fold} & EM & F1 & Skor & Codabench \\
+\midrule
+\nama{Pipeline 1} & 82,93 & -- & 77,16 & 87,18 & 82,17 & 1133063 \\
+\nama{Pipeline 2} & 84,94 & 83,95 & 80,10 & 87,70 & 83,90 & 1138234 \\
+\nama{Pipeline 3} & 85,76 & 84,18 & 80,47 & 87,99 & \textbf{84,23} & 1146986 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Ketiga pipeline. \textit{val\_report} adalah 1.012 \q{} yang sama untuk ketiganya. \nama{Pipeline 1} tidak memiliki angka 5 \textit{fold} karena \sel-nya dilatih pada \textit{val\_tune}.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrr}
+\toprule
+Tahap \nama{Pipeline 1} & \textit{Test} & IDK-MRC & Mahasiswa & Selisih [95\%] \\
+\midrule
+Tahap 1: \sem, \thr{} per segmen & 57,04 & 78,21 & 40,86 & \\
+Tahap 2: + LLM pada bacaan mahasiswa & 81,32 & 78,21 & 83,69 & +24,28 [22,03; 26,65] \\
+Tahap 3: + pemangkasan & 81,55 & 78,21 & 84,10 & +0,24 [$-$0,18; 0,65] \\
+Tahap 4: + \sel{} pada bacaan IDK-MRC & 82,17 & 79,64 & 84,10 & +0,62 [$-$0,15; 1,40] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Ablasi \nama{Pipeline 1} pada \textit{test set}. Keempat tahap dikirim ke leaderboard sebelum batas waktu; skor per sumber bacaan dihitung dengan \textit{test gold}. Selisih terhadap tahap sebelumnya.}
+\label{tab:ladder}
+\end{table}
+
+Urutan ketiga pipeline sama di \textit{validation set} dan \textit{test set}, dan skor uji \nama{Pipeline 2} dan \nama{Pipeline 3} berada dalam 1 poin dari estimasi 5 \textit{fold} (Tabel~\ref{tab:main}). Hampir seluruh kenaikan \nama{Pipeline 1} berasal dari perutean ke LLM (Tabel~\ref{tab:ladder}). Tahap ini mengubah 701 jawaban: 604 membaik dan 51 memburuk. Pemangkasan dan \sel{} masing-masing kecil, dan intervalnya mencakup nol jika dilihat dari \textit{test set} saja, tetapi arahnya sesuai prediksi yang dicatat sebelum submisi. Untuk \sel, estimasi \textit{val\_report} +1,66 $[0{,}16; 3{,}18]$ pada bacaan IDK-MRC terbukti di uji (+1,43), sesuai harapan karena \textit{validation set} dan bacaan IDK-MRC uji berasal dari sumber yang sama.
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrr@{\hspace{1.3em}}lrr}
+\toprule
+\multicolumn{3}{c}{\nama{Pipeline 2}/\nama{3} per sumber} & \multicolumn{3}{c}{\nama{Pipeline 1}: satu komponen diubah} \\
+\cmidrule(r{1.5em}){1-3}\cmidrule(l){4-6}
+Keluaran & IDK-MRC & Mhs. & Varian & Skor & Selisih [95\%] \\
+\midrule
+\sem & 79,48 & 52,05 & tanpa LLM (mahasiswa) & 57,66 & $-$24,51 [$-$26,79; $-$22,33] \\
+Usulan Qwen & 74,23 & 78,34 & IDK-MRC selalu Gemma & 81,74 & $-$0,43 [$-$1,37; 0,61] \\
+\nama{Pipeline 2} & 81,44 & 85,78 & tanpa pemangkasan & 81,89 & $-$0,28 [$-$0,72; 0,15] \\
+\nama{Pipeline 3} & 82,20 & 85,78 & + aturan daftar & 81,87 & $-$0,30 [$-$0,56; $-$0,07] \\
+ & & & satu \textit{seed} \sem & 81,83--82,57 & interval mencakup 0 \\
+ & & & \sel{} \textit{oracle} & 84,92 & +2,75 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Ablasi uji tanpa model baru. Kiri: skor arsip beku per sumber bacaan. Kanan: \nama{Pipeline 1} dibangun ulang dari bagiannya lalu satu komponen diubah; \thr{} dan \sel{} di-\textit{fit} ulang pada \textit{validation set} seperti tahap aslinya, dan \textit{test gold} hanya dipakai untuk menilai. Selisih terhadap 82,17.}
+\label{tab:ablation}
+\end{table}
+
+Pada \nama{Pipeline 2}/\nama{3}, urutan \sem{} dan Qwen berbalik menurut sumber: \sem{} unggul di bacaan IDK-MRC, Qwen di bacaan mahasiswa, dan tinjauan menambah 7,44 poin atas Qwen di bacaan mahasiswa (Tabel~\ref{tab:ablation}). Seluruh 32 perubahan \nama{Pipeline 3} terjadi pada bacaan IDK-MRC (14 memperbaiki EM, 7 merusaknya), dengan selisih keseluruhan +0,33 $[-0{,}06; 0{,}75]$, sehingga keunggulannya atas \nama{Pipeline 2} belum pasti. Pada \nama{Pipeline 1}, menghapus LLM di bacaan mahasiswa menghapus hampir seluruh kenaikan, sedangkan pencocokan ke paragraf, cadangan \sem, dan \thr{} per segmen masing-masing mengubah paling banyak 17 jawaban. Aturan daftar yang ditolak \textit{validation set} memang merugikan di uji. \Sel{} \textit{oracle}, yang selalu memilih kandidat terbaik di bacaan IDK-MRC, memberi batas atas +2,75 poin: kandidatnya sudah ada, yang kurang adalah sinyal untuk memilih.
+
+\paragraph{Hasil negatif pada \textit{validation set}.} Menempelkan jawaban LLM ke rentang \sem{} menaikkan \textit{validation set} sebesar 4,93 tetapi menurunkan ShiftDev 4--5 poin, sehingga tidak dikirim. \Sem{} dengan \textit{loss} rentang bersama (81,06 vs 81,28) dan Gemma dengan contoh hasil \textit{retrieval} (84,13 vs 84,18) tidak membantu. Mengganti Gemma dengan Claude Opus 5.5 di \nama{Pipeline 1}, dengan \sel{} dilatih ulang, tidak mengubah skor ($-0{,}09$, $[-1{,}43; 1{,}25]$): Opus lebih baik tanpa \sel{} pada bacaan IDK-MRC (83,39 vs 82,32), tetapi \sel{} sudah menutup selisih itu dengan kembali ke \sem{} pada \q{} yang biasanya membuat LLM gagal. Varian ini tidak dikirim.
+
+% =====================================================================
+\section{Analisis}\label{sec:analysis}
+\subsection{Jenis kesalahan dan dampaknya pada skor}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{error_types.pdf}
+\caption{Jenis hasil pada \textit{test set} menurut sumber bacaan dan tahap (\sem{} saja, + LLM pada bacaan mahasiswa, \nama{Pipeline 1}), sebagai porsi seluruh \q. Kesalahan batas (F1 $>0$ tetapi tidak sama persis) di atas garis putus-putus, kesalahan isi di bawahnya.}
+\label{fig:errors}
+\end{figure}
+
+Kami membedakan \emph{kesalahan batas}, yaitu jawaban yang tumpang tindih dengan \gold{} tetapi tidak sama persis (terlalu panjang, terlalu pendek, atau bergeser), dari \emph{kesalahan isi}, yaitu rentang yang salah sama sekali, abstain pada \q{} \ans, atau menjawab \q{} \unans. Perutean menghapus sebagian besar kesalahan isi pada bacaan mahasiswa (46,5\% menjadi 5,2\% dari \q) tetapi hampir tidak mengubah kesalahan batas (17,2\% menjadi 16,0\%), yang kini sebagian besar berupa jawaban terlalu panjang (Gambar~\ref{fig:errors}).
+
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+\nama{Pipeline 1} (82,17) & $n$ & EM hilang & F1 hilang & Skor hilang & IDK-MRC & Mahasiswa \\
+\midrule
+Batas: terlalu panjang & 173 & 8,94 & 3,03 & \textbf{5,99} & 1,79 & 4,19 \\
+Batas: terlalu pendek & 101 & 5,22 & 1,56 & 3,39 & 2,09 & 1,30 \\
+Batas: bergeser & 25 & 1,29 & 0,83 & 1,06 & 0,49 & 0,57 \\
+Rentang salah & 69 & 3,57 & 3,57 & 3,57 & 1,96 & 1,60 \\
+Abstain pada \q{} \ans & 45 & 2,33 & 2,33 & 2,33 & 1,40 & 0,93 \\
+Menjawab \q{} \unans & 29 & 1,50 & 1,50 & 1,50 & 1,09 & 0,41 \\
+\midrule
+Semua kesalahan batas & 299 & 15,45 & 5,42 & \textbf{10,44} & 4,37 & 6,07 \\
+Semua kesalahan isi & 143 & 7,39 & 7,39 & \textbf{7,39} & 4,44 & 2,95 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Poin yang hilang per jenis kesalahan pada \nama{Pipeline 1}: kenaikan skor uji jika semua \q{} jenis itu dijawab tepat dan yang lain tidak berubah. Baris-barisnya berjumlah $100 - 82{,}17$.}
+\label{tab:impact}
+\end{table}
+
+Kesalahan batas menghabiskan lebih banyak poin daripada kesalahan isi (10,44 vs 7,39), walaupun F1 memberinya kredit parsial (Tabel~\ref{tab:impact}). Kesalahan batas kehilangan 15,45 poin EM tetapi hanya 5,42 poin F1, sehingga merekalah sumber selisih EM--F1. Kerugian tunggal terbesar adalah jawaban terlalu panjang (5,99 poin, 4,19 di bacaan mahasiswa). Di antara 77 submisi leaderboard dengan skor minimal 80, \nama{Pipeline 1} memiliki selisih EM--F1 terbesar (10,02; median 7,54): F1-nya hanya 1,7 poin di bawah tim terbaik, tetapi EM-nya 6,2 poin lebih rendah. Tim terbaik unggul atas \nama{Pipeline 3} terutama pada EM (+2,89) dan hanya sedikit pada F1 (+0,92).
+
+Kata kecil menentukan EM. Tiga \q{} mahasiswa memperlihatkannya (EM/F1 per prediksi):
+\begin{itemize}\setlength\itemsep{1pt}
+\item ``Berapa lama penenun senior menyelesaikan satu lembar songket dengan motif yang paling dihormati di Dusun Ende?'' \Gold: ``hampir tiga bulan''. LLM menjawab tepat (1/1,00), tetapi aturan pemangkasan membuang kata perkiraan ``hampir'' sehingga \nama{Pipeline 1} menjawab ``tiga bulan'' (0/0,80).
+\item ``Dalam satu tahun, berapa kali pedaran yang berisi tawasulan dan shalawatan diselenggarakan?'' \Gold: ``enam kali''. LLM menjawab terlalu panjang, ``enam kali dalam setahun'' (0/0,67), dan pemangkasan memotong terlalu jauh menjadi ``enam'' (0/0,67).
+\item ``Bagaimana cara sate ayam dibakar dibanding dengan sate kambing?'' \Gold{} memecah satu kalimat menjadi dua jawaban alternatif, ``lebih sederhana'' dan ``tidak memerlukan proses pembakaran sekompleks sate kambing''. Setiap tahap mengembalikan salah satu bagian atau keduanya digabung, sehingga tidak ada yang tepat (paling baik 0/0,82).
+\end{itemize}
+Pada bacaan mahasiswa, pemangkasan dan \sel{} mengubah 53 jawaban LLM: 24 menjadi tepat dan 17 kehilangan EM, dengan selisih bersih +0,24 poin. Pada 6 dari 17 kerugian itu, kata yang dibuang adalah ``sekitar''. Aturan kata perkiraan disimpulkan dari \gold{} \textit{validation set}, tempat aturan itu membantu; anotator mahasiswa sering mempertahankannya.
+
+\subsection{Konvensi \gold{} berbeda menurut sumber}
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrr}
+\toprule
+\Q{} \ans, \gold{} pertama & \textit{Train} & \textit{Validation} & Uji IDK-MRC & Uji mahasiswa \\
+\midrule
+Rata-rata panjang jawaban (kata) & 4,91 & 4,99 & 5,10 & 3,26 \\
+Daftar (koma atau ``dan'') & 23,5\% & 25,0\% & 25,2\% & 10,6\% \\
+Angka tahun saja (4 digit) & 8,0\% & 8,9\% & 7,3\% & 1,8\% \\
+Diawali kata depan atau perkiraan & 0,8\% & 0,9\% & 0,7\% & 1,4\% \\
+Dua jawaban \gold{} berbeda atau lebih & 1,4\% & 1,6\% & 1,0\% & 9,8\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Konvensi rentang \gold. Bacaan IDK-MRC uji mengikuti konvensi \textit{train set} dan \textit{validation set}; bacaan mahasiswa tidak.}
+\label{tab:convention}
+\end{table}
+
+Mahasiswa menandai rentang yang lebih pendek, lebih jarang berupa daftar, dan menulis jawaban alternatif sepuluh kali lebih sering (Tabel~\ref{tab:convention}). Aturan yang paling membantu pada \textit{validation set} (kata pembuka, +3,56 di sana) tidak berpengaruh pada bacaan mahasiswa, tempat \gold{} sedikit lebih sering mempertahankan kata pembuka. Perbedaan ini tetap ada jika sebuah \q{} hanya dihitung ketika \emph{semua} jawaban \gold-nya memiliki sifat tersebut. Sebagian skor berada di luar kendali pipeline: konvensi yang dipakai anotator, dan banyaknya jawaban alternatif yang mereka tulis. Jawaban alternatif menaikkan EM \nama{Pipeline 1} pada bacaan mahasiswa sebesar 2,28 poin, karena skrip resmi mengambil \gold{} yang paling cocok. Panjang dan porsi daftar juga bergantung pada tipe \q{} dan paragraf, sehingga sebagian perbedaan ini berasal dari campuran \q, bukan konvensi saja.
+
+\subsection{Keputusan abstain dan pasangan \ans/\unans}
+Pada bacaan IDK-MRC, \sem{} saja lebih sering abstain secara keliru pada \q{} \ans{} yang memiliki pasangan \unans: 86,8\% dijawab, dibanding 93,2\% pada \q{} tanpa pasangan (selisih $-6{,}4$, $[-12{,}0; -1{,}3]$). \Sel{} \nama{Pipeline 1} memperkecil selisih itu menjadi 93,7\% vs 96,2\% ($[-6{,}7; 1{,}2]$), dengan biaya sekitar 3,6 poin pada \q{} \unans. Pada bacaan mahasiswa, tempat pasangan hampir tidak ada, keputusan \sem{} runtuh ke dua arah: hanya 54,4\% \q{} \unans{} diabaikan dengan benar dan hanya 65,4\% \q{} \ans{} dijawab. Perutean ke LLM menaikkan keduanya menjadi 95,0\% dan 98,1\%. Pola ini sesuai dengan dugaan bahwa \sem{} mempelajari cara IDK-MRC membuat \q{} \unans, tetapi tidak membuktikan hubungan sebab-akibat, karena sel dengan dan tanpa pasangan juga berbeda dalam tipe \q{} dan paragraf.
+
+\subsection{\textit{Seed} tunggal vs \textit{ensemble}}
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrr}
+\toprule
+\Sem{} \nama{Pipeline 1} pada \textit{test set} & Semua & IDK-MRC & Mahasiswa \\
+\midrule
+\textit{Seed} tunggal (13 / 42 / 87) & 56,79 / 54,87 / 56,20 & 77,93 / 77,21 / 77,83 & 40,63 / 37,80 / 39,68 \\
+Rata-rata \textit{seed} tunggal $\pm$ SD & 55,95 $\pm$ 0,98 & 77,66 $\pm$ 0,39 & 39,37 $\pm$ 1,44 \\
+\textit{Ensemble} 3 \textit{seed} & 57,04 & 78,21 & 40,86 \\
+Dihapus oleh rata-rata (varians) & +1,09 & +0,55 & +1,49 \\
+Sisa kerugian \textit{ensemble} (bias) & 42,96 & 21,79 & 59,14 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{\textit{Seed} tunggal dan \textit{ensemble} \sem{} \nama{Pipeline 1} pada \textit{test set}, dengan \thr{} yang dipilih sebelum submisi.}
+\label{tab:seeds}
+\end{table}
+
+Merata-ratakan tiga \textit{seed} menghapus sekitar 1 poin, sedangkan sisa kerugiannya sekitar 40 kali lebih besar (Tabel~\ref{tab:seeds}). \textit{Ensemble} mengurangi varians, tetapi bias mendominasi: pada bacaan mahasiswa semua \textit{seed} gagal ke arah yang sama, yaitu abstain berlebihan, yang tidak dapat diperbaiki dengan menambah \textit{seed}. Varians terbesar ada di bacaan mahasiswa, terutama melalui \thr{} tanpa jawaban; ketiga \textit{seed} berbeda keputusan jawab/abstain pada 22,5\% \q{} mahasiswa. Pada \textit{validation set}, \sem{} \nama{Pipeline 2}/\nama{3} memperoleh kenaikan serupa dari rata-rata logit (+0,86).
+
+\subsection{Perbaikan batas rentang}
+Karena kesalahan batas adalah kerugian terbesar setelah perutean, kami menguji koreksi batas dari beberapa keluarga model.
+\begin{table}[htbp]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{p{3.1cm}p{5.6cm}p{5.2cm}}
+\toprule
+Keluarga & Metode & Hasil seleksi (\textit{validation set}) \\
+\midrule
+Aturan & Pemangkasan ke konvensi yang disimpulkan (Tahap 3) & +6,94 $[4{,}64; 9{,}31]$ pada jawaban LLM bacaan IDK-MRC; dikirim \\
+Fitur linguistik & \textit{Conditional logit} atas top-20 rentang dengan fitur NER, POS, dan bentuk permukaan & Fitur signifikan, tetapi pemeringkatan ulang $-1{,}14$ $[-2{,}02; -0{,}26]$; ditolak \\
+\textit{Gradient boosting} & \textit{Reranker} 77 fitur atas semua kandidat jawaban & $-0{,}71$ terhadap \nama{Pipeline 3}; ditolak \\
+Saraf & \textit{Span refiner}: XLM-R-large dilatih memotong rentang yang terlalu lebar kembali ke rentang \gold, dipakai jika peluangnya $\ge 0{,}9$ & +0,14 $[-0{,}90; 1{,}22]$ pada bacaan IDK-MRC; $-6{,}44$ pada 35 \q{} mahasiswa; ditolak \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Pendekatan perbaikan batas rentang dan keputusan seleksinya.}
+\label{tab:boundary}
+\end{table}
+
+Fitur NER, POS, dan bentuk permukaan memang terkait dengan batas yang benar (misalnya rentang yang memotong entitas jauh lebih jarang benar), tetapi \sem{} yang di-\textit{fine-tune} sudah menangkapnya, sehingga pemeringkatan ulang menurunkan skor (Tabel~\ref{tab:boundary}). \textit{Span refiner} dinilai pada \textit{test set} sebagai analisis saja, dengan \thr{} 0,9 yang ditetapkan sebelumnya: pada bacaan mahasiswa hasilnya +0,21 $[-0{,}30; 0{,}72]$ dan skor keseluruhan 82,29. Dari 121 jawaban mahasiswa yang terlalu panjang, hanya 13 yang dibuatnya tepat, karena model itu dilatih dengan melebarkan rentang \gold{} IDK-MRC dan karena itu mempelajari konvensi IDK-MRC.
+
+\paragraph{\textit{Probe} kesalahan.} Untuk menguji apakah aturan atau model klasik yang memakai ciri konvensi mahasiswa dapat memperbaiki batas, kami melatih \sel{} atas suntingan batas jawaban \nama{Pipeline 1} (menambah atau membuang kata di kedua ujung, membatalkan pemangkasan, alternatif dari \sem{} dan LLM). \textit{Probe} hanya dilatih pada \textit{validation set} dan ShiftDev (1.396 \q, 24.743 kandidat) dengan \textit{5-fold cross-validation}; rencana dan model dibekukan sebelum \textit{test gold} dibaca, dan \textit{test set} dinilai sekali. \textit{Probe} utama, LightGBM, menaikkan skor uji menjadi 82,41 (+0,24 $[0{,}04; 0{,}47]$): 17 jawaban berubah, 9 menjadi tepat, dan 1 kehilangan EM. Regresi logistik memberi +0,13 $[-0{,}09; 0{,}37]$, dan pohon keputusan tidak pernah mengubah jawaban. \textit{Oracle} yang selalu memilih kandidat terbaik mencapai 90,13 (+7,96, 76\% dari 10,44 poin kesalahan batas). Kepentingan fitur didominasi oleh bukti dari \sem{} sendiri; fitur konvensi (kata perkiraan seperti ``hampir'', kata satuan seperti ``kali'', kata pembuka, struktur daftar) hampir tidak berpengaruh. Kandidat yang benar biasanya sudah ada; yang membatasi adalah \sel, dan sebelum \textit{test gold} hanya ada sekitar 240 \q{} bergaya mahasiswa untuk mempelajarinya.
+
+\subsection{Keterbatasan}
+\textit{Validation set} resmi dipakai berulang kali untuk eksplorasi, sehingga skor absolutnya optimistis. Bacaan mahasiswa hanya terwakili oleh 96 \q{} \textit{validation set} dan 203 \q{} sintetis. ShiftDev tepat untuk LLM (86,0 vs 83,7 pada bacaan mahasiswa uji) tetapi terlalu optimistis untuk \sem{} (55,8 vs 40,9): \q{} sintetis menangkap arah pergeseran tetapi meremehkan besarnya. Pemangkasan di-\textit{tune} pada konvensi IDK-MRC dan sebagian besar tidak berpindah ke bacaan mahasiswa. \nama{Pipeline 1} memakai LLM lewat API; walaupun semua respons tersimpan, panggilan baru dapat memberi hasil berbeda jika model di sisi penyedia berubah. \nama{Pipeline 2} dan \nama{Pipeline 3} memakai LLM terkuantisasi 4--5 bit, sehingga perbandingan antar-LLM tidak memisahkan efek arsitektur dari efek kuantisasi. Analisis abstain, \textit{seed}, dan jenis kesalahan di atas hanya mencakup \nama{Pipeline 1}.
+
+% =====================================================================
+\section{Kesimpulan}
+Pada \nama{Pipeline 1}, merutekan \q{} bacaan mahasiswa ke LLM yang jawabannya dicocokkan ke paragraf menaikkan skor uji dari 57,04 menjadi 81,32, dan pemangkasan serta \sel{} bacaan IDK-MRC menambah hingga 82,17. Tinjauan kandidat oleh beberapa LLM berbobot terbuka dan duel dua rentang memberi skor tertinggi, 84,23, tetapi selisih \nama{Pipeline 3} terhadap \nama{Pipeline 2} masih dalam batas \textit{noise}. Karena pipeline berbeda dalam \sem, LLM, dan \sel{} sekaligus, selisih antarpipeline tidak mengukur pengaruh satu komponen saja. Mengganti LLM dengan model yang jauh lebih besar tidak menaikkan skor \textit{validation set}. Sisa kesalahan terutama berupa batas rentang yang mengikuti konvensi anotasi berbeda per sumber; kandidat yang benar biasanya sudah tersedia, sehingga langkah berikut yang paling menjanjikan adalah \sel{} yang dilatih pada data bergaya mahasiswa. Augmentasi dengan \q{} \unans{} yang berdiri sendiri dan analisis interpretabilitas pada entitas budaya Indonesia kami tinggalkan untuk pekerjaan berikutnya.
+
+\section*{Deklarasi Penggunaan AI}
+OpenAI Codex membantu menyusun kode dan menjalankan eksperimen tinjauan LLM serta memeriksa arsip, mereproduksi keluaran, menghitung metrik, dan menyunting teks. Claude Code membantu implementasi, analisis statistik, notebook submisi \nama{Pipeline 1}, analisis setelah \textit{test gold} dirilis, dan penyusunan laporan ini. Claude Sonnet dan Gemini membuat dan memeriksa data sintetis ShiftDev. Gemma, Qwen, dan Claude Opus 5.5 berperan sebagai model dalam eksperimen. Semua angka berasal dari skrip evaluasi dan catatan Codabench tim.
+
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
