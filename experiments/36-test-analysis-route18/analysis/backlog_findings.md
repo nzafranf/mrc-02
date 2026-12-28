@@ -132,3 +132,23 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   notebooks by ID. Contributions per member belong only where the addendum asks for them.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
+
+## 7. Decisions to settle with Aldo before the overhaul
+
+The report is revised once, after these are agreed on issue #38. Until then neither draft is edited.
+
+| # | Decision | Naufal's position | Aldo |
+|---|---|---|---|
+| 1 | Master draft | Aldo's merged v1 (8 pages), if 2–4 below go in | Proposed v1 |
+| 2 | AI declaration names Claude Opus (experiment 29) | Required | Open |
+| 3 | Protocol sentence on plans written before scoring | Restore | Open |
+| 4 | Rationale for routing by passage source | Restore paragraph | Open |
+| 5 | Framing: executive summary around one best pipeline vs three parallel models | Executive summary, best pipeline | Open |
+| 6 | Terminology and style (section 6): span-extraction model, glossary, `\nama`, one noun per object, no authorship/run names/IDs in body | Adopt all | Open |
+| 7 | Twin and abstain analysis (sections 1–2) in Data and Analysis | Add | Open; needs Model 2/3 cells |
+| 8 | Feature-based span selection subsection (section 3) | Add, half page | Open |
+| 9 | Negative-results table (13, 19, 24, 25, 29) | Keep or fold into 8 | Open |
+| 10 | Span refiner test scoring, analysis only (section 4) | Do it | Open |
+| 11 | Cultural interpretability | Future work only | Open |
+| 12 | Track for Models 2/3 | Wait for TA; no claim | Agreed |
+| 13 | Who applies the overhaul, and one shared final.tex | One editor, one file | Proposed one file in Drive |
