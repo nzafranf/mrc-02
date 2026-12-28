@@ -334,6 +334,17 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   ("18\_route", "eksperimen 22") and Codabench IDs from headings and prose; it reads like a run log. Name each
   system by what it does. Keep the Codabench IDs once, in the main results table, because Addendum 2 names the
   notebooks by ID. Contributions per member belong only where the addendum asks for them.
+- Span-scoring notation in the span-extraction model description (our draft section 3.1, decision 27). State the
+  type and range of every symbol. Current text: "Dua proyeksi linear di atas representasi tiap token memberi logit
+  awal $s_i$ dan akhir $e_j$." Proposed:
+  "Untuk tiap posisi token $i \in \{0, 1, \dots, 383\}$ (bilangan bulat; posisi 0 adalah token \texttt{<s>}),
+  representasi $h_i \in \mathbb{R}^{1024}$ diproyeksikan menjadi logit awal $s_i = w_s^\top h_i + b_s$ dan logit
+  akhir $e_i = w_e^\top h_i + b_e$. Logit adalah bilangan real tak terbatas ($s_i, e_j \in \mathbb{R}$), bukan
+  peluang; softmax atas posisi mengubahnya menjadi peluang dalam $(0,1)$. Rentang $(i, j)$ dengan $i \le j \le i+29$
+  hanya diambil dari token paragraf, dengan skor $s_i + e_j$."
+  Also fix "jendela 384 token dengan langkah 128": in our code (`doc_stride=128`, Hugging Face semantics) 128 is the
+  **overlap** between consecutive windows, not the step. Write "jendela 384 token yang saling tumpang tindih 128
+  token".
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -369,6 +380,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 24 | Add the error-type heatmap (`report/assets/figures/error_types.pdf`, section 2d) to the Analysis section, replacing the earlier error table: error type × subset × stage, showing routing removed absolute errors on student passages but not boundary errors | Required (Naufal asked for it) | Open |
 | 25 | Add the score-impact table (section 2d, Pipeline 1 rows) to Analysis and use it to order future work: boundary errors cost 10.44 points (too long alone 5.99), absolute errors 7.39 | Required | Open |
 | 26 | Illustrate boundary errors with the three student examples of section 2d ("hampir" dropped, "kali" dropped, a split conjoined gold) and state that the approximation trim rule, inferred from validation gold, removed correct words on student passages (17 EM lost vs 24 gained). Quote the items verbatim (every team has the gold) | Required (Naufal chose the examples and to quote them) | Open |
+| 27 | In the span-extraction model description, state each symbol's type and range: $i, j$ are integer token positions in a 384-token window (0 = \texttt{<s>}), $s_i, e_j$ are unbounded real logits (softmax gives probabilities in (0,1)), spans satisfy $i \le j \le i+29$; and correct "langkah 128" to an overlap of 128 tokens (section 6) | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
