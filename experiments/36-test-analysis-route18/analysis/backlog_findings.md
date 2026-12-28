@@ -298,6 +298,31 @@ reproduces that submission's 57.04.
 - Not yet done: the same table on test for the Pipeline 2/3 reader (experiment 18). Its per-seed test logits are on
   Aldo's machine; `seed_ensemble.py` can be pointed at them.
 
+## 2f. Mistake probe: can a classical model fix Pipeline 1's boundaries?
+
+Full write-up: `mistake_probe.md`; pre-registration: `mistake_probe_prereg.md` (written and models frozen before
+test gold was read; test scored once). Candidates are boundary edits of Pipeline 1's answer (add or drop words at
+either end, undo the trim, reader and LLM alternatives). Probes are fitted only on validation and ShiftDev
+(1,396 questions, 24,743 candidates), with grouped 5-fold CV. Features: span-extraction model rank and
+probability, agreement between stages, edit type, and convention cues (approximation words such as "hampir",
+"sekitar"; unit words such as "kali"; lead words; list structure).
+
+| Probe | Test score | Change vs 82.17 |
+|---|---|---|
+| LightGBM (primary, pre-registered) | 82.41 | +0.24 [0.04, 0.47]; 17 answers changed, 9 became exact, 1 lost |
+| Logistic regression | 82.30 | +0.13 [−0.09, 0.37] |
+| Logistic regression, separate weights per passage source | 82.26 | +0.09 (−0.12 on student passages) |
+| Decision tree | 82.17 | 0, never switches |
+| Oracle (best candidate per question, uses gold) | 90.13 | +7.96, 76% of the 10.44 boundary loss |
+
+- The correct boundary is usually among the candidates; the selector is the bottleneck. The probe recovers 2.3%
+  of the boundary loss.
+- Importance is dominated by the span-extraction model's own evidence (permutation 9.29), then agreement (1.38) and
+  edit type (1.31). Convention cues carry ≤ 0.06; dropping any one group changes the test gain by ≤ 0.17.
+- Likely cause: only about 240 student-style questions exist before the test gold, and ShiftDev is model-written.
+- For the report: one ablation row or short paragraph in Hasil/Analisis, with the oracle as the ceiling for future
+  work (a better selector, not more rules).
+
 ## 3. Feature-based and structural span selection
 
 | Exp. | Owner | Method | Validation result | Our draft | Aldo v1 |
@@ -318,7 +343,7 @@ headroom is choosing between existing candidates (oracle +2.75 on Model 1).
 | Score the span refiner's saved test predictions at θ = 0.9 | Seconds, CPU | Yes, as analysis | File: `experiments/19-span-refiner/kaggle/out/.../preds_official_test_refine.jsonl`. No retuning on test; "more tuning may help" only as future work |
 | Same for 15, 26, 27 if they left test outputs | Seconds | Yes, as analysis | Check which saved test predictions exist |
 | Model 2/3 cells for section 2 | None for us | Yes | Ask Aldo |
-| Mistake probing with an external classical model: train a rule-based or classical model on features tied to the IDK-MRC vs student differences (span length, enumeration, lead words, alternatives, twins) to refine Pipeline answers, score on test gold, then feature importance to locate the gain. Separate absolute errors (distant spans, false abstention or false answer) from boundary errors the probe could fix (section 2d) | CPU, minutes | Analysis only: fit on validation or train, never on test; test gold only to score | Backlog (Naufal, 2026-12-28) |
+| Mistake probing with an external classical model: train a rule-based or classical model on features tied to the IDK-MRC vs student differences (span length, enumeration, lead words, alternatives, twins) to refine Pipeline answers, score on test gold, then feature importance to locate the gain. Separate absolute errors (distant spans, false abstention or false answer) from boundary errors the probe could fix (section 2d) | CPU, minutes | Analysis only: fit on validation or train, never on test; test gold only to score | Done: section 2f, `mistake_probe.md` |
 | Mechanistic interpretability on cultural entities and concepts (XLM-R vs IndoBERT vs LLMs) | GPU runs, plus labelling which tokens are cultural | Yes, as analysis | Likely future work given the 31 Dec 12:00 deadline |
 
 ## 5. Proposed report changes
@@ -454,6 +479,19 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   intro ("Pipeline 1 dibangun dalam empat tahap.$^\dagger$") with the footnote "$^\dagger$Setiap tahap dikirim ke
   leaderboard, sehingga tahap-tahap ini sekaligus menjadi ablasi; hasilnya ada di Bagian~\ref{sec:results},
   Tabel~\ref{tab:ladder}." (Naufal's suggestion.)
+- **"Normalisasi" and "tidak valid" (section 3.3, Pipelines 2/3).** Both terms are undefined where they appear.
+  In the code (`experiments/20-mrc-transfer/evaluate.py`), "normalisasi" is the official scorer's
+  `normalize_answer`, the same one used for EM and F1: NFKC, remove invisible characters, lowercase, remove
+  thousands dots ("1.000" → "1000"), replace every punctuation mark or symbol with a space, collapse spaces.
+  "Tidak valid" means the LLM output is not in the passage, even after allowing differences in case,
+  punctuation and spacing. It is never turned into an empty answer. On IDK-MRC passages the reader's answer is
+  kept; on student passages the Gemma 26B review falls back to Qwen. Proposed: define normalisation once, in the
+  introduction sentence that already mentions it (final.tex line 41): "Kecuali dinyatakan lain, *normalisasi*
+  dalam laporan ini adalah normalisasi skrip resmi: huruf kecil, tanda baca dan simbol diganti spasi, titik
+  pemisah ribuan dihapus, dan spasi berlebih dirapikan." In section 3.3, replace the invalid sentence with
+  "Keluaran yang tidak ditemukan di paragraf, bahkan setelah normalisasi, ditandai tidak valid dan tidak dipakai;
+  penggantinya disebut pada tiap jalur di bawah." The list items then say what replaces it (reader on IDK-MRC
+  passages, Qwen on student passages). (Naufal's suggestion.)
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -496,6 +534,8 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 31 | Replace Figure 1 with the side-by-side pipeline figure `report/assets/figures/pipelines_side_by_side.pdf` (section 6): one column per pipeline, branches for student and IDK-MRC passages, shading for what differs from Pipeline 1 and Pipeline 2. Also settles the top-20 order of decision 29 | Approved by Naufal | Open |
 | 32 | Replace "dikunci ke paragraf" with "dicocokkan ke paragraf" and use that term everywhere (7 places, table in section 6; supersedes "rentang literal" in decision 14). Explain the F1 step: same formula as the metric, LLM answer vs each candidate passage span (never the gold), highest F1 kept if ≥ 0.5 (fixed before any run), worked example; Pipelines 2/3 accept only exact matches after normalisation | Required (Naufal) | Open |
 | 33 | Replace "(\#1)"–"(\#4)" in Pipeline 1's stage list with "Tahap 1–4", same names as row labels in the ablation table; a dagger footnote on the list says each stage was submitted and points to the ablation results (Bagian Hasil, Tabel ladder); drop Codabench IDs from that table (section 6) | Required (Naufal) | Open |
+| 34 | Define *normalisasi* once in the introduction as the official scorer's normalisation ("kecuali dinyatakan lain"), and in section 3.3 say what "tidak valid" means (output not found in the passage after normalisation) and what replaces it: reader answer on IDK-MRC passages, Qwen on student passages (section 6) | Required (Naufal) | Open |
+| 35 | Report the mistake probe (section 2f) as an ablation: pre-registered LightGBM +0.24 [0.04, 0.47] on test, oracle 90.13, so the selector, not the candidate set, limits boundary fixes; convention features add little | Approved by Naufal | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
