@@ -291,6 +291,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 18 | Use a standard single-column arXiv-style layout instead of the custom preamble in both drafts (its coloured sans-serif headings and section rules clash with the text). Plain `article` class, 11pt, A4, standard margins, black serif headings with no rules, `natbib` author-year or numeric citations; drop `titlesec` and the `inkblue` colour. Addendum 2 allows single column and requires 11/12pt. Re-check the 12-page limit after switching | Required (Naufal chose one column, 2026-12-28) | Open |
 | 19 | Call LightGBM and BiDAF-lite **baselines**, not "pembanding" (comparison): the classical and the end-to-end neural baseline the pipelines are measured against. Rename the section "Pembanding tradisional dan end-to-end" and the table rows accordingly; links file and dependency graph (NB1/NB2 "pembanding") too | Required | Open |
 | 20 | Motivate the split by passage source with the evidence we had **before** the test gold, in order (section 8) | Required | Open |
+| 21 | Drop "pergeseran distribusi yang menjadi pusat pekerjaan kami" (Data section): the shift is one finding among several, not the whole project. Frame the work as the arc in section 9 so the grader sees a validation-driven process, not leaderboard climbing | Required | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
@@ -318,4 +319,32 @@ that collapses on student passages (54.4% / 65.4% correct decisions).
 
 Wording to fix: "student passages are only in the test" is true for the student-written instances; train and
 validation hold a small non-IDK-MRC remainder (about 5%) that is not student-written.
+
+## 9. Framing the project as a process, not leaderboard climbing
+
+The distribution shift is one finding that shaped the final pipelines, not the centre of the project. The report
+should show the full arc and the safeguards that kept decisions off the leaderboard.
+
+**Arc (each step motivated by the previous one):**
+
+1. Baselines: trivial, LightGBM (classical) and BiDAF-lite (end-to-end neural) set the floor around 45.
+2. Data analysis: train/validation/test statistics, IDK-MRC overlap, the answerable/unanswerable construction.
+3. Encoder screening: IndoBERT, mBERT, mDeBERTa, XLM-R; XLM-R large chosen on validation.
+4. Error analysis on validation: abstention errors vs boundary errors (the two error sources the pipelines target).
+5. Shift diagnosis (section 8): test composition, the brief, over-abstention, ShiftDev.
+6. Targeted components, each from a diagnosed error: routing student passages to an LLM, grounding to a literal
+   span, trimming to the inferred convention, a chooser for IDK-MRC passages, LLM candidate review (Pipelines 2/3).
+7. Post-gold analysis and ablations of the submitted pipelines only.
+
+**Safeguards against leaderboard climbing (already in the record):**
+
+- Plans and expected outcomes written before scoring (PREREG.md files).
+- Every component selected on validation, ShiftDev or cross-validation folds, then submitted; the leaderboard
+  confirmed, it did not select.
+- A standard-error bound per submission (100·√k/1935 for k changed answers) before reading a leaderboard gain.
+- Passage-clustered paired bootstrap for every comparison.
+- Changes rejected on development data even when they might have looked good on the leaderboard: the boundary
+  snap (13) helped validation by +4.93 but hurt ShiftDev, so it was not submitted; the list rule was rejected on
+  validation; Claude Opus replacing Gemma (29) was not submitted.
+- Negative results reported (feature-based span selection, span refiner, reranker).
 
