@@ -291,7 +291,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 18 | Use a standard single-column arXiv-style layout instead of the custom preamble in both drafts (its coloured sans-serif headings and section rules clash with the text). Plain `article` class, 11pt, A4, standard margins, black serif headings with no rules, `natbib` author-year or numeric citations; drop `titlesec` and the `inkblue` colour. Addendum 2 allows single column and requires 11/12pt. Re-check the 12-page limit after switching | Required (Naufal chose one column, 2026-12-28) | Open |
 | 19 | Call LightGBM and BiDAF-lite **baselines**, not "pembanding" (comparison): the classical and the end-to-end neural baseline the pipelines are measured against. Rename the section "Pembanding tradisional dan end-to-end" and the table rows accordingly; links file and dependency graph (NB1/NB2 "pembanding") too | Required | Open |
 | 20 | Motivate the split by passage source with the evidence we had **before** the test gold, in order (section 8) | Required | Open |
-| 21 | Drop "pergeseran distribusi yang menjadi pusat pekerjaan kami" (Data section): the shift is one finding among several, not the whole project. Frame the work as the arc in section 9 so the grader sees a validation-driven process, not leaderboard climbing | Required | Open |
+| 21 | Drop "pergeseran distribusi yang menjadi pusat pekerjaan kami" (Data section): the shift is one finding among several. Describe the full arc and the selection practices as plain facts of the method (section 9), without any meta-commentary about how the report wants to be read | Required | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
@@ -323,7 +323,14 @@ validation hold a small non-IDK-MRC remainder (about 5%) that is not student-wri
 ## 9. Framing the project as a process, not leaderboard climbing
 
 The distribution shift is one finding that shaped the final pipelines, not the centre of the project. The report
-should show the full arc and the safeguards that kept decisions off the leaderboard.
+should show the full arc and how decisions were made.
+
+**Writing rule (Naufal, 2026-12-28):** present this as our work and findings, in plain flowing prose. Do not argue
+for it, and do not carry this discussion into the report: no sentences like "to show we did not climb the
+leaderboard", "so the reader does not think...", or "this is our only motivation". Describe the steps and
+practices as facts of the method (e.g. "Each component was selected on validation before submission.") and let
+them speak for themselves. The same applies to every decision in this file: the report states outcomes, never the
+reasoning about how to present them.
 
 **Arc (each step motivated by the previous one):**
 
@@ -336,7 +343,7 @@ should show the full arc and the safeguards that kept decisions off the leaderbo
    span, trimming to the inferred convention, a chooser for IDK-MRC passages, LLM candidate review (Pipelines 2/3).
 7. Post-gold analysis and ablations of the submitted pipelines only.
 
-**Safeguards against leaderboard climbing (already in the record):**
+**Practices to describe as part of the method (already in the record):**
 
 - Plans and expected outcomes written before scoring (PREREG.md files).
 - Every component selected on validation, ShiftDev or cross-validation folds, then submitted; the leaderboard
