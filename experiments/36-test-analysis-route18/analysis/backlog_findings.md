@@ -653,6 +653,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 39 | Add one invented worked example (labelled "rekaan") after the section 3.3 list, traced through the IDK-MRC review, the duel and the student branch (text in section 6) | Required (Naufal) | Open |
 | 40 | Report-wide rule on implementation detail (section 6): keep what each step does, why, and settings that change behaviour; drop hardware, quantisation formats, runtime, notebook names and versions, byte-identical checks, request counts and free tier (final.tex lines 75, 105, 108, 114); one reproducibility sentence pointing to the links file; prompts summarised in one sentence each | Required (Naufal) | Open |
 | 41 | Explain the bound in section 4 as `max_score · √k / num_test_data` with named monospace variables (section 6): per-question score difference in [−1, 1], variance ≤ 1, independent questions, so SE ≤ 100√k/N; one example; say it is an upper bound and ignores passage correlation | Required (Naufal) | Open |
+| 42 | Section 4.1: remove the sentence saying both CSVs were reproduced on Kaggle without the test key and therefore have no verified leaderboard ID ("... mereproduksi kedua CSV di Kaggle tanpa kunci uji ... tidak memiliki ID leaderboard terverifikasi"). Not found in final.tex, main.tex or any branch; source draft to locate | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
