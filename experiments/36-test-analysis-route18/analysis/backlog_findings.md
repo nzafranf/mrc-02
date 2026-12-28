@@ -148,6 +148,7 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   ([Zhu et al., 2021](https://arxiv.org/abs/2101.00774)). Our task has no retriever, so the term adds a concept
   the report never uses. Retrospective Reader ([Zhang et al., 2020](https://arxiv.org/abs/2001.09694), cited in
   Aldo's experiment 11) is a specific architecture modelled on human reading, not a definition of the term.
+- Call the three submitted end-to-end setups **pipelines** (Pipeline 1, 2, 3), never "sistem" or "Model 1/2/3"; "model" names only a component inside a pipeline (decision 17).
 - Keep "span-extraction model" distinct from the generative LLMs (Gemma, Qwen) and the logistic chooser or
   selector, since all three are "models". Proposed names to settle in the glossary:
   - span-extraction model: the fine-tuned XLM-R (one seed) or its 3-seed ensemble;
@@ -193,3 +194,4 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 14 | Define "rentang literal" (grounding: exact match, else best-F1 span with F1 ≥ 0.5, else fallback) and the annotation convention (inferred from validation gold: core noun phrase or number, drop "tahun" before a year, approximations and leading prepositions, keep lists whole), and say it was inferred, not given | Required | Open |
 | 15 | Every term, technique and sub-technique in the report is defined where first used and shown how it is done (formula, rule or short example) | Required, whole report | Open |
 | 16 | Add the convention comparison (section 2b) to Analysis as a factor outside our control | Add | Open |
+| 17 | One word for the three submitted pipelines: **pipeline** (Pipeline 1, 2, 3). Replace "sistem pertama/kedua/ketiga", "ketiga sistem" and "Model 1/2/3" everywhere, including the abstract's last sentence ("Pada Model 1, 15,4% keluaran ..." → "Pada Pipeline 1, ..."). "Model" is kept only for components inside a pipeline (span-extraction model, LLM, chooser); state this once in the glossary | Required | Open |
