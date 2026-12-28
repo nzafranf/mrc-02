@@ -249,14 +249,20 @@ What this says about what is still missing:
   two subsets (4.44 vs 2.95), with wrong spans and false abstentions on IDK-MRC passages the largest.
 - Routing (#1 → #2) removed 23.4 points of absolute loss but added 0.6 points of too-long loss: the LLM answers the
   question, then copies a longer span than the annotators marked.
-- Small words decide EM. Three student questions show it (verbatim in the private `work/selected_examples.md`;
-  proposed as the report's illustration of boundary errors, decision 26):
-  - a duration question whose gold keeps the approximation word "hampir": the LLM answered exactly, and Pipeline 1's
-    trim rule that drops approximations ("hampir", "sekitar") cut it to the bare duration (F1 0.80, EM 0);
-  - a frequency question whose gold keeps the unit "kali": the LLM answer was too long, and the trim overshot to the
-    bare number (F1 0.67, EM 0);
-  - a comparison question whose gold splits one sentence into two alternative spans: every stage returns one part
-    or both joined, so none is exact.
+- Small words decide EM. Three student questions show it (proposed as the report's illustration of boundary errors,
+  decision 26; quoting test items is fine since every team has the gold). EM / F1 per prediction:
+
+  | Question | Gold | Span-extraction model | + LLM | Pipeline 1 |
+  |---|---|---|---|---|
+  | Berapa lama penenun senior menyelesaikan satu lembar songket dengan motif yang paling dihormati di Dusun Ende? | hampir tiga bulan | tiga bulan (0 / 0.80) | hampir tiga bulan (1 / 1.00) | tiga bulan (0 / 0.80) |
+  | Dalam satu tahun, berapa kali pedaran yang berisi tawasulan dan shalawatan diselenggarakan? | enam kali | enam (0 / 0.67) | enam kali dalam setahun (0 / 0.67) | enam (0 / 0.67) |
+  | Bagaimana cara sate ayam dibakar dibanding dengan sate kambing? | lebih sederhana ‖ tidak memerlukan proses pembakaran sekompleks sate kambing | sate kambing (0 / 0.44) | lebih sederhana dan tidak memerlukan proses pembakaran sekompleks sate kambing (0 / 0.82) | same as + LLM (0 / 0.82) |
+
+  - "hampir": the LLM answered exactly, and Pipeline 1's trim rule that drops approximation words ("hampir",
+    "sekitar") cut it to the bare duration.
+  - "kali": the LLM answer was too long, and the trim overshot to the bare number.
+  - Sate: the gold splits one sentence into two alternative spans; every stage returns one part or both joined, so
+    none is exact.
   Across student passages, the trim and chooser changed 53 LLM answers: 24 EM gained, 17 lost, net +0.24 points. In
   6 of the 17 losses the removed word was "sekitar". The approximation rule was inferred from validation gold, where
   it helped; student annotators often kept the word.
@@ -362,7 +368,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 23 | Define "ShiftDev" (a development **dataset**, not a pipeline: 203 questions on 41 Indonesian passages written in the style of the students' individual assignment, built before the test gold to measure behaviour on student-style passages) and "tugas" / "tugas individu" (the course's individual assignment in which each student wrote a passage and its questions; these items form the student part of the test) where each first appears | Required | Open |
 | 24 | Add the error-type heatmap (`report/assets/figures/error_types.pdf`, section 2d) to the Analysis section, replacing the earlier error table: error type × subset × stage, showing routing removed absolute errors on student passages but not boundary errors | Required (Naufal asked for it) | Open |
 | 25 | Add the score-impact table (section 2d, Pipeline 1 rows) to Analysis and use it to order future work: boundary errors cost 10.44 points (too long alone 5.99), absolute errors 7.39 | Required | Open |
-| 26 | Illustrate boundary errors with the three student examples of section 2d ("hampir" dropped, "kali" dropped, a split conjoined gold) and state that the approximation trim rule, inferred from validation gold, removed correct words on student passages (17 EM lost vs 24 gained). Quoting test items in the report needs a decision: paraphrase or quote | Required (Naufal chose the examples) | Open |
+| 26 | Illustrate boundary errors with the three student examples of section 2d ("hampir" dropped, "kali" dropped, a split conjoined gold) and state that the approximation trim rule, inferred from validation gold, removed correct words on student passages (17 EM lost vs 24 gained). Quote the items verbatim (every team has the gold) | Required (Naufal chose the examples and to quote them) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
