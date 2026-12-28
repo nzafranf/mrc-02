@@ -424,6 +424,40 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   mencapai 0,5, sistem kembali ke jawaban model ekstraksi rentang."
   Example: the LLM answers "pada tahun 1945", which does not occur verbatim; the passage span "tahun 1945" has
   precision 1 and recall 2/3 against it, so F1 = 0.8 ≥ 0.5 and "tahun 1945" is used.
+
+  **How this F1 is computed** (the evaluation formula, `pair_scores` in `scoring_script.py`), to state once in the
+  report, where the metric is introduced, and reuse here:
+  1. Normalise both strings: NFKC, lowercase, drop thousands dots, replace punctuation and symbols with spaces,
+     collapse spaces; split into words.
+  2. Count the words they share, as a multiset (a word counts as many times as it occurs in both).
+  3. Precision = shared / words in the candidate span; recall = shared / words in the LLM answer;
+     F1 = 2 · precision · recall / (precision + recall). F1 is symmetric, so which side is "reference" does not
+     change it.
+  4. Do this for every candidate span; keep the one with the **highest** F1, and use it only if that maximum is at
+     least **0.5**. The 0.5 is a fixed threshold written in experiment 12's pre-registration before any run, not
+     tuned, and the comparison is always with the LLM answer; the gold is never used.
+  Worked example to print: LLM answer "pada tahun 1945" (3 words). Candidate "tahun 1945" shares 2 words: P = 2/2 = 1,
+  R = 2/3, F1 = 2·1·(2/3)/(1 + 2/3) = 0.80 → used. Candidate "diproklamasikan pada tahun" shares 2 words:
+  P = 2/3, R = 2/3, F1 = 0.67, lower → not used. If the best candidate scored, say, 0.40, the span-extraction
+  model's answer would be used instead.
+  Pipelines 2/3 match differently and must be described separately: only an exact match after normalisation is
+  accepted (no F1 step); anything else is marked invalid and replaced (by Qwen's answer or the Gemma 31B fill).
+
+  **Consistency across the report** (our `final.tex`; the `sections/*.tex` files are an older draft and are not
+  included). One term for the process, **dicocokkan ke paragraf / pencocokan ke paragraf**, and one for the result,
+  **rentang paragraf**. Drop "dikunci", "grounding", "dipadankan", "sepadan" and "rentang literal":
+
+  | Line | Current | Proposed |
+  |---|---|---|
+  | 36 (overview) | "Jawaban model itu dikunci ke rentang literal" | "Jawaban model itu dicocokkan ke paragraf" |
+  | 88 (Figure 1) | "kunci ke rentang literal, pangkas (M1)" | "cocokkan ke paragraf" (figure redrawn per decision 31) |
+  | 101 (Pipeline 1) | "Jawaban kemudian dikunci ke paragraf: ..." | the paragraph above |
+  | 108 (Pipelines 2/3) | "satu rentang literal dari bacaan ... tidak dapat dipadankan dengan bacaan ditandai tidak valid" | "satu rentang dari paragraf ... yang tidak dapat dicocokkan persis ke paragraf (setelah normalisasi) ditandai tidak valid" |
+  | 110 | "dipertahankan jika sepadan setelah normalisasi" | "dipertahankan jika sama setelah normalisasi" |
+  | 228 (ablation) | "\textit{grounding}" | "pencocokan ke paragraf" |
+  | 269 (conclusion) | "LLM yang menjawab dengan rentang literal" | "LLM yang jawabannya dicocokkan ke paragraf" |
+
+  This supersedes the "rentang literal" wording in decision 14: define the process once (above) instead.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -464,7 +498,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 29 | Explain "top-20" and the seed ensemble step by step for each pipeline (section 6): Pipeline 1 decodes each seed to its 20 best character spans, softmaxes them with the null score and averages span probabilities over seeds; Pipelines 2/3 average start/end logits per token first and decode once. Update the Figure 1 label so it does not imply one order for both | Required (Naufal) | Open |
 | 30 | Rename "penanda sumber (shingle)" to **klasifikasi bacaan IDK-MRC/mahasiswa** in the text and Figure 1; no "shingle" or "n-gram" terms, rule described in plain words (section 6); labels "IDK-MRC" / "mahasiswa" instead of "idk" / "new" | Required (Naufal) | Open |
 | 31 | Figure 1 labels pipelines (M1, M2/M3) on the student branch only, implying a shared IDK-MRC branch. Draw the shared skeleton without pipeline labels and add a pipeline × stage table under it (section 6) | Proposed | Open |
-| 32 | Replace "dikunci ke paragraf" with "dicocokkan ke paragraf" and state that the F1 ≥ 0.5 compares the LLM answer with candidate passage spans, not with the gold; add the search window (up to five words longer), tie-break and fallback (section 6) | Required (Naufal) | Open |
+| 32 | Replace "dikunci ke paragraf" with "dicocokkan ke paragraf" and use that term everywhere (7 places, table in section 6; supersedes "rentang literal" in decision 14). Explain the F1 step: same formula as the metric, LLM answer vs each candidate passage span (never the gold), highest F1 kept if ≥ 0.5 (fixed before any run), worked example; Pipelines 2/3 accept only exact matches after normalisation | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
