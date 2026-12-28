@@ -219,6 +219,40 @@ gold; absolute errors do not (wrong span, false abstention, answering an unanswe
 Routing removed most absolute errors on student passages (46.5% → 5.2%) but left boundary errors almost unchanged
 (17.2% → 16.0%), now mostly too long. On IDK-MRC passages, absolute and boundary errors are about equal.
 
+**Figure for the report** (decision 24): `report/assets/figures/error_types.pdf` (`plot_error_types.py`), a heatmap
+of the same proportions, rows = error type (boundary above the dashed line, absolute below), columns = subset ×
+stage (span-extraction model, + LLM on student passages, Pipeline 1).
+
+**Score impact of each error type** (`analysis/error_impact.md`, `error_impact.py`). Points lost = what the test
+score would gain if every question of that type were exact, everything else unchanged. On the leaderboard scale the
+rows add up to 100 − score.
+
+| Pipeline 1 (82.17) | n | EM lost | F1 lost | Score lost | of which IDK-MRC | of which student |
+|---|---|---|---|---|---|---|
+| Boundary: too long | 173 | 8.94 | 3.03 | **5.99** | 1.79 | 4.19 |
+| Boundary: too short | 101 | 5.22 | 1.56 | 3.39 | 2.09 | 1.30 |
+| Boundary: shifted | 25 | 1.29 | 0.83 | 1.06 | 0.49 | 0.57 |
+| Wrong span | 69 | 3.57 | 3.57 | 3.57 | 1.96 | 1.60 |
+| Abstained on answerable | 45 | 2.33 | 2.33 | 2.33 | 1.40 | 0.93 |
+| Answered unanswerable | 29 | 1.50 | 1.50 | 1.50 | 1.09 | 0.41 |
+| **All boundary** | 299 | 15.45 | 5.42 | **10.44** | 4.37 | 6.07 |
+| **All absolute** | 143 | 7.39 | 7.39 | **7.39** | 4.44 | 2.95 |
+
+What this says about what is still missing:
+- Boundary errors cost more than absolute errors (10.44 vs 7.39 points), although they are partly credited by F1.
+  They cost 15.45 EM points but only 5.42 F1 points, so they are what makes the EM-F1 gap (section 2c).
+- The single largest loss is answers that are too long (5.99 points, 4.19 of them on student passages). This is the
+  convention mismatch of section 2b. The span refiner fixed 13 of those 121 student cases (section 4), so most of
+  this ceiling is untouched.
+- A perfect boundary fixer would give at most about 92.6; fixing only too-long student answers at most about 86.4,
+  roughly the best team (86.13). The rest of the gap to the top is absolute errors, now spread evenly between the
+  two subsets (4.44 vs 2.95), with wrong spans and false abstentions on IDK-MRC passages the largest.
+- Routing (#1 → #2) removed 23.4 points of absolute loss but added 0.6 points of too-long loss: the LLM answers the
+  question, then copies a longer span than the annotators marked.
+- For future work this ranks the probes: (1) a boundary model aimed at over-long student spans, (2) answer/abstain
+  calibration on IDK-MRC passages, (3) wrong-span selection. The mistake-probing backlog (section 4) should report
+  its gains against these ceilings.
+
 ## 3. Feature-based and structural span selection
 
 | Exp. | Owner | Method | Validation result | Our draft | Aldo v1 |
@@ -315,6 +349,8 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 21 | Drop "pergeseran distribusi yang menjadi pusat pekerjaan kami" (Data section): the shift is one finding among several. Describe the full arc and the selection practices as plain facts of the method (section 9), without any meta-commentary about how the report wants to be read | Required | Open |
 | 22 | Add a half-page "Span boundary refinement" subsection covering rules (17), feature-based models (15, 27, 26) and the neural span refiner (19), with the refiner's test result as analysis at its pre-registered θ only. Review file: `analysis/span_refinement.md` | Approved by Naufal | Open |
 | 23 | Define "ShiftDev" (a development **dataset**, not a pipeline: 203 questions on 41 Indonesian passages written in the style of the students' individual assignment, built before the test gold to measure behaviour on student-style passages) and "tugas" / "tugas individu" (the course's individual assignment in which each student wrote a passage and its questions; these items form the student part of the test) where each first appears | Required | Open |
+| 24 | Add the error-type heatmap (`report/assets/figures/error_types.pdf`, section 2d) to the Analysis section, replacing the earlier error table: error type × subset × stage, showing routing removed absolute errors on student passages but not boundary errors | Required (Naufal asked for it) | Open |
+| 25 | Add the score-impact table (section 2d, Pipeline 1 rows) to Analysis and use it to order future work: boundary errors cost 10.44 points (too long alone 5.99), absolute errors 7.39 | Required | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
