@@ -443,7 +443,10 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   since each stage was submitted and so doubles as an ablation step. The link is useful, but "\#n" is unexplained and
   reads like a submission log, and the table repeats Codabench IDs that belong only in the main results table
   (decision 6). Proposed: call them **Tahap 1–4** in both the list and the table ("Tahap 2: + LLM pada bacaan
-  mahasiswa"), say once that every stage was submitted to the leaderboard, and drop the IDs from the ablation table.
+  mahasiswa"), and drop the IDs from the ablation table. Instead of explaining inline, put a dagger on the list
+  intro ("Pipeline 1 dibangun dalam empat tahap.$^\dagger$") with the footnote "$^\dagger$Setiap tahap dikirim ke
+  leaderboard, sehingga tahap-tahap ini sekaligus menjadi ablasi; hasilnya ada di Bagian~\ref{sec:results},
+  Tabel~\ref{tab:ladder}." (Naufal's suggestion.)
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -485,7 +488,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 30 | Rename "penanda sumber (shingle)" to **klasifikasi bacaan IDK-MRC/mahasiswa** in the text and Figure 1; no "shingle" or "n-gram" terms, rule described in plain words (section 6); labels "IDK-MRC" / "mahasiswa" instead of "idk" / "new" | Required (Naufal) | Open |
 | 31 | Figure 1 labels pipelines (M1, M2/M3) on the student branch only, implying a shared IDK-MRC branch. Draw the shared skeleton without pipeline labels and add a pipeline × stage table under it (section 6) | Proposed | Open |
 | 32 | Replace "dikunci ke paragraf" with "dicocokkan ke paragraf" and use that term everywhere (7 places, table in section 6; supersedes "rentang literal" in decision 14). Explain the F1 step: same formula as the metric, LLM answer vs each candidate passage span (never the gold), highest F1 kept if ≥ 0.5 (fixed before any run), worked example; Pipelines 2/3 accept only exact matches after normalisation | Required (Naufal) | Open |
-| 33 | Replace "(\#1)"–"(\#4)" in Pipeline 1's stage list with "Tahap 1–4", use the same names as row labels in the ablation table, state once that each stage was submitted, and drop Codabench IDs from that table (section 6) | Proposed | Open |
+| 33 | Replace "(\#1)"–"(\#4)" in Pipeline 1's stage list with "Tahap 1–4", same names as row labels in the ablation table; a dagger footnote on the list says each stage was submitted and points to the ablation results (Bagian Hasil, Tabel ladder); drop Codabench IDs from that table (section 6) | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
