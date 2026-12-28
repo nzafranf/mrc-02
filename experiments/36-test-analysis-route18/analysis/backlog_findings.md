@@ -141,6 +141,29 @@ passage excerpt): `experiments/36-test-analysis-route18/work/convention_instance
 `convention_instances.py`. It holds test questions, gold and predictions, so it is gitignored and stays local;
 share it only privately within the team.
 
+## 2c. Where the EM-F1 gap comes from
+
+Pipeline 1's gap (F1 87.18 − EM 77.16 = 10.03 points) splits into 4.07 from IDK-MRC passages and 5.95 from
+student passages. Full tables for all six local submissions: `analysis/em_f1_gap.md` (`em_f1_gap.py`).
+
+| Pipeline 1, share of the 10.03-point gap | IDK-MRC points (n) | Student points (n) |
+|---|---|---|
+| Too long (gold plus extra words) | 1.79 (52) | **4.12 (121)** |
+| Too short (inside gold) | 2.03 (60) | 1.63 (41) |
+| Shifted (partial overlap) | 0.26 (12) | 0.20 (13) |
+
+1. On student passages, 69% of the gap is answers that contain the gold plus extra words: Gemma's span is longer
+   than the students' shorter convention (section 2b). The trim removed only 0.26 of it (student share 6.21 →
+   5.95 from stage #2 to #3).
+2. On IDK-MRC passages the gap is split between too short and too long; enumerations (1.94 points) and long gold
+   spans (1.83) carry most of it, the categories where IDK-MRC annotators mark long spans.
+3. The rejected boundary snap (13) widened the student gap to 9.24, which is why validation on shift-dev caught it.
+4. Alternative gold answers raise Pipeline 1 on student passages by 2.28 EM (76.57 → 78.85) and 1.03 F1; on
+   IDK-MRC by 0.36 EM. This part of the score depends on how many alternatives annotators wrote.
+
+Leaderboard comparison of other teams' EM-F1 gaps: pending the full leaderboard export from Naufal (the saved
+Codabench page holds no table). Only totals exist for other teams, so their gaps cannot be split by subset.
+
 ## 3. Feature-based and structural span selection
 
 | Exp. | Owner | Method | Validation result | Our draft | Aldo v1 |
