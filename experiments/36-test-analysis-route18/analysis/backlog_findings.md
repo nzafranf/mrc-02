@@ -612,6 +612,43 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   can never be matched exactly. Naufal: LightGBM is a baseline, not a model we present, so drop the length detail
   from the report. Proposed wording: "Dari dua kalimat teratas, LambdaRank memilih rentang dengan skor tertinggi
   berdasarkan 56 fitur." The 8-word cap and its cost stay here only, for reference.
+- **Terminology: keep established English terms instead of forced Indonesian translations (whole report).**
+  Naufal: terms that readers know in English read badly when translated literally. Rule: use the English term in
+  italics (`\textit{...}`) for techniques, settings and data-split names; keep ordinary Indonesian words for
+  everything else; one term per concept throughout. Scan of the Drive draft ("udah bener itu kok.pdf"):
+
+  | Draft | Replace with | Where (examples) |
+  |---|---|---|
+  | ambang, ambang abstain, ambang jawaban kosong | *threshold* | 3.1, 3.2 item 1, 4.1 |
+  | ansambel | *ensemble* | 3.2 item 1 |
+  | disetel (pada val\_tune) | di-*tune* | 3.1 |
+  | `segmen "idk" disetel pada ...: segmen "new" ...` with a colon | "per segmen, dengan segmen ``idk'' di-*tune* pada ..." (no colon) | 3.1 |
+  | campuran pakar / padat | *mixture of experts* / *dense* | 3.3 |
+  | suhu nol | *temperature* 0 | 3.3 |
+  | lima lipatan berkelompok bacaan | *5-fold cross-validation* yang dikelompokkan per paragraf (*grouped*): semua pertanyaan dari satu paragraf masuk lipatan (*fold*) yang sama | 2, 3.3, table 2 |
+  | lipatan pelatihan / lipatan yang ditahan | *training fold* / *held-out fold* | 4 |
+  | data pengembangan, set pengembangan | *dev set* | 2, 4.1, Dampak keputusan kosong |
+  | data latih / validasi | *train set* / *validation set* | throughout |
+  | berjawaban, terjawab / takterjawab, tak terjawab, tidak berjawaban | *answerable* / *unanswerable* | table 1, 2, 4.1, 6.1 |
+  | pembanding | *baseline* | 1, 4.1 title and text |
+  | rentang emas, acuan, kunci uji, kunci jawaban | *gold* (rentang *gold*, *test gold*) | throughout |
+  | galat standar | *standard error* | 4 |
+  | bootstrap berpasangan | *paired bootstrap* | 4 |
+  | laju belajar / perataan bobot | *learning rate* / *weight averaging* | 3.1, 3.3, 4.1 |
+  | dilatih awal, pralatih | *pretrained* | 3.1, 4.1 |
+  | pengklasifikasi / pemeringkat | *classifier* / *ranker* | 4.1 |
+  | vektor kata | *word embedding* | 4.1 BiDAF |
+  | lapisan highway | *highway network* (BiDAF paper's term) | 4.1 BiDAF |
+  | BiLSTM dengan ukuran tersembunyi 64 | BiLSTM dengan *hidden size* 64 (the paper: "hidden state size d") | 4.1 BiDAF |
+  | perhatian dua arah | *bidirectional attention flow* (the paper's "attention flow layer") | 4.1 BiDAF |
+  | dua BiLSTM pemodelan | dua BiLSTM pada *modeling layer* | 4.1 BiDAF |
+  | logit awal / akhir | *start logit* / *end logit* | 3.1 |
+
+  One term for the unit of data. The draft mixes "soal", "pertanyaan" and "data". Proposed: **pertanyaan** for
+  one item (a question with its passage) and for counts ("838 pertanyaan"), "teks pertanyaan" when only the
+  question string is meant; drop "soal" and "data" as counts. Alternative: English *instance*. To decide.
+  Keep as is (already common in Indonesian ML writing): regresi logistik, token, rentang, paragraf, fitur,
+  epoch, seed, batch.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -664,6 +701,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 41 | Explain the bound in section 4 as `max_score · √k / num_test_data` with named monospace variables (section 6): per-question score difference in [−1, 1], variance ≤ 1, independent questions, so SE ≤ 100√k/N; one example; say it is an upper bound and ignores passage correlation | Required (Naufal) | Open |
 | 42 | Section 4.1: remove the sentence saying both CSVs were reproduced on Kaggle without the test key and therefore have no verified leaderboard ID ("... mereproduksi kedua CSV di Kaggle tanpa kunci uji ... tidak memiliki ID leaderboard terverifikasi"). Found in the newer draft "udah bener itu kok.pdf" on Google Drive (page 4, subsection 4.1 "Pembanding tradisional dan end-to-end"); its source is not in the repo. Keep the sentence before it, which says the baseline test scores were computed from the local archive after the test key was released | Required (Naufal) | Open |
 | 43 | Drive draft section 4.1 (LightGBM): drop "maksimal delapan kata" and the length detail; write "Dari dua kalimat teratas, LambdaRank memilih rentang dengan skor tertinggi berdasarkan 56 fitur" (baseline, not a presented model; section 6) | Required (Naufal) | Open |
+| 44 | Use established English terms in italics instead of literal translations, one term per concept, across the whole report (glossary table in section 6: threshold, ensemble, di-tune, mixture of experts, temperature, 5-fold grouped cross-validation, training/held-out fold, dev/train/validation set, answerable/unanswerable, baseline, gold, BiDAF terms from the paper). Unit of data: "pertanyaan" everywhere (or *instance*), to decide | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
