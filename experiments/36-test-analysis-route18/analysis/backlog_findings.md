@@ -399,6 +399,19 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   uji dirilis. Hasilnya 838 soal pada bacaan IDK-MRC dan 1.097 pada bacaan mahasiswa."
   Figure 1 node: "klasifikasi bacaan IDK-MRC/mahasiswa" (no parenthetical). Use "IDK-MRC" / "mahasiswa" for the two
   labels instead of "idk" / "new".
+- Figure 1 labels pipelines only on the student branch (M1, M2/M3) and none on the IDK-MRC branch, which suggests
+  the IDK-MRC branch is shared. It is not (decision 31):
+
+  | | Pipeline 1 | Pipeline 2 | Pipeline 3 |
+  |---|---|---|---|
+  | Seed ensemble | decode each seed, average span probabilities | average logits, decode once | same as 2 |
+  | Student passages | Gemma 4 31B (API), grounded to a literal span, then trimmed | Gemma 4 26B reviews with Qwen's suggestion; Gemma 31B fills empty/invalid | same as 2 |
+  | IDK-MRC passages | Gemma 4 31B answer vs reader; logistic regression (C = 1; question type, reader confidence, emptiness and length of both answers, their F1) picks one when they differ | Qwen answers; Gemma 26B reviews 262 disagreements; Gemma 31B fills empty/invalid; logistic regression (C = 0.1) over span pairs | as 2, plus a two-order Gemma 31B duel on 116 pairs; average of three selectors |
+  | Trim to annotation convention | yes | no | no |
+
+  Proposal: keep Figure 1 as the shared skeleton with **no** pipeline labels on either branch (reader ensemble →
+  klasifikasi bacaan IDK-MRC/mahasiswa → LLM answer on student passages / LLM answer + chooser on IDK-MRC
+  passages), and put the differences in this table right below it. This also removes the ambiguity of decision 29.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -438,6 +451,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 28 | Add the seed-vs-ensemble analysis (section 2e) to Analysis: averaging removes about 1 point of variance while the bias left is about 43 points, concentrated on student passages, which motivates routing over more seeds. Fill in the Pipeline 2/3 reader rows from experiment 18's per-seed test logits | Required | Open; needs Aldo's experiment 18 test logits |
 | 29 | Explain "top-20" and the seed ensemble step by step for each pipeline (section 6): Pipeline 1 decodes each seed to its 20 best character spans, softmaxes them with the null score and averages span probabilities over seeds; Pipelines 2/3 average start/end logits per token first and decode once. Update the Figure 1 label so it does not imply one order for both | Required (Naufal) | Open |
 | 30 | Rename "penanda sumber (shingle)" to **klasifikasi bacaan IDK-MRC/mahasiswa** in the text and Figure 1; no "shingle" or "n-gram" terms, rule described in plain words (section 6); labels "IDK-MRC" / "mahasiswa" instead of "idk" / "new" | Required (Naufal) | Open |
+| 31 | Figure 1 labels pipelines (M1, M2/M3) on the student branch only, implying a shared IDK-MRC branch. Draw the shared skeleton without pipeline labels and add a pipeline × stage table under it (section 6) | Proposed | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
