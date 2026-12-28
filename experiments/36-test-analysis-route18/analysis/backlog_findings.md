@@ -492,6 +492,49 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   "Keluaran yang tidak ditemukan di paragraf, bahkan setelah normalisasi, ditandai tidak valid dan tidak dipakai;
   penggantinya disebut pada tiap jalur di bawah." The list items then say what replaces it (reader on IDK-MRC
   passages, Qwen on student passages). (Naufal's suggestion.)
+- **Why only 262 and 116 questions (section 3.3, Pipelines 2/3).** The draft gives both numbers without a reason,
+  so they read as tuned cut-offs. Both are counts that follow from a rule; neither is a chosen hyperparameter.
+  - *262 (review only where Qwen and the reader disagree).* Of the 838 IDK-MRC test questions, Qwen's blind
+    answer equals the reader's answer after normalisation on 576; only the other 262 are reviewed. Reason: two
+    systems that answer independently and agree are usually right. On validation the 1,411 agreements score
+    92.25 and the 592 disagreements 62.91 (experiment 21). Reviewing the agreements as well was tested and did
+    not help: −0.57 [−1.23, 0.07]; of 27 changed answers, 7 improved and 18 got worse (experiment 21, version 2).
+  - *116 (duel only between two different, filled spans).* The duel runs only where the reader and the reviewer
+    both give a valid, non-empty answer and the two answers differ; 116 IDK-MRC test questions meet that. Reason:
+    the duel is meant to choose a boundary, not to decide whether to answer. An earlier version that also offered
+    "no answer" as an option made answerability worse: abstentions rose from 728 to 804 and the score on the
+    159 answerability disagreements fell from 62.99 to 32.02 (experiment 23). So empty decisions stay fixed, and
+    questions where both spans are the same have nothing to compare. Student passages are not dueled because
+    the duel lost 1.27 on ShiftDev-tune.
+  - Honest caveat for the text: the duel's validation gain is small (+0.22 [−0.19, 0.64]), so Model 3 tests
+    whether a duel helps rather than shows that it does.
+  - Proposed wording, IDK-MRC item: "Jika jawaban Qwen sama dengan jawaban pembaca setelah normalisasi (576
+    soal), jawaban pembaca dipakai tanpa tinjauan, karena dua sistem yang menjawab secara terpisah dan sepakat
+    jarang salah: pada validasi kelompok ini memperoleh 92,25, sedangkan soal yang tidak sepakat 62,91.
+    Meninjau juga soal yang sepakat menurunkan skor validasi ($-0{,}57$). Sisanya, 262 soal, ditinjau Gemma 26B."
+    Duel item: "Duel hanya dijalankan jika pembaca dan peninjau sama-sama memberi rentang terisi yang berbeda
+    (116 soal), karena tujuannya memilih batas rentang. Versi yang juga menawarkan jawaban kosong membuat model
+    terlalu sering abstain (skor pada soal yang berbeda keputusan jawab/abstain turun dari 62,99 menjadi 32,02),
+    sehingga keputusan kosong tidak diubah." (Naufal's request: every subset in the pipeline needs a reason.)
+- **Rewrite of the "Duel dua rentang" item (section 3.3).** The draft names the parts (116 pairs, two orders,
+  "pemilih khusus", three selectors) without saying what is compared or why. Proposed replacement for the whole
+  item (Naufal approved the explanation; wording to confirm):
+
+  > \item \textbf{Duel dua rentang (Model 3, eksperimen 23).} Duel adalah perbandingan langsung antara dua
+  > jawaban untuk soal yang sama: jawaban pembaca dan jawaban peninjau (Gemma 26B, dilengkapi Gemma 31B). Duel
+  > hanya dijalankan pada 262 soal bacaan IDK-MRC yang ditinjau, dan hanya jika kedua jawaban sah, terisi, dan
+  > berbeda; syarat ini dipenuhi 116 soal. Jika salah satu jawaban kosong atau tidak valid, duel dilewati dan
+  > keputusan sebelumnya tetap berlaku. Gemma 31B hanya diberi kedua rentang, tanpa keterangan asalnya, dan
+  > diminta memilih yang lebih tepat. Pertanyaan diajukan dua kali dengan urutan dibalik agar urutan tidak
+  > memengaruhi pilihan. Hasil kedua urutan, yaitu apakah pilihannya sama dan peluang tiap pilihan, menjadi
+  > fitur tambahan. Jawaban akhir ditentukan oleh rata-rata tiga peluang bahwa rentang peninjau lebih baik: dari
+  > pemilih Model 2, dari pemilih yang hanya membandingkan dua rentang terisi tanpa hasil duel, dan dari pemilih
+  > yang sama dengan hasil duel. Duel hanya memilih batas rentang; keputusan menjawab atau abstain tidak diubah,
+  > karena versi yang juga menawarkan jawaban kosong membuat model terlalu sering abstain. Pada validasi, duel
+  > menambah 0,22 poin (interval 95\% $[-0{,}19; 0{,}64]$).
+
+  Source: `experiments/23-evidence-review/summary.md` (two-span prompt, hidden sources, both orders, blend of
+  three probabilities, empty decisions preserved). Replaces the duel wording proposed under decision 36.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -536,6 +579,8 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 33 | Replace "(\#1)"–"(\#4)" in Pipeline 1's stage list with "Tahap 1–4", same names as row labels in the ablation table; a dagger footnote on the list says each stage was submitted and points to the ablation results (Bagian Hasil, Tabel ladder); drop Codabench IDs from that table (section 6) | Required (Naufal) | Open |
 | 34 | Define *normalisasi* once in the introduction as the official scorer's normalisation ("kecuali dinyatakan lain"), and in section 3.3 say what "tidak valid" means (output not found in the passage after normalisation) and what replaces it: reader answer on IDK-MRC passages, Qwen on student passages (section 6) | Required (Naufal) | Open |
 | 35 | Report the mistake probe (section 2f) as an ablation: pre-registered LightGBM +0.24 [0.04, 0.47] on test, oracle 90.13, so the selector, not the candidate set, limits boundary fixes; convention features add little | Approved by Naufal | Open |
+| 36 | Justify the two subsets in section 3.3 (section 6): review only the 262 Qwen/reader disagreements (agreements 92.25 vs 62.91 on validation; reviewing agreements too −0.57), duel only the 116 pairs of different filled spans (duel is for boundaries; offering "no answer" cut the answerability score from 62.99 to 32.02). State the duel gain is small (+0.22 [−0.19, 0.64]) | Required (Naufal) | Open |
+| 37 | Replace the "Duel dua rentang" item in section 3.3 with the rewrite in section 6: what the pair is (reader vs reviewer answer), when the duel runs (both valid, filled, different: 116 of 262), what Gemma 31B sees (two spans, sources hidden, both orders), how the result is used (feature in one of three averaged selectors), empty decisions unchanged, validation gain +0.22 [−0.19, 0.64] | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
