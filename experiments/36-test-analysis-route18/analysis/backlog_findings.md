@@ -373,6 +373,21 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   Also fix "jendela 384 token dengan langkah 128": in our code (`doc_stride=128`, Hugging Face semantics) 128 is the
   **overlap** between consecutive windows, not the step. Write "jendela 384 token yang saling tumpang tindih 128
   token".
+- "Top-20" and the seed ensemble (decision 29). Figure 1 says only "XLM-R-large, 3 seed, top-20", which reads as
+  "average the logits, then take the top 20". That is true for Pipelines 2/3 but not for Pipeline 1. Describe both:
+  - **Pipeline 1 (combine after decoding).** Each seed decodes alone. In every window it takes the 20 positions with
+    the highest start logit and the 20 with the highest end logit, scores each valid pair (i ≤ j ≤ i+29, passage
+    tokens only) by $s_i + e_j$, maps it to character offsets, keeps the best score per distinct character span
+    across windows, and saves the 20 best spans plus the null score (the lowest $s_0 + e_0$ over windows). Per seed,
+    a softmax over [null, 20 span scores] turns these into probabilities. The ensemble averages the probability of
+    each identical character span over the three seeds (a span missing from a seed's list counts as 0), answers with
+    the span of highest average probability, and abstains when average null probability minus that span's
+    probability exceeds the threshold (so the no-answer score lies in [−1, 1]).
+  - **Pipelines 2/3 (combine before decoding).** The three seeds share a tokenizer and window layout, so their start
+    and end logits are averaged per aligned token first; the averaged logits are then decoded once with the same
+    top-20 start × top-20 end search and 30-token limit.
+  - Say why they differ: combining on character spans works even when tokenizations differ (it was built so XLM-R
+    and mDeBERTa could be combined); averaging logits is simpler when the windows align.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -410,6 +425,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 26 | Illustrate boundary errors with the three student examples of section 2d ("hampir" dropped, "kali" dropped, a split conjoined gold) and state that the approximation trim rule, inferred from validation gold, removed correct words on student passages (17 EM lost vs 24 gained). Quote the items verbatim (every team has the gold) | Required (Naufal chose the examples and to quote them) | Open |
 | 27 | In the span-extraction model description, state each symbol's type and range: $i, j$ are integer token positions in a 384-token window (0 = \texttt{<s>}), $s_i, e_j$ are unbounded real logits (softmax gives probabilities in (0,1)), spans satisfy $i \le j \le i+29$; and correct "langkah 128" to an overlap of 128 tokens (section 6) | Required (Naufal) | Open |
 | 28 | Add the seed-vs-ensemble analysis (section 2e) to Analysis: averaging removes about 1 point of variance while the bias left is about 43 points, concentrated on student passages, which motivates routing over more seeds. Fill in the Pipeline 2/3 reader rows from experiment 18's per-seed test logits | Required | Open; needs Aldo's experiment 18 test logits |
+| 29 | Explain "top-20" and the seed ensemble step by step for each pipeline (section 6): Pipeline 1 decodes each seed to its 20 best character spans, softmaxes them with the null score and averages span probabilities over seeds; Pipelines 2/3 average start/end logits per token first and decode once. Update the Figure 1 label so it does not imply one order for both | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
