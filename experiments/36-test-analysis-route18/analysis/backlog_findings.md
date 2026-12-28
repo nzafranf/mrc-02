@@ -535,6 +535,28 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
 
   Source: `experiments/23-evidence-review/summary.md` (two-span prompt, hidden sources, both orders, blend of
   three probabilities, empty decisions preserved). Replaces the duel wording proposed under decision 36.
+- **Rewrite of the "Bacaan baru" item (section 3.3, Pipelines 2/3).** The draft says "ditinjau Gemma 26B dengan
+  saran Qwen" without saying what the suggestion is or how Gemma uses it. From the code
+  (`experiments/20-mrc-transfer/kernel.py`, `review_prompt.py`, `review.py`; `experiments/22-dense-review/summary.md`):
+  Qwen answers all questions of a passage in one prompt; Gemma 26B then gets one prompt with the passage, each
+  question and Qwen's answer under the key "saran" (only if non-empty and found in the passage). The prompt calls
+  it an automatic suggestion that may be imprecise, too long or wrong, never names its source, and lets Gemma
+  fix it, ignore it or answer empty; it includes one invented worked example. There is no back-and-forth: one
+  call, and Gemma's answer replaces Qwen's. The reader's candidates are **not** shown on student passages (this
+  answers the open question to Aldo). Gemma 31B fills only empty or invalid 26B answers; invalid answers fall
+  back to Qwen; no logistic selector. Proposed replacement:
+
+  > \item \textbf{Bacaan baru.} Jalur ini tidak memakai pembaca, karena pembaca terlalu sering abstain pada
+  > bacaan mahasiswa. (1) Qwen menjawab semua pertanyaan dari satu paragraf dalam satu permintaan: salin satu
+  > rentang dari paragraf, atau kembalikan string kosong. (2) Gemma 26B menerima paragraf yang sama, setiap
+  > pertanyaan, dan jawaban Qwen sebagai ``saran otomatis'' tanpa keterangan asalnya. Instruksi menyatakan bahwa
+  > saran bisa kurang tepat, terlalu panjang, atau keliru, dan Gemma boleh memperbaikinya, mengabaikannya, atau
+  > menjawab kosong; instruksi juga memuat satu contoh rekaan. Tidak ada diskusi bolak-balik: Gemma menjawab
+  > sekali, dan jawabannya menggantikan jawaban Qwen. (3) Jika jawaban Gemma 26B kosong atau tidak valid, Gemma
+  > 31B menjawab dengan masukan yang sama, dan hanya rentang terisi yang sah dari Gemma 31B yang dipakai.
+  > Jawaban kosong yang tersisa dipertahankan, sedangkan jawaban yang masih tidak valid kembali ke jawaban Qwen.
+  > Jalur ini tidak memakai pemilih regresi logistik. Tinjauan Gemma 26B dipilih pada 100 soal
+  > ShiftDev-\textit{report}, tempat skornya 92,69 dibanding Qwen 87,50.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -581,6 +603,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 35 | Report the mistake probe (section 2f) as an ablation: pre-registered LightGBM +0.24 [0.04, 0.47] on test, oracle 90.13, so the selector, not the candidate set, limits boundary fixes; convention features add little | Approved by Naufal | Open |
 | 36 | Justify the two subsets in section 3.3 (section 6): review only the 262 Qwen/reader disagreements (agreements 92.25 vs 62.91 on validation; reviewing agreements too −0.57), duel only the 116 pairs of different filled spans (duel is for boundaries; offering "no answer" cut the answerability score from 62.99 to 32.02). State the duel gain is small (+0.22 [−0.19, 0.64]) | Required (Naufal) | Open |
 | 37 | Replace the "Duel dua rentang" item in section 3.3 with the rewrite in section 6: what the pair is (reader vs reviewer answer), when the duel runs (both valid, filled, different: 116 of 262), what Gemma 31B sees (two spans, sources hidden, both orders), how the result is used (feature in one of three averaged selectors), empty decisions unchanged, validation gain +0.22 [−0.19, 0.64] | Required (Naufal) | Open |
+| 38 | Replace the "Bacaan baru" item in section 3.3 with the rewrite in section 6: no reader on this branch; Qwen answers per passage; Gemma 26B sees Qwen's answer as an unlabelled "saran otomatis" it may fix or ignore, one call, no discussion; Gemma 31B fills only empty or invalid answers; invalid falls back to Qwen; no selector. Aldo to confirm the 31B input on student passages | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
