@@ -161,8 +161,21 @@ student passages. Full tables for all six local submissions: `analysis/em_f1_gap
 4. Alternative gold answers raise Pipeline 1 on student passages by 2.28 EM (76.57 → 78.85) and 1.03 F1; on
    IDK-MRC by 0.36 EM. This part of the score depends on how many alternatives annotators wrote.
 
-Leaderboard comparison of other teams' EM-F1 gaps: pending the full leaderboard export from Naufal (the saved
-Codabench page holds no table). Only totals exist for other teams, so their gaps cannot be split by subset.
+**Against the leaderboard** (300 test submissions, 20 teams; `analysis/em_f1_leaderboard.md`, other teams
+anonymized). Only totals exist for other teams, so their gaps cannot be split by subset.
+
+| Submission | Score | EM | F1 | Gap | Gap rank among the 77 submissions ≥ 80 (1 = smallest) |
+|---|---|---|---|---|---|
+| Best team (T1) | 86.13 | 83.36 | 88.91 | 5.55 | 2 |
+| Pipeline 3 | 84.23 | 80.47 | 87.99 | 7.52 | 36 |
+| Pipeline 2 | 83.90 | 80.10 | 87.70 | 7.60 | 44 |
+| Pipeline 1 | 82.17 | 77.16 | 87.18 | 10.02 | **77 (largest)** |
+
+5. Pipeline 1 has the largest EM-F1 gap of every submission scoring ≥ 80 (median 7.54). Its F1 is within 1.7
+   points of the best team, but its EM is 6.2 lower: it finds the right content and misses the boundary. At the
+   median gap, the same F1 would give EM 79.64 and score 83.41.
+6. The best team leads us mainly on EM (+2.89 over Pipeline 3) rather than F1 (+0.92). Matching the gold span
+   convention, not finding the answer, separates the top of the leaderboard.
 
 ## 3. Feature-based and structural span selection
 
