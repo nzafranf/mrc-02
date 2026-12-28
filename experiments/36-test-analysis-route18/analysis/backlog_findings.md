@@ -290,3 +290,32 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 17 | One word for the three submitted pipelines: **pipeline** (Pipeline 1, 2, 3). Replace "sistem pertama/kedua/ketiga", "ketiga sistem" and "Model 1/2/3" everywhere, including the abstract's last sentence ("Pada Model 1, 15,4% keluaran ..." → "Pada Pipeline 1, ..."). "Model" is kept only for components inside a pipeline (span-extraction model, LLM, chooser); state this once in the glossary | Required | Open |
 | 18 | Use a standard single-column arXiv-style layout instead of the custom preamble in both drafts (its coloured sans-serif headings and section rules clash with the text). Plain `article` class, 11pt, A4, standard margins, black serif headings with no rules, `natbib` author-year or numeric citations; drop `titlesec` and the `inkblue` colour. Addendum 2 allows single column and requires 11/12pt. Re-check the 12-page limit after switching | Required (Naufal chose one column, 2026-12-28) | Open |
 | 19 | Call LightGBM and BiDAF-lite **baselines**, not "pembanding" (comparison): the classical and the end-to-end neural baseline the pipelines are measured against. Rename the section "Pembanding tradisional dan end-to-end" and the table rows accordingly; links file and dependency graph (NB1/NB2 "pembanding") too | Required | Open |
+| 20 | Motivate the split by passage source with the evidence we had **before** the test gold, in order (section 8) | Required | Open |
+
+## 8. Why the pipelines split by passage source (evidence available before the test gold)
+
+The report currently states the split almost as a given. The decision rested on five pieces of evidence, all
+available before the gold release on 24 Dec; the report should present them in this order.
+
+1. **Where the student passages are.** Train and validation are about 95% IDK-MRC passages (train 95.5%,
+   validation 95.2%; matched by passage text). The test is only about 44% IDK-MRC: 853 of 1,935 questions by
+   passage matching on release day (12 Dec, `miscellaneous/docs/decisions.md`), 838 by our segmenter. The other
+   ~1,082 are the students' individual-task instances, which appear only in the test. So the student population is
+   effectively unseen in training and selection: validation holds 96 non-IDK-MRC questions, 50 in val_report.
+2. **What the brief says about them.** The individual-task brief asks for one culturally Indonesian paragraph,
+   paraphrase and multi-hop questions, and at most 20% unanswerable questions written as lexical-overlap traps.
+   Train has 44% unanswerable, so the answerability prior differs by design.
+3. **Model behaviour on the unlabelled test** (no gold needed). The span-extraction model abstained on 64% of the
+   student-passage test questions, against a brief that allows at most 20% unanswerable (experiment 09).
+4. **First leaderboard result.** The span-extraction model alone scored 57.04, far below its validation estimate.
+5. **A development set in the students' style.** ShiftDev (experiment 10, built from the brief without seeing any
+   student instance) reproduced the drop: 80.4 on val_report vs 43.8 on ShiftDev, gap 36.6 [28.6, 44.5], with
+   the same over-abstention.
+
+Only after these did we route student passages to an LLM. Test-gold analysis afterwards (sections 1, 2, 2b)
+confirmed the split: different answerability construction (twins), different span conventions, and a decision rule
+that collapses on student passages (54.4% / 65.4% correct decisions).
+
+Wording to fix: "student passages are only in the test" is true for the student-written instances; train and
+validation hold a small non-IDK-MRC remainder (about 5%) that is not student-written.
+
