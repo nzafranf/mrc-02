@@ -644,9 +644,9 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   | dua BiLSTM pemodelan | dua BiLSTM pada *modeling layer* | 4.1 BiDAF |
   | logit awal / akhir | *start logit* / *end logit* | 3.1 |
 
-  One term for the unit of data. The draft mixes "soal", "pertanyaan" and "data". Proposed: **pertanyaan** for
-  one item (a question with its passage) and for counts ("838 pertanyaan"), "teks pertanyaan" when only the
-  question string is meant; drop "soal" and "data" as counts. Alternative: English *instance*. To decide.
+  One term for the unit of data. The draft mixes "soal", "pertanyaan" and "data". Naufal decided: *question*
+  (italic) everywhere, for one item (a question with its passage) and for counts ("838 *question*"); drop "soal",
+  "pertanyaan" and "data" as names for items.
   Keep as is (already common in Indonesian ML writing): regresi logistik, token, rentang, paragraf, fitur,
   epoch, seed, batch.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
@@ -701,7 +701,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 41 | Explain the bound in section 4 as `max_score · √k / num_test_data` with named monospace variables (section 6): per-question score difference in [−1, 1], variance ≤ 1, independent questions, so SE ≤ 100√k/N; one example; say it is an upper bound and ignores passage correlation | Required (Naufal) | Open |
 | 42 | Section 4.1: remove the sentence saying both CSVs were reproduced on Kaggle without the test key and therefore have no verified leaderboard ID ("... mereproduksi kedua CSV di Kaggle tanpa kunci uji ... tidak memiliki ID leaderboard terverifikasi"). Found in the newer draft "udah bener itu kok.pdf" on Google Drive (page 4, subsection 4.1 "Pembanding tradisional dan end-to-end"); its source is not in the repo. Keep the sentence before it, which says the baseline test scores were computed from the local archive after the test key was released | Required (Naufal) | Open |
 | 43 | Drive draft section 4.1 (LightGBM): drop "maksimal delapan kata" and the length detail; write "Dari dua kalimat teratas, LambdaRank memilih rentang dengan skor tertinggi berdasarkan 56 fitur" (baseline, not a presented model; section 6) | Required (Naufal) | Open |
-| 44 | Use established English terms in italics instead of literal translations, one term per concept, across the whole report (glossary table in section 6: threshold, ensemble, di-tune, mixture of experts, temperature, 5-fold grouped cross-validation, training/held-out fold, dev/train/validation set, answerable/unanswerable, baseline, gold, BiDAF terms from the paper). Unit of data: "pertanyaan" everywhere (or *instance*), to decide | Required (Naufal) | Open |
+| 44 | Use established English terms in italics instead of literal translations, one term per concept, across the whole report (glossary table in section 6: threshold, ensemble, di-tune, mixture of experts, temperature, 5-fold grouped cross-validation, training/held-out fold, dev/train/validation set, answerable/unanswerable, baseline, gold, BiDAF terms from the paper). Unit of data: *question* everywhere, replacing soal/pertanyaan/data (decided by Naufal) | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
