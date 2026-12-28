@@ -388,17 +388,16 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
     top-20 start × top-20 end search and 30-token limit.
   - Say why they differ: combining on character spans works even when tokenizations differ (it was built so XLM-R
     and mDeBERTa could be combined); averaging logits is simpler when the windows align.
-- "Penanda sumber (shingle)" (Figure 1 node, and the paragraph "Penandaan sumber bacaan", decision 30). "Shingle"
-  is jargon from near-duplicate detection; use the familiar **n-gram kata** (word n-gram) and name the step by what
-  it does: **pencocokan bacaan dengan IDK-MRC**. Proposed paragraph:
-  "**Pencocokan bacaan dengan IDK-MRC.** Untuk setiap bacaan uji kami memeriksa apakah bacaan itu berasal dari
+- "Penanda sumber (shingle)" (Figure 1 node, and the paragraph "Penandaan sumber bacaan", decision 30). Rename the
+  step **klasifikasi bacaan IDK-MRC/mahasiswa** and drop the terms "shingle" and "n-gram" entirely; describe the
+  rule in plain words. Proposed paragraph:
+  "**Klasifikasi bacaan IDK-MRC/mahasiswa.** Untuk setiap bacaan uji kami memeriksa apakah bacaan itu berasal dari
   IDK-MRC publik. Teks dinormalisasi lebih dulu (huruf kecil, hanya huruf dan angka). Bacaan dianggap berasal dari
-  IDK-MRC jika teksnya sama persis dengan satu bacaan IDK-MRC, atau jika minimal separuh dari seluruh 8-gram katanya
-  (urutan delapan kata berturut-turut) juga muncul dalam satu bacaan IDK-MRC yang sama. Bacaan lain dianggap ditulis
+  IDK-MRC jika teksnya sama persis dengan satu bacaan IDK-MRC, atau jika minimal separuh dari urutan delapan kata
+  berturut-turut di dalamnya juga muncul dalam satu bacaan IDK-MRC yang sama. Bacaan lain dianggap ditulis
   mahasiswa. Aturan ini hanya membaca teks bacaan, tidak pernah jawabannya, sehingga dapat dipakai sebelum kunci
   uji dirilis. Hasilnya 838 soal pada bacaan IDK-MRC dan 1.097 pada bacaan mahasiswa."
-  Add a one-line example: a passage of 60 words has 53 8-grams; if 30 of them occur in one IDK-MRC passage it is
-  marked IDK-MRC. Figure 1 node: "pencocokan dengan IDK-MRC (8-gram kata)". Use "IDK-MRC" / "mahasiswa" for the two
+  Figure 1 node: "klasifikasi bacaan IDK-MRC/mahasiswa" (no parenthetical). Use "IDK-MRC" / "mahasiswa" for the two
   labels instead of "idk" / "new".
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
@@ -438,7 +437,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 27 | In the span-extraction model description, state each symbol's type and range: $i, j$ are integer token positions in a 384-token window (0 = \texttt{<s>}), $s_i, e_j$ are unbounded real logits (softmax gives probabilities in (0,1)), spans satisfy $i \le j \le i+29$; and correct "langkah 128" to an overlap of 128 tokens (section 6) | Required (Naufal) | Open |
 | 28 | Add the seed-vs-ensemble analysis (section 2e) to Analysis: averaging removes about 1 point of variance while the bias left is about 43 points, concentrated on student passages, which motivates routing over more seeds. Fill in the Pipeline 2/3 reader rows from experiment 18's per-seed test logits | Required | Open; needs Aldo's experiment 18 test logits |
 | 29 | Explain "top-20" and the seed ensemble step by step for each pipeline (section 6): Pipeline 1 decodes each seed to its 20 best character spans, softmaxes them with the null score and averages span probabilities over seeds; Pipelines 2/3 average start/end logits per token first and decode once. Update the Figure 1 label so it does not imply one order for both | Required (Naufal) | Open |
-| 30 | Replace "penanda sumber (shingle)" with a familiar term: "pencocokan bacaan dengan IDK-MRC" using 8-gram kata, explained with the rule and a short example (section 6); labels "IDK-MRC" / "mahasiswa" instead of "idk" / "new" | Required (Naufal) | Open |
+| 30 | Rename "penanda sumber (shingle)" to **klasifikasi bacaan IDK-MRC/mahasiswa** in the text and Figure 1; no "shingle" or "n-gram" terms, rule described in plain words (section 6); labels "IDK-MRC" / "mahasiswa" instead of "idk" / "new" | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
