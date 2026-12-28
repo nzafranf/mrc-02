@@ -593,10 +593,13 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   Treating questions as independent, $\mathrm{Var}(d_i) \le 1$, so $\mathrm{SE}(\Delta) \le 100\sqrt{k}/N$.
   Examples: $k = 100$ gives 0.52 points, $k = 701$ (Pipeline 1, stage 2) gives 1.37. It is an upper bound because
   most changed answers differ by less than a full point; it ignores correlation within a passage, which the
-  paired bootstrap handles. Proposed wording: "Sebelum submisi, kami menghitung batas atas galat standar untuk
-  selisih skor uji dua submisi yang berbeda pada $k$ jawaban. Skor per soal berada di $[0,1]$, sehingga selisih
-  per soal berada di $[-1,1]$ dan variansnya paling besar 1; dengan menganggap soal saling bebas, galat standar
-  selisih skor paling besar $100\sqrt{k}/1935$ poin (misalnya 0,52 poin untuk $k = 100$)."
+  paired bootstrap handles. Naufal: write it with named variables in monospace so each factor explains itself.
+  Proposed wording: "Sebelum submisi, kami menghitung batas atas galat standar untuk selisih skor uji dua submisi:
+  $\texttt{max\_score} \cdot \sqrt{k} / \texttt{num\_test\_data}$, dengan $\texttt{max\_score} = 100$ (skala skor),
+  $\texttt{num\_test\_data} = 1935$ (jumlah soal uji), dan $k$ jumlah jawaban yang berbeda. Satu soal menyumbang
+  paling banyak $\texttt{max\_score}/\texttt{num\_test\_data} \approx 0{,}05$ poin. Jika $k$ perubahan dianggap
+  saling bebas, sebagian saling meniadakan, sehingga galatnya tumbuh sebanding $\sqrt{k}$, bukan $k$. Contoh:
+  $k = 100$ memberi 0,52 poin. Batas ini konservatif dan mengabaikan korelasi antarsoal dalam satu paragraf."
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -646,7 +649,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 38 | Replace the "Bacaan baru" item in section 3.3 with the rewrite in section 6: no reader on this branch; Qwen answers per passage; Gemma 26B sees Qwen's answer as an unlabelled "saran otomatis" it may fix or ignore, one call, no discussion; Gemma 31B fills only empty or invalid answers; invalid falls back to Qwen; no selector. Aldo to confirm the 31B input on student passages | Required (Naufal) | Open |
 | 39 | Add one invented worked example (labelled "rekaan") after the section 3.3 list, traced through the IDK-MRC review, the duel and the student branch (text in section 6) | Required (Naufal) | Open |
 | 40 | Report-wide rule on implementation detail (section 6): keep what each step does, why, and settings that change behaviour; drop hardware, quantisation formats, runtime, notebook names and versions, byte-identical checks, request counts and free tier (final.tex lines 75, 105, 108, 114); one reproducibility sentence pointing to the links file; prompts summarised in one sentence each | Required (Naufal) | Open |
-| 41 | Explain the $100\sqrt{k}/1935$ bound in section 4 (section 6): per-question score difference in [−1, 1], variance ≤ 1, independent questions, so SE ≤ 100√k/N; one example; say it is an upper bound and ignores passage correlation | Required (Naufal) | Open |
+| 41 | Explain the bound in section 4 as `max_score · √k / num_test_data` with named monospace variables (section 6): per-question score difference in [−1, 1], variance ≤ 1, independent questions, so SE ≤ 100√k/N; one example; say it is an upper bound and ignores passage correlation | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
