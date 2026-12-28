@@ -132,6 +132,18 @@ Pipeline 1 error types on answerable questions:
 | Wrong span | 38 (6.5%) | 31 (3.3%) |
 | Abstained on answerable | 27 (4.6%) | 18 (1.9%) |
 
+**Lead words and alternative answers (G1, any gold reference).** The scorer does not strip lead words (its
+normalization only casefolds and removes punctuation), so "sekitar 70 persen" and "70 persen" differ.
+
+| Subset | Questions with a lead-word gold | Also have a lead-free alternative | Pipeline 1 EM on those | Lead word in every gold | Pipeline 1 EM on those |
+|---|---|---|---|---|---|
+| IDK-MRC | 4 | 1 | 0 | 3 | 0 |
+| Student | 15 | 5 | 4 | 10 | 0 |
+
+Where annotators also wrote a lead-free alternative, Pipeline 1 matched it in 4 of 5 student cases. Where every
+gold keeps the lead word (mostly "sekitar" and "di"), Pipeline 1 dropped it in 9 of 10 and lost EM each time. The
+answers are in `work/convention_instances.md` (local only).
+
 Lead words and approximations are rare in both subsets (under 2%) but Pipeline 1 almost never matches them
 exactly: the trim deletes words that student annotators kept. Enumerations and long spans are where IDK-MRC loses
 most. On student passages the dominant error is a span that contains the gold plus extra words.
