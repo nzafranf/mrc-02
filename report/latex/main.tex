@@ -3,6 +3,7 @@
 % Paths are relative to this folder. Generated tables and figures are pulled in directly, so rerunning the
 % analysis updates the report: cross-model -> ../assets/, EDA -> ../../eda/outputs/, per experiment ->
 % ../../experiments/NN-*/analysis/.
+% just to make diff
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -60,7 +61,7 @@ Kami meneliti dua sumber kesalahan pada pemahaman bacaan ekstraktif bahasa Indon
 Kami mengawali penelitian dengan mengukur seberapa jauh kesamaan kata dan cara penulisan pertanyaan dapat memprediksi ketersediaan jawaban. Kami kemudian membandingkan representasi kata, perhatian dua arah dan representasi kontekstual pralatih. Analisis jawaban yang hanya sebagian cocok memotivasi dua pengujian lanjutan. Pertama, dapatkah pembaca yang telah dilatih untuk menyalin teks memanfaatkan penalaran model generatif ketika gaya pertanyaan bergeser? Kedua, setelah kedua model menemukan bukti, kapan mengubah batas jawaban menguntungkan?
 
 \paragraph{Peta eksperimen.}
-Eksperimen 01--08 membangun pembanding bersama. Dua rangkaian berikutnya berjalan paralel dan menggunakan kembali nomor 09--18. Rangkaian pembaca pada Bagian~\ref{sec:models} hingga~\ref{sec:replica} mencakup konsensus IndoBERT, tipografi, pelatihan dan perataan logit XLM-R. Rangkaian pada Bagian~\ref{sec:final} menguji pembagian sumber bacaan dan pemilihan jawaban dengan Gemma hingga eksperimen 19. Bagian~\ref{sec:review} mempertemukan kedua rangkaian dalam eksperimen 20--27. Kami membedakan nama folder saat nomor eksperimen dapat mengacu pada dua metode.
+Eksperimen 01--08 membangun pembanding bersama. Dua rangkaian berikutnya berjalan paralel dan menggunakan kembali nomor 09--18. Rangkaian pembaca pada Bagian~\ref{sec:models} hingga~\ref{sec:replica} mencakup konsensus IndoBERT, tipografi, pelatihan dan perataan logit XLM-R. Sementara itu, rangkaian pada Bagian~\ref{sec:final} menguji pembagian sumber bacaan dan pemilihan jawaban dengan Gemma hingga eksperimen 19. Bagian~\ref{sec:review} mempertemukan kedua rangkaian dalam eksperimen 20--27. Kami membedakan nama folder saat nomor eksperimen dapat mengacu pada dua metode.
 
 \subsection{Definisi Task}
 
@@ -109,7 +110,7 @@ Banyaknya literatur dan perkembangan model yang berangkat dari ALBERT dan ELECTR
 \section{Data dan Analisis Eksploratif}
 \label{sec:data}
 % Source: eda/README.md, miscellaneous/docs/data_card.md, eda/outputs/
-Dataset latih awal memuat $8.042$ pertanyaan pada $3.271$ paragraf konteks yang bersumber dari Wikipedia berbahasa Indonesia (terlihat dari penanda sitasi \texttt{[n]} pada $36{,}8\%$ konteks latih). Untuk mencegah kebocoran data lintas paragraf, kami membagi data latih awal secara berkelompok berdasarkan konteks yang dinormalisasi beserta prefiks $120$ karakter (rasio $80/10/10$, \textit{seed} $13$) menjadi \textit{train} ($6.435$ pertanyaan; $2.633$ konteks; $43{,}9\%$ \textit{unanswerable}), \textit{dev} internal ($803$ pertanyaan; $291$ konteks; $46{,}2\%$ \textit{unanswerable}), dan \textit{internal test} (\textit{itest}, $804$ pertanyaan; $347$ konteks). Setelah set validasi resmi (\textit{official validation}) dirilis, kami memasukkannya sebagai set seleksi utama dengan $2.003$ pertanyaan pada $968$ konteks dan proporsi \textit{unanswerable} yang lebih rendah ($36{,}0\%$; $1.282$ \textit{answerable}, $721$ \textit{unanswerable}).
+Dataset latih awal memuat $8.042$ pertanyaan pada $3.271$ paragraf konteks yang bersumber dari Wikipedia berbahasa Indonesia (terlihat dari penanda sitasi \texttt{[n]} pada $36{,}8\%$ konteks latih). Untuk mencegah kebocoran data lintas paragraf, kami membagi data latih awal per kelompok konteks. Dua pertanyaan masuk kelompok yang sama jika konteksnya identik setelah dinormalisasi (huruf kecil, tanpa penanda sitasi, spasi diseragamkan) atau memiliki $120$ karakter awal yang sama. Seluruh kelompok kemudian dibagi dengan rasio $80/10/10$ (\textit{seed} $13$) menjadi \textit{train} ($6.435$ pertanyaan; $2.633$ konteks; $43{,}9\%$ \textit{unanswerable}), \textit{dev} internal ($803$ pertanyaan; $291$ konteks; $46{,}2\%$ \textit{unanswerable}), dan \textit{internal test} (\textit{itest}, $804$ pertanyaan; $347$ konteks). Setelah set validasi resmi (\textit{official validation}) dirilis, kami memasukkannya sebagai set seleksi utama dengan $2.003$ pertanyaan pada $968$ konteks dan proporsi \textit{unanswerable} yang lebih rendah ($36{,}0\%$; $1.282$ \textit{answerable}, $721$ \textit{unanswerable}).
 
 Pada gabungan \textit{train} dan \textit{dev}, panjang konteks rata-rata $82{,}6$ kata (median $71$, maksimum $2.798$), panjang pertanyaan rata-rata $5{,}6$ kata, dan panjang jawaban rata-rata $5{,}2$ kata (median $3$ kata; $23{,}5\%$ satu kata dan $36{,}0\%$ terdiri atas $2$--$3$ kata). Jawaban memiliki bias posisi awal yang kuat: $51{,}8\%$ dimulai pada kuartil pertama (Q1) konteks, $23{,}1\%$ pada Q2, $14{,}5\%$ pada Q3, dan hanya $10{,}5\%$ pada Q4. Berdasarkan tipe jawaban, distribusi didominasi oleh frasa huruf kecil ($30{,}8\%$), frasa kapital non-orang ($24{,}4\%$), tanggal/tahun ($17{,}9\%$), nama orang ($16{,}7\%$), dan angka ($10{,}3\%$).
 
