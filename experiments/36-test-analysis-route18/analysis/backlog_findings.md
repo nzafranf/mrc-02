@@ -412,6 +412,18 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   Proposal: keep Figure 1 as the shared skeleton with **no** pipeline labels on either branch (reader ensemble →
   klasifikasi bacaan IDK-MRC/mahasiswa → LLM answer on student passages / LLM answer + chooser on IDK-MRC
   passages), and put the differences in this table right below it. This also removes the ambiguity of decision 29.
+- Matching the LLM answer to the passage (our draft section 3.2, point 2, decision 32). Drop "dikunci" (also
+  "kunci ke rentang literal" in Figure 1); say "dicocokkan". The current text does not say what the F1 ≥ 0.5 is
+  measured against. It is **not** the gold: it is the token F1 between the LLM's own answer and a candidate span of
+  the passage (`ground()` in experiment 12). Proposed:
+  "Jawaban LLM kemudian dicocokkan ke paragraf. Jika jawaban muncul persis di paragraf (tanpa memperhatikan huruf
+  besar dan spasi), rentang itu yang dipakai. Jika tidak, setiap urutan kata dalam paragraf yang paling banyak lima
+  kata lebih panjang dari jawaban dibandingkan dengan jawaban LLM menggunakan F1 token, yaitu rumus yang sama dengan
+  metrik evaluasi tetapi dengan jawaban LLM sebagai pembanding, bukan kunci jawaban. Rentang dengan F1 tertinggi
+  dipakai jika F1-nya minimal 0,5; jika skornya sama, rentang yang lebih pendek dipilih. Jika tidak ada rentang yang
+  mencapai 0,5, sistem kembali ke jawaban model ekstraksi rentang."
+  Example: the LLM answers "pada tahun 1945", which does not occur verbatim; the passage span "tahun 1945" has
+  precision 1 and recall 2/3 against it, so F1 = 0.8 ≥ 0.5 and "tahun 1945" is used.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -452,6 +464,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 29 | Explain "top-20" and the seed ensemble step by step for each pipeline (section 6): Pipeline 1 decodes each seed to its 20 best character spans, softmaxes them with the null score and averages span probabilities over seeds; Pipelines 2/3 average start/end logits per token first and decode once. Update the Figure 1 label so it does not imply one order for both | Required (Naufal) | Open |
 | 30 | Rename "penanda sumber (shingle)" to **klasifikasi bacaan IDK-MRC/mahasiswa** in the text and Figure 1; no "shingle" or "n-gram" terms, rule described in plain words (section 6); labels "IDK-MRC" / "mahasiswa" instead of "idk" / "new" | Required (Naufal) | Open |
 | 31 | Figure 1 labels pipelines (M1, M2/M3) on the student branch only, implying a shared IDK-MRC branch. Draw the shared skeleton without pipeline labels and add a pipeline × stage table under it (section 6) | Proposed | Open |
+| 32 | Replace "dikunci ke paragraf" with "dicocokkan ke paragraf" and state that the F1 ≥ 0.5 compares the LLM answer with candidate passage spans, not with the gold; add the search window (up to five words longer), tie-break and fallback (section 6) | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
