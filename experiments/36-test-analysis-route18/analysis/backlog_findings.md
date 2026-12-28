@@ -603,6 +603,15 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   Kenaikan leaderboard yang lebih kecil dari batas ini kami anggap belum bermakna, karena kenaikan sebesar itu
   masih dapat diharapkan dari \textit{noise} saja." This replaces the draft's last sentence, "Dengan ini, kenaikan kecil di leaderboard tidak
   langsung dianggap nyata", which is vague about what "kecil" and "nyata" mean (Naufal).
+- **"LambdaRank memilih rentang maksimal delapan kata" (Drive draft, section 4.1, LightGBM baseline).** "Maksimal"
+  reads as "the span with the highest score". It means a length cap: candidates are every word n-gram of at most
+  8 words in the two best sentences (`MAX_WORDS = 8` in `experiments/02-classical-pipeline-lgbm/classical_pipeline.py`),
+  and LambdaRank picks the highest-scoring candidate. The cap is a real limit: 17.4% of answerable training
+  answers (780 of 4,491) and 17.6% of validation answers are longer than 8 words (shortest alias, counting
+  words with a letter or digit); on test, 16.8% on IDK-MRC passages and 5.9% on student passages. Those answers
+  can never be matched exactly. Proposed wording: "Dari dua kalimat teratas, semua rentang sepanjang paling banyak
+  delapan kata menjadi kandidat, dan LambdaRank memilih kandidat dengan skor tertinggi berdasarkan 56 fitur. Batas
+  delapan kata membuat 17,4\% jawaban latih yang terisi tidak mungkin ditebak persis."
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -654,6 +663,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 40 | Report-wide rule on implementation detail (section 6): keep what each step does, why, and settings that change behaviour; drop hardware, quantisation formats, runtime, notebook names and versions, byte-identical checks, request counts and free tier (final.tex lines 75, 105, 108, 114); one reproducibility sentence pointing to the links file; prompts summarised in one sentence each | Required (Naufal) | Open |
 | 41 | Explain the bound in section 4 as `max_score · √k / num_test_data` with named monospace variables (section 6): per-question score difference in [−1, 1], variance ≤ 1, independent questions, so SE ≤ 100√k/N; one example; say it is an upper bound and ignores passage correlation | Required (Naufal) | Open |
 | 42 | Section 4.1: remove the sentence saying both CSVs were reproduced on Kaggle without the test key and therefore have no verified leaderboard ID ("... mereproduksi kedua CSV di Kaggle tanpa kunci uji ... tidak memiliki ID leaderboard terverifikasi"). Found in the newer draft "udah bener itu kok.pdf" on Google Drive (page 4, subsection 4.1 "Pembanding tradisional dan end-to-end"); its source is not in the repo. Keep the sentence before it, which says the baseline test scores were computed from the local archive after the test key was released | Required (Naufal) | Open |
+| 43 | Drive draft section 4.1 (LightGBM): replace "rentang maksimal delapan kata" with "rentang sepanjang paling banyak delapan kata", say LambdaRank picks the highest-scoring candidate, and state the cap excludes 17.4% of answerable training answers (section 6) | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
