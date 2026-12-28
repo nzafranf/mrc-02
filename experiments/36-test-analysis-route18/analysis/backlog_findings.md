@@ -126,5 +126,9 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   "mahasiswa" interchangeably). The segmenter labels "idk"/"new" appear only where the segmenter is described.
 - Expand or drop "pembanding bersama"; explain the two experiment series that both use numbers 09–18 once, or
   name experiments by folder (e.g. 18-route vs 18-xlmr-seeds).
+- No authorship or bookkeeping in the body. Drop who built what ("(Naufal)", "(Aldo)"), internal run names
+  ("18\_route", "eksperimen 22") and Codabench IDs from headings and prose; it reads like a run log. Name each
+  system by what it does. Keep the Codabench IDs once, in the main results table, because Addendum 2 names the
+  notebooks by ID. Contributions per member belong only where the addendum asks for them.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
