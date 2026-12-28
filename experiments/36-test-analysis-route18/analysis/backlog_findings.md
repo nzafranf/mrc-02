@@ -1,0 +1,130 @@
+# Post-gold findings and report backlog
+
+As of 2026-12-28. Analysis only: no training, no API calls, and no tuning on test gold.
+Test passages are split by our pre-gold segmenter ("idk" = IDK-MRC passage, "new" = student passage).
+
+## Summary
+
+- **Data construction differs by source.** About 75% of IDK-MRC unanswerable questions are light edits of an
+  answerable question on the same passage. In student passages this happens for 1 of 160.
+- **The twin pattern shows up in the reader's mistakes.** On IDK-MRC test passages, the reader alone wrongly
+  abstains more often on answerable questions that have an unanswerable twin: 86.8% answered vs 93.2%
+  (difference −6.4, 95% CI [−12.0, −1.3]). Model 1's chooser reduces the gap to 93.7% vs 96.2%, CI [−6.7, 1.2].
+- **The reader's answer/abstain decision does not transfer to student passages.** It abstains correctly on
+  only 54.4% of student unanswerable questions and answers only 65.4% of student answerable ones. Gemma
+  routing raises these to 95.0% and 98.1%.
+- **Feature-based and structural span selection did not help on validation** (experiments 15, 19, 11–13, 26,
+  27). Neither draft reports this in detail.
+
+## 1. Answerable and unanswerable twins
+
+A twin is a question on the same passage with the opposite answerability and word overlap of at least 0.5
+(Jaccard over lowercased word tokens). The 0.5 cut-off is our choice and was not tuned.
+
+| Set | Questions | Unanswerable | Passages with both kinds | Unanswerable with an answerable twin | Answerable with an unanswerable twin |
+|---|---|---|---|---|---|
+| Train | 8,042 | 44.2% | 77.4% | 73.4% (2,606 / 3,551) | 55.4% |
+| Validation | 2,003 | 36.0% | 58.9% | 74.3% (536 / 721) | 40.6% |
+| Test, IDK-MRC passages | 838 | 29.8% | 50.2% | 75.2% (188 / 250) | 32.1% |
+| Test, student passages | 1,097 | 14.6% | 4.2% | 0.6% (1 / 160) | 0.1% |
+
+Student unanswerable questions stand alone, usually one per passage. That is one reason the unanswerable share
+falls from 44% in train to 15% on student passages.
+
+## 2. Answer/abstain decisions, IDK-MRC vs student
+
+Share of questions where the system made the right call: abstain on unanswerable, answer on answerable.
+Stages are the Model 1 submissions. Trim (#3) changes no abstain decision, so it matches #2.
+
+| Test cell | n | #1 reader only (1108781) | #2 + Gemma on student passages (1108980) | #4 Model 1 (1133063) |
+|---|---|---|---|---|
+| IDK-MRC, unanswerable, with twin | 188 | 95.2% | 95.2% | 91.5% |
+| IDK-MRC, unanswerable, no twin | 62 | 95.2% | 95.2% | 91.9% |
+| IDK-MRC, answerable, with twin | 189 | 86.8% | 86.8% | 93.7% |
+| IDK-MRC, answerable, no twin | 399 | 93.2% | 93.2% | 96.2% |
+| Student, unanswerable | 160 | 54.4% | 95.0% | 95.0% |
+| Student, answerable | 937 | 65.4% | 98.1% | 98.1% |
+
+Passage-clustered bootstrap (10,000 resamples, seed 42), answered-rate difference with twin minus without twin,
+IDK-MRC answerable questions:
+
+- Reader only: −6.4 [−12.0, −1.3].
+- Model 1: −2.5 [−6.7, 1.2].
+- Model 1, IDK-MRC unanswerable questions (correct abstention, twin minus no twin): −0.4 [−7.9, 8.0].
+
+What this supports:
+
+1. The reader learned the IDK-MRC construction. An answerable question whose near-copy is unanswerable looks
+   suspicious to it, so it abstains too often there.
+2. On student passages, where the twin structure is absent, the reader's decision collapses in both directions
+   (54.4% and 65.4%). The thresholds and the training distribution do not transfer.
+3. Model 1's chooser moves IDK-MRC decisions toward answering. It gains on answerable questions and loses about
+   3.6 points on unanswerable ones.
+
+What it does not support: a causal claim about the twin feature alone. The twin and no-twin cells differ in
+other ways (question type, passage), and the unanswerable comparison is small. A suggestion for future data
+work, not a result: train or augment with standalone unanswerable questions, as students wrote them.
+
+Pending: Model 2/3 test CSVs are in Aldo's private Kaggle notebooks, which our CLI cannot read. Ask Aldo for
+the same six cells.
+
+## 3. Feature-based and structural span selection
+
+| Exp. | Owner | Method | Validation result | Our draft | Aldo v1 |
+|---|---|---|---|---|---|
+| 15 span typology | Naufal | Indonesian NER and POS tags; conditional logit over the reader's top 20 with length, cut entity, function-word end, clause boundary, entity-type match | Features significant (cut entity ×0.29, function-word end ×0.08, clause boundary ×1.58), but reranking lowers the score −1.14 [−2.02, −0.26] | No | No |
+| 19 span refiner | Naufal | Second XLM-R trained to cut an over-long marked span to the gold convention; used when p ≥ 0.9 | +0.14 [−0.90, 1.22] on IDK-MRC; −6.44 [−14.66, −0.23] on 35 student questions | One table row | No |
+| 11–13 verifier, gate, ranker | Aldo | Logistic F1 verifier, answerability gate plus pairwise span ranker, cross-reader scores | Original gate plus ranker stayed best (78.32 dev F1) | No | No |
+| 26 candidate reranker | Aldo | Boosted model, 77 features over all candidates (seeds, Qwen and Gemma votes, review evidence) | −0.71 vs Model 3 | No | No |
+| 27 EM boundaries | Aldo | Tabular classifier over expanded or shortened literal spans | EM 80.63 → 80.83 (11 spans); uncertain | No | No |
+
+Shared lesson: structural cues are real but the fine-tuned reader or LLM already encodes them. The remaining
+headroom is choosing between existing candidates (oracle +2.75 on Model 1).
+
+## 4. Backlog
+
+| Item | Cost | Allowed under Addendum 2 | Note |
+|---|---|---|---|
+| Score the span refiner's saved test predictions at θ = 0.9 | Seconds, CPU | Yes, as analysis | File: `experiments/19-span-refiner/kaggle/out/.../preds_official_test_refine.jsonl`. No retuning on test; "more tuning may help" only as future work |
+| Same for 15, 26, 27 if they left test outputs | Seconds | Yes, as analysis | Check which saved test predictions exist |
+| Model 2/3 cells for section 2 | None for us | Yes | Ask Aldo |
+| Mechanistic interpretability on cultural entities and concepts (XLM-R vs IndoBERT vs LLMs) | GPU runs, plus labelling which tokens are cultural | Yes, as analysis | Likely future work given the 31 Dec 12:00 deadline |
+
+## 5. Proposed report changes
+
+1. Data section: one paragraph and the twin table (section 1).
+2. Analysis section: the abstain-decision table (section 2) with the cautious reading above.
+3. Experiment design: half-page subsection on feature-based span selection (section 3).
+4. Limitations or future work: interpretability on cultural content and standalone unanswerable augmentation.
+
+All of this depends on the master-draft decision on issue #38 and Aldo's agreement.
+
+## 6. Phrasing for discussion with Aldo
+
+Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
+
+- **Replace "pembaca" / "reader" with "span-extraction model"** (Indonesian text: *span-extraction model*, in
+  English per the PR #19 rule on technical terms). Reason: "reader" comes from retriever-reader systems, where
+  the reader is the stage after retrieval: DrQA's Document Reader
+  ([Chen et al., 2017](https://aclanthology.org/P17-1171/)) and the survey's extractive vs generative readers
+  ([Zhu et al., 2021](https://arxiv.org/abs/2101.00774)). Our task has no retriever, so the term adds a concept
+  the report never uses. Retrospective Reader ([Zhang et al., 2020](https://arxiv.org/abs/2001.09694), cited in
+  Aldo's experiment 11) is a specific architecture modelled on human reading, not a definition of the term.
+- Keep "span-extraction model" distinct from the generative LLMs (Gemma, Qwen) and the logistic chooser or
+  selector, since all three are "models". Proposed names to settle in the glossary:
+  - span-extraction model: the fine-tuned XLM-R (one seed) or its 3-seed ensemble;
+  - generative model / LLM: Gemma 4 31B, Gemma 4 26B, Qwen3.6-35B-A3B;
+  - chooser: the logistic regression that picks between candidate answers (Model 1: chooser; Models 2/3:
+    selector; pick one word for both).
+- Glossary with notation (PR #19): $\mathcal{R}$ for the span-extraction model, $c_\text{model}$ for a candidate
+  answer, and split names train (internal train/dev/itest), val (val_tune, val_report), test.
+- `\nama` macro (`\textbf{\texttt{}}`) for every named method, model, pipeline and mathematical object that the
+  report highlights.
+- One noun per object: pick "soal" or "pertanyaan" for a question-passage instance and use it everywhere; do
+  not mix with "data" or "instance".
+- Name the passage sources once and keep them: "IDK-MRC passages" and "student passages" (not "new", "baru",
+  "mahasiswa" interchangeably). The segmenter labels "idk"/"new" appear only where the segmenter is described.
+- Expand or drop "pembanding bersama"; explain the two experiment series that both use numbers 09–18 once, or
+  name experiments by folder (e.g. 18-route vs 18-xlmr-seeds).
+- Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
+  since both drafts present three parallel models).
