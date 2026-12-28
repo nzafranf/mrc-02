@@ -144,6 +144,16 @@ Where annotators also wrote a lead-free alternative, Pipeline 1 matched it in 4 
 gold keeps the lead word (mostly "sekitar" and "di"), Pipeline 1 dropped it in 9 of 10 and lost EM each time. The
 answers are in `work/convention_instances.md` (local only).
 
+**Robustness to alternative gold answers** (`analysis/convention_robustness.md`). Recomputed with the strict
+definition: a question counts only if *every* distinct gold reference has the property, so no alternative lets a
+model escape it. Strict shares, IDK-MRC vs student: enumeration 25.3% vs 10.9%, long 19.4% vs 7.6%, number with
+unit 11.1% vs 3.9%, bare year 7.3% vs 1.8%, parenthesis 3.7% vs 0.7%, lead word 0.5% vs 1.1%, approximation 0.3%
+vs 1.3%. Every difference survives. Mixed cases (some references have the property, some do not) are few except
+one-word answers on student passages (38), and there Pipeline 1 usually matches the alternative (EM 84.2). Where
+every reference keeps a lead word or approximation, Pipeline 1's EM is 0.0 and 25.0 on student passages, so those
+losses are not rescued by alternatives. The error-type and gap attribution (section 2c) already score against the
+best-matching reference, and the twin analysis depends only on answerability, so neither is affected.
+
 Lead words and approximations are rare in both subsets (under 2%) but Pipeline 1 almost never matches them
 exactly: the trim deletes words that student annotators kept. Enumerations and long spans are where IDK-MRC loses
 most. On student passages the dominant error is a span that contains the gold plus extra words.
