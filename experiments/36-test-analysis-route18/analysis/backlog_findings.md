@@ -557,6 +557,34 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   > Jawaban kosong yang tersisa dipertahankan, sedangkan jawaban yang masih tidak valid kembali ke jawaban Qwen.
   > Jalur ini tidak memakai pemilih regresi logistik. Tinjauan Gemma 26B dipilih pada 100 soal
   > ShiftDev-\textit{report}, tempat skornya 92,69 dibanding Qwen 87,50.
+- **One worked example for section 3.3 (Pipelines 2/3).** The three list items (IDK-MRC, duel, student
+  passages) are easier to follow with one sentence traced through them. Qwen's real outputs are only in Aldo's
+  private Kaggle files, so the example is invented and labelled as such; it reuses the sentence from the review
+  prompt itself. Proposed text, placed after the list:
+
+  > \paragraph{Contoh (rekaan).} Paragraf: ``Rina menanam cabai di kebun karena harga tomat turun pada tahun
+  > 2017.'' Pertanyaan: ``Mengapa Rina memilih cabai?'' Qwen menjawab tanpa melihat pembaca: ``karena harga tomat
+  > turun''. \emph{Bacaan IDK-MRC:} pembaca menjawab ``harga tomat turun pada tahun 2017''. Setelah normalisasi
+  > keduanya berbeda, sehingga soal ditinjau. Gemma 26B menerima kedua jawaban sebagai saran, tanpa keterangan
+  > asal, dan menjawab ``harga tomat turun''. Jawaban pembaca dan peninjau sama-sama terisi dan berbeda, sehingga
+  > soal ini masuk duel: Gemma 31B diberi ``harga tomat turun pada tahun 2017'' dan ``harga tomat turun'' dalam
+  > dua urutan, dan hasilnya menjadi fitur bagi pemilih. \emph{Bacaan baru:} hanya jawaban Qwen yang menjadi saran.
+  > Gemma 26B menjawab ``harga tomat turun'', dan jawaban ini langsung dipakai tanpa pemilih.
+
+- **What to write and not write about implementation (whole report).** The method sections mix the method with
+  details of how each run was executed. A reader needs what each step does and why; the run details are
+  reproducibility material that already lives in the Kaggle notebooks and the links file. Proposed rule:
+  - *Keep:* model names and sizes; what each step receives and returns; the rule that selects which questions
+    reach a step and why (decision 36); training data, epochs, learning rate, seeds, selection split; decoding
+    that changes behaviour (temperature 0); Track classification; one sentence that all model outputs are saved
+    so the submissions can be rebuilt without calling a model, with the notebooks in the links file.
+  - *Drop or move out:* GPU type (T4, 2×T4, Apple MPS), fp16, quantisation file formats (GGUF, Q4_K_M),
+    runtime (llama.cpp), JSON schema and token limits, notebook names and versions, "identik byte demi byte"
+    checks, request counts (2.335 permintaan), "free tier", where CSVs were assembled.
+  - Affected lines in final.tex: 75 (fp16, T4), 105 (Kaggle Dataset, byte-identical, free tier), 108 (GGUF,
+    Kaggle 2×T4, llama.cpp, seed 42), 114 (Apple MPS, local assembly, notebook names v1/v2, byte-identical).
+  - Prompts are method, not run detail, but they are too long for 12 pages; describe them in one sentence each
+    (what the model is told to do) and leave the verbatim text in the repository.
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
 
@@ -604,6 +632,8 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 36 | Justify the two subsets in section 3.3 (section 6): review only the 262 Qwen/reader disagreements (agreements 92.25 vs 62.91 on validation; reviewing agreements too −0.57), duel only the 116 pairs of different filled spans (duel is for boundaries; offering "no answer" cut the answerability score from 62.99 to 32.02). State the duel gain is small (+0.22 [−0.19, 0.64]) | Required (Naufal) | Open |
 | 37 | Replace the "Duel dua rentang" item in section 3.3 with the rewrite in section 6: what the pair is (reader vs reviewer answer), when the duel runs (both valid, filled, different: 116 of 262), what Gemma 31B sees (two spans, sources hidden, both orders), how the result is used (feature in one of three averaged selectors), empty decisions unchanged, validation gain +0.22 [−0.19, 0.64] | Required (Naufal) | Open |
 | 38 | Replace the "Bacaan baru" item in section 3.3 with the rewrite in section 6: no reader on this branch; Qwen answers per passage; Gemma 26B sees Qwen's answer as an unlabelled "saran otomatis" it may fix or ignore, one call, no discussion; Gemma 31B fills only empty or invalid answers; invalid falls back to Qwen; no selector. Aldo to confirm the 31B input on student passages | Required (Naufal) | Open |
+| 39 | Add one invented worked example (labelled "rekaan") after the section 3.3 list, traced through the IDK-MRC review, the duel and the student branch (text in section 6) | Required (Naufal) | Open |
+| 40 | Report-wide rule on implementation detail (section 6): keep what each step does, why, and settings that change behaviour; drop hardware, quantisation formats, runtime, notebook names and versions, byte-identical checks, request counts and free tier (final.tex lines 75, 105, 108, 114); one reproducibility sentence pointing to the links file; prompts summarised in one sentence each | Required (Naufal) | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
