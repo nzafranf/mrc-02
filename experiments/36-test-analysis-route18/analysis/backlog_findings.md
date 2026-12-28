@@ -270,6 +270,34 @@ What this says about what is still missing:
   calibration on IDK-MRC passages, (3) wrong-span selection. The mistake-probing backlog (section 4) should report
   its gains against these ceilings.
 
+## 2e. Single seeds vs the three-seed ensemble (bias vs variance)
+
+Pipeline 1's span-extraction model (XLM-R large, seeds 13/42/87) on test (`analysis/seed_ensemble.md`,
+`seed_ensemble.py`). Thresholds are the ones chosen on validation and ShiftDev for submission #1; the ensemble row
+reproduces that submission's 57.04.
+
+| | all | IDK-MRC | student |
+|---|---|---|---|
+| Single seeds (13 / 42 / 87) | 56.79 / 54.87 / 56.20 | 77.93 / 77.21 / 77.83 | 40.63 / 37.80 / 39.68 |
+| Mean single seed ± SD | 55.95 ± 0.98 | 77.66 ± 0.39 | 39.37 ± 1.44 |
+| 3-seed ensemble | 57.04 | 78.21 | 40.86 |
+| Removed by averaging (variance) | +1.09 | +0.55 | +1.49 |
+| Remaining loss of the ensemble (bias) | 42.96 | 21.79 | 59.14 |
+| Questions where the seeds' answers differ | 33.4% | 19.7% | 43.9% |
+| Best seed per question (oracle) | 64.41 | 83.72 | 49.65 |
+
+- Averaging three seeds removes about 1 point; the remaining loss is about 40 times larger. The ensemble reduces
+  variance, but bias dominates: on student passages every seed fails in the same direction (over-abstention, section
+  2d), which no amount of seed averaging fixes. This is the quantitative case for routing student passages to an LLM
+  instead of adding seeds.
+- Variance is largest on student passages (SD 1.44 vs 0.39), mostly through the no-answer threshold: the thresholds
+  chosen on ShiftDev range from 6.2 to 15.5 across seeds, and the seeds split answer vs abstain on 22.5% of student
+  questions.
+- Validation agrees in size: experiment 18 (the reader of Pipelines 2/3) gains +0.86 from the equal logit mean
+  (singles 80.77–81.23, ensemble 81.89, CI −0.01 to +1.59); experiment 09 reports a seed range of 0.87.
+- Not yet done: the same table on test for the Pipeline 2/3 reader (experiment 18). Its per-seed test logits are on
+  Aldo's machine; `seed_ensemble.py` can be pointed at them.
+
 ## 3. Feature-based and structural span selection
 
 | Exp. | Owner | Method | Validation result | Our draft | Aldo v1 |
@@ -381,6 +409,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 25 | Add the score-impact table (section 2d, Pipeline 1 rows) to Analysis and use it to order future work: boundary errors cost 10.44 points (too long alone 5.99), absolute errors 7.39 | Required | Open |
 | 26 | Illustrate boundary errors with the three student examples of section 2d ("hampir" dropped, "kali" dropped, a split conjoined gold) and state that the approximation trim rule, inferred from validation gold, removed correct words on student passages (17 EM lost vs 24 gained). Quote the items verbatim (every team has the gold) | Required (Naufal chose the examples and to quote them) | Open |
 | 27 | In the span-extraction model description, state each symbol's type and range: $i, j$ are integer token positions in a 384-token window (0 = \texttt{<s>}), $s_i, e_j$ are unbounded real logits (softmax gives probabilities in (0,1)), spans satisfy $i \le j \le i+29$; and correct "langkah 128" to an overlap of 128 tokens (section 6) | Required (Naufal) | Open |
+| 28 | Add the seed-vs-ensemble analysis (section 2e) to Analysis: averaging removes about 1 point of variance while the bias left is about 43 points, concentrated on student passages, which motivates routing over more seeds. Fill in the Pipeline 2/3 reader rows from experiment 18's per-seed test logits | Required | Open; needs Aldo's experiment 18 test logits |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
