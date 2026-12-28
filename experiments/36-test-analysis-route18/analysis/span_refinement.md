@@ -68,3 +68,19 @@ makes only 13 exact.
   quoted above, and experiments 26 and 27 unless Aldo confirms the numbers and test predictions.
 - **Wording:** follow the writing rules in `backlog_findings.md`. State the approaches and results as facts;
   no framing about why we report them. Define every technique where it first appears (decision 15).
+
+## Sketch of how the subsection reads (outline, not final text)
+
+Status: content and placement approved by Naufal (2026-12-28); final wording comes in the single revision after
+the discussion with Aldo converges.
+
+1. One sentence: after routing, most remaining loss is in span boundaries (Pipeline 1's EM-F1 gap of 10.0 points),
+   so we tested boundary correction from several modelling families.
+2. Table: family, method (one line each, defined), validation result, decision.
+3. Two or three sentences per finding, in this order: the rules (17) help on IDK-MRC validation but transfer
+   weakly to student passages; linguistic features (15) are significant cues that the span-extraction model
+   already uses; the neural span refiner (19) learns the IDK-MRC convention it was trained on.
+4. The refiner's test result at θ = 0.9 as post-hoc analysis, in one sentence with its interval.
+5. Closing sentence linking to the oracle bound: the right content is usually among the candidates, and what is
+   missing is a signal for the student span convention.
+

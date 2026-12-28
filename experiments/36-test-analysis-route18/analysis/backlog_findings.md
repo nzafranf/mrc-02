@@ -199,6 +199,26 @@ anonymized). Only totals exist for other teams, so their gaps cannot be split by
 6. The best team leads us mainly on EM (+2.89 over Pipeline 3) rather than F1 (+0.92). Matching the gold span
    convention, not finding the answer, separates the top of the leaderboard.
 
+## 2d. Error types by subset
+
+Proportions over all test questions (`analysis/error_types.md`, `error_types.py`). Boundary errors overlap the
+gold; absolute errors do not (wrong span, false abstention, answering an unanswerable question).
+
+| Outcome | #1 model only, IDK-MRC | #1, student | Pipeline 1, IDK-MRC | Pipeline 1, student |
+|---|---|---|---|---|
+| Exact (incl. correct abstention) | 74.2% | 36.3% | 74.9% | 78.9% |
+| Boundary: too long | 5.5% | 10.7% | 6.2% | 11.0% |
+| Boundary: too short | 6.2% | 3.4% | 7.2% | 3.7% |
+| Boundary: shifted | 1.6% | 3.2% | 1.4% | 1.2% |
+| Wrong span | 4.9% | 10.3% | 4.5% | 2.8% |
+| Abstained on answerable | 6.2% | 29.5% | 3.2% | 1.6% |
+| Answered unanswerable | 1.4% | 6.7% | 2.5% | 0.7% |
+| **All boundary** | 13.2% | 17.2% | 14.8% | 16.0% |
+| **All absolute** | 12.5% | 46.5% | 10.3% | 5.2% |
+
+Routing removed most absolute errors on student passages (46.5% → 5.2%) but left boundary errors almost unchanged
+(17.2% → 16.0%), now mostly too long. On IDK-MRC passages, absolute and boundary errors are about equal.
+
 ## 3. Feature-based and structural span selection
 
 | Exp. | Owner | Method | Validation result | Our draft | Aldo v1 |
@@ -219,6 +239,7 @@ headroom is choosing between existing candidates (oracle +2.75 on Model 1).
 | Score the span refiner's saved test predictions at θ = 0.9 | Seconds, CPU | Yes, as analysis | File: `experiments/19-span-refiner/kaggle/out/.../preds_official_test_refine.jsonl`. No retuning on test; "more tuning may help" only as future work |
 | Same for 15, 26, 27 if they left test outputs | Seconds | Yes, as analysis | Check which saved test predictions exist |
 | Model 2/3 cells for section 2 | None for us | Yes | Ask Aldo |
+| Mistake probing with an external classical model: train a rule-based or classical model on features tied to the IDK-MRC vs student differences (span length, enumeration, lead words, alternatives, twins) to refine Pipeline answers, score on test gold, then feature importance to locate the gain. Separate absolute errors (distant spans, false abstention or false answer) from boundary errors the probe could fix (section 2d) | CPU, minutes | Analysis only: fit on validation or train, never on test; test gold only to score | Backlog (Naufal, 2026-12-28) |
 | Mechanistic interpretability on cultural entities and concepts (XLM-R vs IndoBERT vs LLMs) | GPU runs, plus labelling which tokens are cultural | Yes, as analysis | Likely future work given the 31 Dec 12:00 deadline |
 
 ## 5. Proposed report changes
@@ -292,7 +313,8 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 19 | Call LightGBM and BiDAF-lite **baselines**, not "pembanding" (comparison): the classical and the end-to-end neural baseline the pipelines are measured against. Rename the section "Pembanding tradisional dan end-to-end" and the table rows accordingly; links file and dependency graph (NB1/NB2 "pembanding") too | Required | Open |
 | 20 | Motivate the split by passage source with the evidence we had **before** the test gold, in order (section 8) | Required | Open |
 | 21 | Drop "pergeseran distribusi yang menjadi pusat pekerjaan kami" (Data section): the shift is one finding among several. Describe the full arc and the selection practices as plain facts of the method (section 9), without any meta-commentary about how the report wants to be read | Required | Open |
-| 22 | Add a half-page "Span boundary refinement" subsection covering rules (17), feature-based models (15, 27, 26) and the neural span refiner (19), with the refiner's test result as analysis at its pre-registered θ only. Review file: `analysis/span_refinement.md` | Proposed | Open |
+| 22 | Add a half-page "Span boundary refinement" subsection covering rules (17), feature-based models (15, 27, 26) and the neural span refiner (19), with the refiner's test result as analysis at its pre-registered θ only. Review file: `analysis/span_refinement.md` | Approved by Naufal | Open |
+| 23 | Define "ShiftDev" (a development **dataset**, not a pipeline: 203 questions on 41 Indonesian passages written in the style of the students' individual assignment, built before the test gold to measure behaviour on student-style passages) and "tugas" / "tugas individu" (the course's individual assignment in which each student wrote a passage and its questions; these items form the student part of the test) where each first appears | Required | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
