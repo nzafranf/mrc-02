@@ -1,0 +1,82 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\begin{document}\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[font=\scriptsize,
+  m/.style={draw,rounded corners=1.5pt,align=center,text width=#1,minimum height=14mm,inner sep=1.8pt,fill=white},
+  m/.default=24mm,
+  ch/.style={m=#1,fill=black!13}, ch/.default=24mm,          % differs from Pipeline 1
+  p3/.style={ch=#1,line width=1.3pt}, p3/.default=24mm,      % differs from Pipeline 2
+  no/.style={m=#1,draw=black!35,dashed,text=black!45,fill=none}, no/.default=24mm,
+  e/.style={-{Stealth[length=1.4mm]},black!70},
+  hd/.style={font=\small\bfseries,align=center},
+  sub/.style={font=\scriptsize\bfseries,align=center}]
+% pipeline column centres (thirds); each column forks into two sub-columns at +-14mm
+\def\W{53mm}
+\foreach \c/\x/\t/\s in {1/0mm/Pipeline 1/82{,}17, 2/62mm/Pipeline 2/83{,}90, 3/124mm/Pipeline 3/84{,}23}{
+  \node[hd] (t\c) at (\x,0) {\t\\[-1pt]{\normalfont\scriptsize skor uji \s}};
+  \coordinate (S\c) at ($(\x,0)+(-14.5mm,0)$);  % student sub-column
+  \coordinate (I\c) at ($(\x,0)+(14.5mm,0)$);   % IDK-MRC sub-column
+}
+\def\yA{-12mm} \def\yB{-25mm} \def\yC{-37mm}
+\def\yK{-50mm} \def\yD{-65mm} \def\yE{-83mm} \def\yF{-101mm}
+% --- span-extraction model (full width)
+\node[m=\W,minimum height=9mm]  (a1) at (0mm,\yA)   {XLM-R-large (umum), 3 \textit{seed}};
+\node[ch=\W,minimum height=9mm] (a2) at (62mm,\yA)  {XLM-R-large SQuAD2, 3 \textit{seed},\\rata bobot \textit{epoch} 4--10};
+\node[ch=\W,minimum height=9mm] (a3) at (124mm,\yA) {XLM-R-large SQuAD2, 3 \textit{seed},\\rata bobot \textit{epoch} 4--10};
+\node[m=\W,minimum height=9mm]  (b1) at (0mm,\yB)   {dekode tiap \textit{seed} (top-20 rentang),\\lalu rata peluang rentang};
+\node[ch=\W,minimum height=9mm] (b2) at (62mm,\yB)  {rata logit awal/akhir,\\lalu dekode sekali (top-20)};
+\node[ch=\W,minimum height=9mm] (b3) at (124mm,\yB) {rata logit awal/akhir,\\lalu dekode sekali (top-20)};
+\foreach \c/\x in {1/0mm,2/62mm,3/124mm}{\node[m=\W,minimum height=7mm] (c\c) at (\x,\yC) {klasifikasi bacaan IDK-MRC/mahasiswa};}
+% --- branch headers
+\foreach \c in {1,2,3}{
+  \node[sub] (ks\c) at (S\c|-0,\yK) {bacaan\\mahasiswa};
+  \node[sub] (ki\c) at (I\c|-0,\yK) {bacaan\\IDK-MRC};
+}
+% --- student branch (left sub-column)
+\node[m]  (d1) at (S1|-0,\yD) {Gemma 4 31B (API) menjawab};
+\node[ch] (d2) at (S2|-0,\yD) {Qwen 3.6 35B mengusulkan, Gemma 4 26B meninjau, Gemma 31B mengisi kosong};
+\node[ch] (d3) at (S3|-0,\yD) {Qwen 3.6 35B mengusulkan, Gemma 4 26B meninjau, Gemma 31B mengisi kosong};
+\node[m]  (e1) at (S1|-0,\yE) {cocokkan ke paragraf (gagal: model ekstraksi)};
+\node[ch] (e2) at (S2|-0,\yE) {usulan tak valid kembali ke Qwen};
+\node[ch] (e3) at (S3|-0,\yE) {usulan tak valid kembali ke Qwen};
+\node[m]  (f1) at (S1|-0,\yF) {pangkas ke konvensi anotasi};
+\node[no] (f2) at (S2|-0,\yF) {tanpa pemangkasan};
+\node[no] (f3) at (S3|-0,\yF) {tanpa pemangkasan};
+% --- IDK-MRC branch (right sub-column)
+\node[m]  (g1) at (I1|-0,\yD) {Gemma 4 31B menjawab, lalu dipangkas};
+\node[ch] (g2) at (I2|-0,\yD) {Qwen menjawab; Gemma 26B meninjau 262 soal berbeda; Gemma 31B mengisi kosong};
+\node[ch] (g3) at (I3|-0,\yD) {Qwen menjawab; Gemma 26B meninjau 262 soal berbeda; Gemma 31B mengisi kosong};
+\node[no] (h1) at (I1|-0,\yE) {tanpa duel};
+\node[no] (h2) at (I2|-0,\yE) {tanpa duel};
+\node[p3] (h3) at (I3|-0,\yE) {duel Gemma 31B, dua urutan (116 pasangan)};
+\node[m]  (i1) at (I1|-0,\yF) {regresi logistik ($C{=}1$): model ekstraksi vs LLM};
+\node[ch] (i2) at (I2|-0,\yF) {regresi logistik ($C{=}0{,}1$) atas pasangan rentang};
+\node[p3] (i3) at (I3|-0,\yF) {rata 3 pemilih (2 memakai bukti duel)};
+% --- arrows: trunk, fork, branches
+\foreach \c in {1,2,3}{
+  \draw[e] (t\c) -- (a\c); \draw[e] (a\c) -- (b\c); \draw[e] (b\c) -- (c\c);
+  \coordinate (F\c) at ($(c\c.south)+(0,-3mm)$);
+  \draw[black!70] (c\c.south) -- (F\c);
+  \draw[e] (F\c) -| (ks\c.north); \draw[e] (F\c) -| (ki\c.north);
+  \draw[e] (ks\c) -- (d\c); \draw[e] (d\c) -- (e\c); \draw[e] (e\c) -- (f\c);
+  \draw[e] (ki\c) -- (g\c); \draw[e] (g\c) -- (h\c); \draw[e] (h\c) -- (i\c);
+}
+% --- tinted backgrounds
+\begin{scope}[on background layer]
+  \node[fit=(a1)(c3),inner sep=2.2mm,fill=blue!6,draw=blue!45,rounded corners=2pt] (B0) {};
+  \foreach \c in {1,2,3}{
+    \node[fit=(ks\c)(f\c),inner sep=0.9mm,fill=orange!9,draw=orange!60,rounded corners=2pt] {};
+    \node[fit=(ki\c)(i\c),inner sep=0.9mm,fill=green!7,draw=green!45!black!60,rounded corners=2pt] {};
+  }
+\end{scope}
+\node[font=\footnotesize\bfseries,rotate=90,anchor=south] at ($(B0.west)+(-1mm,0)$) {model ekstraksi rentang};
+% legend
+\node[m=12mm,minimum height=4mm,anchor=north west] (L1) at ($(f1.south west)+(0,-5mm)$) {sama};
+\node[ch=30mm,minimum height=4mm,right=2mm of L1] (L2) {berbeda dari Pipeline 1};
+\node[p3=30mm,minimum height=4mm,right=2mm of L2] (L4) {berbeda dari Pipeline 2};
+\node[no=16mm,minimum height=4mm,right=2mm of L4] (L3) {tidak ada};
+\end{tikzpicture}
+\end{document}

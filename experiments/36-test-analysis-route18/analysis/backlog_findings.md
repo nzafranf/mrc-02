@@ -412,6 +412,13 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   Proposal: keep Figure 1 as the shared skeleton with **no** pipeline labels on either branch (reader ensemble →
   klasifikasi bacaan IDK-MRC/mahasiswa → LLM answer on student passages / LLM answer + chooser on IDK-MRC
   passages), and put the differences in this table right below it. This also removes the ambiguity of decision 29.
+
+  **Replacement figure (approved by Naufal):** `report/assets/figures/pipelines_side_by_side.pdf` (source `.tex`,
+  preview `.png` alongside). One vertical column per pipeline, each a third of the width, with its test score. The
+  span-extraction model and the klasifikasi bacaan IDK-MRC/mahasiswa step on top, then each column forks into a
+  "bacaan mahasiswa" and a "bacaan IDK-MRC" branch side by side. White = same as Pipeline 1, grey = differs from
+  Pipeline 1, thick border = differs from Pipeline 2, dashed = module absent. It replaces Figure 1 and the table above,
+  and covers decisions 29 and 31.
 - Matching the LLM answer to the passage (our draft section 3.2, point 2, decision 32). Say "dicocokkan", not
   "dikunci". Keep it short; it is a small detail. Only two texts are involved, the LLM's answer and the passage; the
   gold and the top-20 list play no part. Proposed:
@@ -486,7 +493,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 28 | Add the seed-vs-ensemble analysis (section 2e) to Analysis: averaging removes about 1 point of variance while the bias left is about 43 points, concentrated on student passages, which motivates routing over more seeds. Fill in the Pipeline 2/3 reader rows from experiment 18's per-seed test logits | Required | Open; needs Aldo's experiment 18 test logits |
 | 29 | Explain "top-20" and the seed ensemble step by step for each pipeline (section 6): Pipeline 1 decodes each seed to its 20 best character spans, softmaxes them with the null score and averages span probabilities over seeds; Pipelines 2/3 average start/end logits per token first and decode once. Update the Figure 1 label so it does not imply one order for both | Required (Naufal) | Open |
 | 30 | Rename "penanda sumber (shingle)" to **klasifikasi bacaan IDK-MRC/mahasiswa** in the text and Figure 1; no "shingle" or "n-gram" terms, rule described in plain words (section 6); labels "IDK-MRC" / "mahasiswa" instead of "idk" / "new" | Required (Naufal) | Open |
-| 31 | Figure 1 labels pipelines (M1, M2/M3) on the student branch only, implying a shared IDK-MRC branch. Draw the shared skeleton without pipeline labels and add a pipeline × stage table under it (section 6) | Proposed | Open |
+| 31 | Replace Figure 1 with the side-by-side pipeline figure `report/assets/figures/pipelines_side_by_side.pdf` (section 6): one column per pipeline, branches for student and IDK-MRC passages, shading for what differs from Pipeline 1 and Pipeline 2. Also settles the top-20 order of decision 29 | Approved by Naufal | Open |
 | 32 | Replace "dikunci ke paragraf" with "dicocokkan ke paragraf" and use that term everywhere (7 places, table in section 6; supersedes "rentang literal" in decision 14). Explain the F1 step: same formula as the metric, LLM answer vs each candidate passage span (never the gold), highest F1 kept if ≥ 0.5 (fixed before any run), worked example; Pipelines 2/3 accept only exact matches after normalisation | Required (Naufal) | Open |
 | 33 | Replace "(\#1)"–"(\#4)" in Pipeline 1's stage list with "Tahap 1–4", same names as row labels in the ablation table; a dagger footnote on the list says each stage was submitted and points to the ablation results (Bagian Hasil, Tabel ladder); drop Codabench IDs from that table (section 6) | Required (Naufal) | Open |
 
