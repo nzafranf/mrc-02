@@ -68,6 +68,44 @@ work, not a result: train or augment with standalone unanswerable questions, as 
 Pending: Model 2/3 test CSVs are in Aldo's private Kaggle notebooks, which our CLI cannot read. Ask Aldo for
 the same six cells.
 
+## 2b. Gold-span convention: IDK-MRC test vs student test
+
+The IDK-MRC part of the test follows the same gold-span convention as train and validation; the student part does
+not. Full tables and script: `analysis/convention.md`, `convention.py` (analysis only; gold used only to score).
+
+| Answerable questions, first reference | Train | Validation | Test IDK-MRC | Test student |
+|---|---|---|---|---|
+| Mean answer length (words) | 4.91 | 4.99 | 5.10 | 3.26 |
+| 5+ words | 26.4% | 27.9% | 28.1% | 18.8% |
+| List (comma or " dan ") | 23.5% | 25.0% | 25.2% | 10.6% |
+| Bare 4-digit year | 8.0% | 8.9% | 7.3% | 1.8% |
+| Starts with a lead word (tahun, sekitar, di, pada, oleh, ...) | 0.8% | 0.9% | 0.7% | 1.4% |
+| Contains a parenthesis | 3.5% | 3.5% | 3.6% | 1.3% |
+| 2+ distinct gold answers | 1.4% | 1.6% | 1.0% | 9.8% |
+
+Each trim operation alone vs no trim on Model 1 (passage-clustered 95% CI):
+
+| Operation | IDK-MRC test Δ (changed) | Student test Δ (changed) |
+|---|---|---|
+| Containment snap | +0.00 (0) | +0.63 [−0.03, +1.30] (44) |
+| Lead-word rule | +0.03 (4) | −0.09 [−0.47, +0.30] (16) |
+| Parenthesis rule | +0.01 (3) | +0.14 [−0.08, +0.39] (10) |
+| Citation rule | +0.00 (0) | +0.05 (1) |
+| List rule (rejected on validation) | −0.00 (5) | −0.48 [−0.89, −0.11] (18) |
+| Submitted trim | +0.10 [−0.21, +0.43] (6) | +0.42 [−0.29, +1.14] (56) |
+
+Reading:
+
+1. Students marked shorter spans with fewer enumerations, and gave alternative answers ten times as often. The
+   rule that helped most on validation (lead words, +3.56 there) does nothing on student passages, where gold
+   keeps lead words slightly more often. The validation estimate (+0.9 to +1.6) could not foresee this.
+2. On IDK-MRC test passages the trim barely acts (6 changes) because Model 1 mostly keeps the span-extraction
+   model's answer there, which already follows the IDK-MRC convention.
+3. Part of the score is outside our control: the convention a subset's annotators used, and how many alternative
+   answers they wrote (more alternatives raise scores, since the scorer takes the best match).
+4. Caveat: length and list rates also depend on question type and passage, so this is a convention difference
+   plus a question-mix difference, not convention alone.
+
 ## 3. Feature-based and structural span selection
 
 | Exp. | Owner | Method | Validation result | Our draft | Aldo v1 |
@@ -152,3 +190,6 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 11 | Cultural interpretability | Future work only | Open |
 | 12 | Track for Models 2/3 | Wait for TA; no claim | Agreed |
 | 13 | Who applies the overhaul, and one shared final.tex | One editor, one file | Proposed one file in Drive |
+| 14 | Define "rentang literal" (grounding: exact match, else best-F1 span with F1 ≥ 0.5, else fallback) and the annotation convention (inferred from validation gold: core noun phrase or number, drop "tahun" before a year, approximations and leading prepositions, keep lists whole), and say it was inferred, not given | Required | Open |
+| 15 | Every term, technique and sub-technique in the report is defined where first used and shown how it is done (formula, rule or short example) | Required, whole report | Open |
+| 16 | Add the convention comparison (section 2b) to Analysis as a factor outside our control | Add | Open |
