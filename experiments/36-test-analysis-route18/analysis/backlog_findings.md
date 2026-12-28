@@ -601,7 +601,7 @@ Terminology (Naufal's review, PR #19 and voice notes, 2026-12-28):
   saling bebas, sebagian saling meniadakan, sehingga galatnya tumbuh sebanding $\sqrt{k}$, bukan $k$. Contoh:
   $k = 100$ memberi 0,52 poin. Batas ini konservatif dan mengabaikan korelasi antarsoal dalam satu paragraf.
   Kenaikan leaderboard yang lebih kecil dari batas ini kami anggap belum bermakna, karena kenaikan sebesar itu
-  masih dapat diharapkan dari derau (\textit{noise}) saja." This replaces the draft's last sentence, "Dengan ini, kenaikan kecil di leaderboard tidak
+  masih dapat diharapkan dari \textit{noise} saja." This replaces the draft's last sentence, "Dengan ini, kenaikan kecil di leaderboard tidak
   langsung dianggap nyata", which is vague about what "kecil" and "nyata" mean (Naufal).
 - Executive summary instead of an abstract, built around the best pipeline (pending agreement on framing,
   since both drafts present three parallel models).
