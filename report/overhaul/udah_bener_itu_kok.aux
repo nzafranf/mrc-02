@@ -1,0 +1,104 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\providecommand \babel@aux [2]{\global \let \babel@toc \@gobbletwo }
+\@nameuse{bbl@beforestart}
+\citation{rajpurkar2018know}
+\citation{putri2022idk}
+\providecommand \oddpage@label [2]{}
+\babel@aux{indonesian}{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Pendahuluan}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Istilah.}{1}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Data}{2}{section.2}\protected@file@percent }
+\newlabel{sec:data}{{2}{2}{Data}{section.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Statistik data. Kolom ``Bacaan IDK-MRC'' adalah porsi \textit  {question}{} yang paragrafnya ditemukan di IDK-MRC. Panjang jawaban memakai \textit  {gold}{} pertama; statistik \textit  {test set} dihitung setelah \textit  {test gold} dirilis.}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:data}{{1}{2}{Statistik data. Kolom ``Bacaan IDK-MRC'' adalah porsi \q {} yang paragrafnya ditemukan di IDK-MRC. Panjang jawaban memakai \gold {} pertama; statistik \textit {test set} dihitung setelah \textit {test gold} dirilis}{table.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Klasifikasi bacaan IDK-MRC/mahasiswa.}{2}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Pasangan \textit  {answerable}/\textit  {unanswerable}.}{2}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Pembagian \textit  {validation set}.}{2}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{ShiftDev.}{2}{section*.6}\protected@file@percent }
+\citation{conneau2020unsupervised}
+\citation{devlin2019bert}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Mengapa \textit  {question}{} dirutekan per sumber bacaan}{3}{section.3}\protected@file@percent }
+\newlabel{sec:why}{{3}{3}{Mengapa \q {} dirutekan per sumber bacaan}{section.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Model}{3}{section.4}\protected@file@percent }
+\newlabel{sec:models}{{4}{3}{Model}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}\textit  {Span-extraction model}: XLM-RoBERTa large}{3}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\textit  {Span-extraction model}{} \textbf  {\texttt  {Pipeline 1}}.}{3}{section*.7}\protected@file@percent }
+\citation{deepsetxlmr}
+\citation{rajpurkar2018know}
+\citation{izmailov2018averaging,wortsman2022soups}
+\citation{hendrycks2020pretrained}
+\@writefile{toc}{\contentsline {paragraph}{\textit  {Span-extraction model}{} \textbf  {\texttt  {Pipeline 2}} dan \textbf  {\texttt  {Pipeline 3}}.}{4}{section*.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Ketiga pipeline berdampingan. Di bawah \textit  {span-extraction model}{} dan klasifikasi bacaan, tiap pipeline bercabang menjadi jalur bacaan mahasiswa (kiri) dan bacaan IDK-MRC (kanan). Kotak abu-abu berbeda dari \textbf  {\texttt  {Pipeline 1}}, kotak bergaris tebal berbeda dari \textbf  {\texttt  {Pipeline 2}}, dan kotak putus-putus menandai modul yang tidak ada.}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:pipeline}{{1}{4}{Ketiga pipeline berdampingan. Di bawah \sem {} dan klasifikasi bacaan, tiap pipeline bercabang menjadi jalur bacaan mahasiswa (kiri) dan bacaan IDK-MRC (kanan). Kotak abu-abu berbeda dari \nama {Pipeline 1}, kotak bergaris tebal berbeda dari \nama {Pipeline 2}, dan kotak putus-putus menandai modul yang tidak ada}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}\textbf  {\texttt  {Pipeline 1}}: LLM lewat API dengan pemangkasan}{4}{subsection.4.2}\protected@file@percent }
+\citation{zheng2023judging}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}\textbf  {\texttt  {Pipeline 2}} dan \textbf  {\texttt  {Pipeline 3}}: tinjauan kandidat oleh LLM berbobot terbuka}{5}{subsection.4.3}\protected@file@percent }
+\citation{berg2012empirical}
+\citation{seo2017bidirectional}
+\citation{wilie2020indonlu}
+\citation{he2023debertav3}
+\citation{Lan2019}
+\@writefile{toc}{\contentsline {paragraph}{Contoh (diadaptasi dari contoh dalam prompt tinjauan).}{6}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Pelatihan \textit  {selector}.}{6}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Rancangan Eksperimen}{6}{section.5}\protected@file@percent }
+\newlabel{sec:design}{{5}{6}{Rancangan Eksperimen}{section.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Protokol.}{6}{section*.11}\protected@file@percent }
+\citation{ke2017lightgbm}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Perkembangan komponen pada 2.003 \textit  {question}{} \textit  {validation set}, dinilai dengan skrip resmi. Baris tinjauan LLM memakai \textit  {5-fold cross-validation}. \textit  {Validation set} dipakai berulang kali untuk eksplorasi, sehingga angka absolutnya optimistis.}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:progress}{{2}{7}{Perkembangan komponen pada 2.003 \q {} \textit {validation set}, dinilai dengan skrip resmi. Baris tinjauan LLM memakai \textit {5-fold cross-validation}. \textit {Validation set} dipakai berulang kali untuk eksplorasi, sehingga angka absolutnya optimistis}{table.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Urutan pekerjaan.}{7}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}\textit  {Baseline} klasik dan \textit  {end-to-end}}{7}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{LightGBM.}{7}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{BiDAF-lite.}{7}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Dampak keputusan kosong.}{7}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Hasil}{8}{section.6}\protected@file@percent }
+\newlabel{sec:results}{{6}{8}{Hasil}{section.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Ketiga pipeline. \textit  {val\_report} adalah 1.012 \textit  {question}{} yang sama untuk ketiganya. \textbf  {\texttt  {Pipeline 1}} tidak memiliki angka 5 \textit  {fold} karena \textit  {selector}-nya dilatih pada \textit  {val\_tune}.}}{8}{table.3}\protected@file@percent }
+\newlabel{tab:main}{{3}{8}{Ketiga pipeline. \textit {val\_report} adalah 1.012 \q {} yang sama untuk ketiganya. \nama {Pipeline 1} tidak memiliki angka 5 \textit {fold} karena \sel -nya dilatih pada \textit {val\_tune}}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Ablasi \textbf  {\texttt  {Pipeline 1}} pada \textit  {test set}. Keempat tahap dikirim ke leaderboard sebelum batas waktu; skor per sumber bacaan dihitung dengan \textit  {test gold}. Selisih terhadap tahap sebelumnya.}}{8}{table.4}\protected@file@percent }
+\newlabel{tab:ladder}{{4}{8}{Ablasi \nama {Pipeline 1} pada \textit {test set}. Keempat tahap dikirim ke leaderboard sebelum batas waktu; skor per sumber bacaan dihitung dengan \textit {test gold}. Selisih terhadap tahap sebelumnya}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Ablasi uji tanpa model baru. Kiri: skor arsip beku per sumber bacaan. Kanan: \textbf  {\texttt  {Pipeline 1}} dibangun ulang dari bagiannya lalu satu komponen diubah; \textit  {threshold}{} dan \textit  {selector}{} di-\textit  {fit} ulang pada \textit  {validation set} seperti tahap aslinya, dan \textit  {test gold} hanya dipakai untuk menilai. Selisih terhadap 82,17.}}{8}{table.5}\protected@file@percent }
+\newlabel{tab:ablation}{{5}{8}{Ablasi uji tanpa model baru. Kiri: skor arsip beku per sumber bacaan. Kanan: \nama {Pipeline 1} dibangun ulang dari bagiannya lalu satu komponen diubah; \thr {} dan \sel {} di-\textit {fit} ulang pada \textit {validation set} seperti tahap aslinya, dan \textit {test gold} hanya dipakai untuk menilai. Selisih terhadap 82,17}{table.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Hasil negatif pada \textit  {validation set}.}{8}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Analisis}{9}{section.7}\protected@file@percent }
+\newlabel{sec:analysis}{{7}{9}{Analisis}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Jenis kesalahan dan dampaknya pada skor}{9}{subsection.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Jenis hasil pada \textit  {test set} menurut sumber bacaan dan tahap (\textit  {span-extraction model}{} saja, + LLM pada bacaan mahasiswa, \textbf  {\texttt  {Pipeline 1}}), sebagai porsi seluruh \textit  {question}. Kesalahan batas (F1 $>0$ tetapi tidak sama persis) di atas garis putus-putus, kesalahan isi di bawahnya.}}{9}{figure.2}\protected@file@percent }
+\newlabel{fig:errors}{{2}{9}{Jenis hasil pada \textit {test set} menurut sumber bacaan dan tahap (\sem {} saja, + LLM pada bacaan mahasiswa, \nama {Pipeline 1}), sebagai porsi seluruh \q . Kesalahan batas (F1 $>0$ tetapi tidak sama persis) di atas garis putus-putus, kesalahan isi di bawahnya}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Poin yang hilang per jenis kesalahan pada \textbf  {\texttt  {Pipeline 1}}: kenaikan skor uji jika semua \textit  {question}{} jenis itu dijawab tepat dan yang lain tidak berubah. Baris-barisnya berjumlah $100 - 82{,}17$.}}{9}{table.6}\protected@file@percent }
+\newlabel{tab:impact}{{6}{9}{Poin yang hilang per jenis kesalahan pada \nama {Pipeline 1}: kenaikan skor uji jika semua \q {} jenis itu dijawab tepat dan yang lain tidak berubah. Baris-barisnya berjumlah $100 - 82{,}17$}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Konvensi \textit  {gold}{} berbeda menurut sumber}{10}{subsection.7.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Konvensi rentang \textit  {gold}. Bacaan IDK-MRC uji mengikuti konvensi \textit  {train set} dan \textit  {validation set}; bacaan mahasiswa tidak.}}{10}{table.7}\protected@file@percent }
+\newlabel{tab:convention}{{7}{10}{Konvensi rentang \gold . Bacaan IDK-MRC uji mengikuti konvensi \textit {train set} dan \textit {validation set}; bacaan mahasiswa tidak}{table.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Keputusan abstain dan pasangan \textit  {answerable}/\textit  {unanswerable}}{10}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}\textit  {Seed} tunggal vs \textit  {ensemble}}{11}{subsection.7.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces \textit  {Seed} tunggal dan \textit  {ensemble} \textit  {span-extraction model}{} \textbf  {\texttt  {Pipeline 1}} pada \textit  {test set}, dengan \textit  {threshold}{} yang dipilih sebelum submisi.}}{11}{table.8}\protected@file@percent }
+\newlabel{tab:seeds}{{8}{11}{\textit {Seed} tunggal dan \textit {ensemble} \sem {} \nama {Pipeline 1} pada \textit {test set}, dengan \thr {} yang dipilih sebelum submisi}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Perbaikan batas rentang}{11}{subsection.7.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Pendekatan perbaikan batas rentang dan keputusan seleksinya.}}{11}{table.9}\protected@file@percent }
+\newlabel{tab:boundary}{{9}{11}{Pendekatan perbaikan batas rentang dan keputusan seleksinya}{table.9}{}}
+\@writefile{toc}{\contentsline {paragraph}{\textit  {Probe} kesalahan.}{11}{section*.17}\protected@file@percent }
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{berg2012empirical}{{1}{2012}{{Berg-Kirkpatrick et~al.}}{{Berg-Kirkpatrick, Burkett, and Klein}}}
+\@writefile{toc}{\contentsline {paragraph}{Kata budaya.}{12}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Keterbatasan}{12}{subsection.7.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Kesimpulan}{12}{section.8}\protected@file@percent }
+\bibcite{conneau2020unsupervised}{{2}{2020}{{Conneau et~al.}}{{Conneau, Khandelwal, Goyal, Chaudhary, Wenzek, Guzm{\'a}n, Grave, Ott, Zettlemoyer, and Stoyanov}}}
+\bibcite{deepsetxlmr}{{3}{2024}{{deepset}}{{}}}
+\bibcite{devlin2019bert}{{4}{2019}{{Devlin et~al.}}{{Devlin, Chang, Lee, and Toutanova}}}
+\bibcite{he2023debertav3}{{5}{2023}{{He et~al.}}{{He, Gao, and Chen}}}
+\bibcite{hendrycks2020pretrained}{{6}{2020}{{Hendrycks et~al.}}{{Hendrycks, Liu, Wallace, Dziedzic, Krishnan, and Song}}}
+\bibcite{izmailov2018averaging}{{7}{2018}{{Izmailov et~al.}}{{Izmailov, Podoprikhin, Garipov, Vetrov, and Wilson}}}
+\bibcite{ke2017lightgbm}{{8}{2017}{{Ke et~al.}}{{Ke, Meng, Finley, Wang, Chen, Ma, Ye, and Liu}}}
+\bibcite{Lan2019}{{9}{2019}{{Lan et~al.}}{{Lan, Chen, Goodman, Gimpel, Sharma, and Soricut}}}
+\bibcite{putri2022idk}{{10}{2022}{{Putri and Oh}}{{}}}
+\bibcite{rajpurkar2018know}{{11}{2018}{{Rajpurkar et~al.}}{{Rajpurkar, Jia, and Liang}}}
+\bibcite{seo2017bidirectional}{{12}{2017}{{Seo et~al.}}{{Seo, Kembhavi, Farhadi, and Hajishirzi}}}
+\bibcite{wilie2020indonlu}{{13}{2020}{{Wilie et~al.}}{{Wilie, Vincentio, Winata, Cahyawijaya, et~al.}}}
+\bibcite{wortsman2022soups}{{14}{2022}{{Wortsman et~al.}}{{Wortsman, Ilharco, Gadre, Roelofs, Gontijo-Lopes, Morcos, Namkoong, Farhadi, Carmon, Kornblith, and Schmidt}}}
+\bibcite{zheng2023judging}{{15}{2023}{{Zheng et~al.}}{{Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez, and Stoica}}}
+\gdef \@abspage@last{14}
