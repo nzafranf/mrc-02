@@ -843,7 +843,8 @@ tambahan~\citep{izmailov2018averaging,wortsman2022soups}.
 ### 10e. Model › Pipeline 1, Tahap 2: LLM pada bacaan mahasiswa (after the first sentence)
 
 - Evidence: span-extraction model alone 40.9 on student passages, routing to the LLM +24.3; the span-extraction
-  model loses 6.7 points on answers with culture-salient words, Gemma does not (section 12).
+  model loses 6.7 points on answers with culture-salient words (section 12; with the curated list Gemma is also
+  slightly lower, section 12b).
 - Paper: larger, more diversely pretrained models are more robust out of distribution (Hendrycks et al., 2020).
   The matching step exists because the metric scores exact spans and generative models paraphrase.
 
@@ -1015,3 +1016,30 @@ gap (section 12), which supports routing student passages to the LLM. *(Revised 
 - Revised reading: the span-extraction model is consistently less sure of exact boundaries when the answer contains
   a specific cultural concept, in all three seeds and not because of length. Score gaps on so few questions are too
   uncertain to call, and the LLM is hurt less, not unaffected.
+
+## 14. Draft report edits for Part II (2026-12-29, not yet in the report)
+
+Draft: [report/overhaul/udah_bener_itu_kok_partII.tex](../../../report/overhaul/udah_bener_itu_kok_partII.tex), a copy
+of the current report with the edits below; compiles to 12 pages plus references (checked locally). The six new
+bib entries from 10g are added to `report/overhaul/references.bib`. `udah_bener_itu_kok.tex` is unchanged; diff
+the two files to review.
+
+Added:
+- 10a, 10b, 10d, 10e, 10f as one sentence each, shortened from the drafts above.
+- Probe paragraph: the vague "Kandidat yang benar biasanya sudah ada" becomes the numbers from section 11 (gold
+  among candidates 89.9%, probe rank 1 75.7%, rank 2 8.4%).
+- New paragraph "Kata budaya" after the probe (section 12b/13b, T1 list): 24 questions, lower exact-span
+  probability in all three seeds (0.11–0.19) at equal answer length, IG weight 0.88, score gaps not significant,
+  Gemma also slightly lower.
+- Conclusion: interpretability of culture tokens is no longer future work; "interpretabilitas LLM" is.
+- AI declaration: Claude Sonnet also grouped the culture words.
+
+Cut to stay at 12 pages (page 12 is bounded by a table on page 11, so only some cuts count; each cut below was
+tested and is needed, others were put back):
+- 10c (ensemble citation) left out: the seed table in 7.4 already shows the variance reduction.
+- Tahap 2: the "pada tahun 1945" matching example.
+- Hasil negatif: Opus sentence shortened (drops "Opus lebih baik tanpa selector ... 83,39 vs 82,32").
+- Ablation paragraph: "Aturan daftar yang ditolak validation set memang merugikan di uji."
+- Probe paragraph: examples of convention features ("hampir", "kali") and "kedua" dropped.
+- Figure widths: pipelines 0.9 → 0.8, error-type heatmap 0.72 → 0.56 (labels still legible, but small; keeping 0.72
+  needs about two lines cut elsewhere on pages 9–12, not tested).
