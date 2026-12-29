@@ -1045,3 +1045,23 @@ tested and is needed, others were put back):
 - Probe paragraph: examples of convention features ("hampir", "kali") and "kedua" dropped.
 - Figure widths: pipelines 0.9 → 0.8, error-type heatmap 0.72 → 0.56 (labels still legible, but small; keeping 0.72
   needs about two lines cut elsewhere on pages 9–12, not tested).
+
+### 14b. More technical justification (2026-12-30, in the report)
+
+Added at the text each supports (citations checked against arXiv, the Hugging Face card or Crossref):
+- Urutan pekerjaan: mDeBERTa-v3's design (disentangled attention, ELECTRA-style replaced token detection,
+  gradient-disentangled embedding sharing), +3.6% over XLM-R-base on XNLI (He et al., 2023), but an 86M-parameter
+  backbone (model card), far below XLM-R-large.
+- Section 3 (routing): softmax-based abstention is unreliable out of domain, and calibration that sees
+  out-of-domain behaviour helps (Kamath et al., 2020); ShiftDev plays that role.
+- Pipelines 2/3 intro: LLMs answer better and more factually when given other models' outputs, even weaker ones
+  (Mixture-of-Agents, Wang et al., 2024; multiagent debate, Du et al., 2023).
+- Agreement skip (576 questions): like LLM cascades that only escalate inconsistent answers to the stronger model
+  (Yue et al., ICLR 2024).
+- Tahap 4 selector: choosing between models' outputs with a second model is stacking (Wolpert, 1992).
+- Model-weight footnotes (Hugging Face) at first body mention; deepset citation fixed to the large checkpoint;
+  Aldo's vertical margin (2.05 cm).
+
+Cut to fit: BiDAF hyperparameters, the causal caveat in the abstain paragraph shortened, the "larger LLM did not
+help" sentence in the conclusion, boundary-feature encoder clause (as in Aldo's version), refiner and probe
+wording, API limitation shortened, "24.743 kandidat".
