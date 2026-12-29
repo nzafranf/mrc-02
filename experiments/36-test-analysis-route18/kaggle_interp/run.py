@@ -124,18 +124,18 @@ t0 = time.time()
 for k, r in enumerate(rows):
     enc, seq = encs[r["id"]]
     w, i, j = best_win[r["id"]]
-    ids = torch.tensor([enc["input_ids"][w]], device=dev)
-    am = torch.tensor([enc["attention_mask"][w]], device=dev)
+    L = int(sum(enc["attention_mask"][w]))  # drop padding: about half of each 384-token window
+    ids = torch.tensor([enc["input_ids"][w][:L]], device=dev)
+    am = torch.tensor([enc["attention_mask"][w][:L]], device=dev)
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
         o = model(input_ids=ids, attention_mask=am, output_hidden_states=True)
         hs = torch.stack(o.hidden_states, 0)[:, 0]                      # (25, L, H)
         lg = head(hs.to(head.weight.dtype)).float()                       # (25, L, 2)
-    L = int(am.sum())
     lens[r["id"]] = {"start": lg[:, :L, 0].cpu().numpy().astype(np.float16),
                      "end": lg[:, :L, 1].cpu().numpy().astype(np.float16), "win": w, "best": (i, j)}
     # integrated gradients, baseline: <pad> embedding on question and passage tokens, specials kept
     x = emb(ids).detach()
-    special = torch.tensor([[s is None for s in seq[w]]], device=dev).unsqueeze(-1)
+    special = torch.tensor([[s is None for s in seq[w][:L]]], device=dev).unsqueeze(-1)
     base = torch.where(special, x, emb(torch.full_like(ids, pad_id)).detach())
     total = torch.zeros_like(x, dtype=torch.float32)
     alphas = (torch.arange(IG_STEPS, device=dev, dtype=torch.float32) + 0.5) / IG_STEPS

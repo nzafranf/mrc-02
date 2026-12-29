@@ -943,13 +943,32 @@ Full tables: [culture_tokens.md](culture_tokens.md) (script `culture_tokens.py`)
   encoder's, and routing to the LLM removes it.
 - IDK-MRC passages, same split: span-extraction model −16.21, Pipeline 1 final −11.00, where Pipeline 1 still
   relies on the span-extraction model.
+- Caveat: answers with culture-salient words are about twice as long, so part of the gap is length (section 13).
 - XLM-R tokenisation is not the cause: at matched training-corpus frequency, culture-salient words are split into
   fewer pieces than other content words.
 
-## 13. Interpretability of the span-extraction model (planned, Kaggle)
+## 13. Interpretability of the span-extraction model (Kaggle, done)
 
-Kernel `naufalzafranfadil/pbm-mrc-36-interp` (private, T4, inference only; `kaggle_interp/run.py`). Mounts the three
-Pipeline 1 checkpoints from `pbm-mrc-09-xlmr` and the test questions without gold. Outputs: full start/end logits for
-the three seeds, the span head applied to every layer (logit lens), and integrated-gradients attribution of the
-chosen span to each word of the question and passage (seed 13). Gold is joined locally to compare attribution and
-layer behaviour for culture-salient vs other words. Not launched yet: waiting for the board reservation on `main`.
+Full tables: [interp.md](interp.md) (local join `interp_analysis.py`; kernel `naufalzafranfadil/pbm-mrc-36-interp` v1,
+private T4, inference only, about 14 minutes; `kaggle_interp/run.py`). The kernel mounted the three Pipeline 1
+checkpoints from `pbm-mrc-09-xlmr` and the test questions without gold; gold and the lexicon were joined locally.
+Re-decoding reproduces experiment 09's top span for 99.5–99.8% of questions per seed.
+
+- **Attribution (integrated gradients, seed 13).** Per word, culture-salient passage words get less attribution
+  than other content words: ratio 0.77 on IDK-MRC passages, 0.86 on student passages. This holds inside the gold
+  span too (student: 0.0130 vs 0.0176 per word). When the model picks a span, it relies less on the culture words
+  in it. The question gets about 19% of the attribution in both segments.
+- **Logit lens.** The answer forms only in the last layers: the gold start's probability stays near uniform until
+  layer 18 and rises at layers 20–24. Culture answers are lower at every late layer (student, layer 24: 0.32 vs
+  0.42; IDK-MRC: 0.63 vs 0.75) and settle slightly later (layer 21.6 vs 21.2 on student passages; 20.1 vs 19.4 on
+  IDK-MRC). On student passages the model settles later than on IDK-MRC passages.
+- **Same in all three seeds.** Probability of the exact gold span, culture minus other: −0.11, −0.09, −0.10 on
+  student passages and −0.18, −0.19, −0.18 on IDK-MRC passages, all with CIs below zero. It is not seed noise.
+- **Length is part of it.** Answers with a culture-salient word are about twice as long (student 4.7 vs 2.3
+  words; IDK-MRC 13.9 vs 3.6). Matched on length, the gap stays for short student answers (1 word −0.16, 2–3
+  words −0.13, n = 33/192 and 189/275) and mostly disappears at 4–6 words (−0.01). The same caveat applies to the
+  behaviour gap in section 12.
+
+Reading: on short answers the span-extraction model is less sure of where culture-specific answers start and end,
+weights the culture words less, and decides later in the network. The LLM on student passages does not show this
+gap (section 12), which supports routing student passages to the LLM.
