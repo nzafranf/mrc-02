@@ -18,6 +18,12 @@ Analysis only, not a submission. No model is trained or selected; test gold is r
    with their share among all gold tokens.
 
   python experiments/36-test-analysis-route18/culture_tokens.py
+  python experiments/36-test-analysis-route18/culture_tokens.py --tiers T1,T3   # curated list, see below
+
+With --tiers, the z-based list is replaced by the hand-curated tiers in work/culture_core.json (built from
+analysis/culture_tiers_review.md: seed words kept if in >= 3 student passages and in IDK-MRC passages at most a third
+as often; T1 = specific cultural concept, T2 = culture-generic, T3 = region or ethnic name). Output goes to
+analysis/culture_tokens_<tiers>.md and work/culture_lexicon.json is left unchanged.
 """
 import json
 import math
@@ -34,7 +40,17 @@ import mistake_probe as MP  # noqa: E402
 
 OUT = HERE / "analysis" / "culture_tokens.md"
 WORK = HERE / "work" / "culture_lexicon.json"
+CORE = HERE / "work" / "culture_core.json"
 Z_MIN, MIN_DOCS, N_BOOT = 3.0, 3, 5000
+
+
+def alt_lexicon():
+    """(set, tag) for --tiers T1,T3 etc., else None."""
+    if "--tiers" not in sys.argv:
+        return None
+    keys = sys.argv[sys.argv.index("--tiers") + 1].split(",")
+    d = json.load(open(CORE, encoding="utf-8"))
+    return {w for k in keys for w in d[k]}, "_".join(keys)
 norm = MP.norm
 FUNC = MP.FUNC | MP.LEADW | {
     "di", "ke", "dari", "pada", "yang", "dan", "atau", "ini", "itu", "dengan", "untuk", "dalam", "adalah", "akan",
@@ -91,7 +107,12 @@ def main():
              if w not in FUNC and len(w) > 2 and df_a[w] >= MIN_DOCS}
     top_z = sorted(lex, key=lambda w: -z[w])
     top_t = sorted(tfidf, key=lambda w: -tfidf[w])[:100]
-    WORK.write_text(json.dumps({"z": {w: z[w] for w in top_z}}, ensure_ascii=False, indent=0), encoding="utf-8")
+    alt, out = alt_lexicon(), OUT
+    if alt:
+        lex, out = alt[0], OUT.with_name(f"culture_tokens_{alt[1]}.md")
+        top_z = sorted(lex, key=lambda w: -z.get(w, 0))
+    else:
+        WORK.write_text(json.dumps({"z": {w: z[w] for w in top_z}}, ensure_ascii=False, indent=0), encoding="utf-8")
     # IDK-salient words (the other direction), for contrast in the fertility table
     idk_sal = {w for w, v in z.items() if v <= -Z_MIN and df_b[w] >= MIN_DOCS and w not in FUNC and len(w) > 2}
 
@@ -191,8 +212,11 @@ def main():
          "Answerable-gold questions only. Span-extraction model = its top span without the abstain threshold.", ""] + \
         Lb + ["## 4. Which tokens do non-exact answers miss or add?", "",
               "For non-exact, non-empty answers on answerable questions, against the closest gold answer.", ""] + Lt + [""]
-    OUT.write_text("\n".join(L), encoding="utf-8")
-    print("wrote", OUT)
+    if alt:
+        L[4:5] = [f"## 1. Lexicon: curated tiers {alt[1]} ({len(lex)} words, from work/culture_core.json)", "",
+                  "The z-based list described below was replaced by these words; ignore the z threshold line.", ""]
+    out.write_text("\n".join(L), encoding="utf-8")
+    print("wrote", out)
 
 
 if __name__ == "__main__":

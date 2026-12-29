@@ -90,6 +90,9 @@ def boot_gap(a, b, rng):
 def main():
     rng = np.random.default_rng(0)
     lex = set(json.load(open(HERE / "work/culture_lexicon.json", encoding="utf-8"))["z"])
+    alt, out = CT.alt_lexicon(), OUT
+    if alt:  # --tiers T1,T3: curated list instead of the z-based one
+        lex, out = alt[0], OUT.with_name(f"interp_{alt[1]}.md")
     rows = {r["id"]: r for r in jl(ROOT / "data/processed/official_test.jsonl")}
     seg = {r["id"]: r["segment"] for r in jl(ROOT / "data/processed/official_test_segments.jsonl")}
     gold = {g["id"]: [a["text"] for a in g["answers"]] for g in jl(ROOT / "data/test/test_gold.jsonl")}
@@ -228,8 +231,10 @@ def main():
             if a and o:
                 L.append(f"| {'student' if sg == 'new' else 'IDK-MRC'} | {mw} | {b} | {len(a)}, {np.mean(a):.3f} | "
                          f"{len(o)}, {np.mean(o):.3f} | {np.mean(a) - np.mean(o):+.3f} |")
-    OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
-    print("wrote", OUT)
+    if alt:
+        L[0] += f" · culture = curated tiers {alt[1]} ({len(lex)} words, work/culture_core.json)"
+    out.write_text("\n".join(L) + "\n", encoding="utf-8")
+    print("wrote", out)
 
 
 if __name__ == "__main__":

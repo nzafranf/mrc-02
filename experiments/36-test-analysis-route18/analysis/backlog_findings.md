@@ -940,12 +940,36 @@ Full tables: [culture_tokens.md](culture_tokens.md) (script `culture_tokens.py`)
   tempe. The TF-IDF top 100 overlaps by 75. A lexical proxy: it also catches register words (sedangkan, sementara).
 - Student passages, gold answer contains a culture-salient word: span-extraction model **−6.69** [−12.47, −0.93]
   and lower confidence (0.31 vs 0.38); Gemma +2.64 [−1.56, 6.88]; Pipeline 1 final +0.36. The weakness is the
-  encoder's, and routing to the LLM removes it.
+  encoder's, and routing to the LLM removes it. *(Revised in 12b: with a curated list Gemma is also lower.)*
 - IDK-MRC passages, same split: span-extraction model −16.21, Pipeline 1 final −11.00, where Pipeline 1 still
   relies on the span-extraction model.
 - Caveat: answers with culture-salient words are about twice as long, so part of the gap is length (section 13).
 - XLM-R tokenisation is not the cause: at matched training-corpus frequency, culture-salient words are split into
   fewer pieces than other content words.
+
+### 12b. Curated culture list (2026-12-29)
+
+Most of the 546 words are not cultural. A review sorted them into tiers
+([culture_tiers_review.md](culture_tiers_review.md)): T1 specific concept 20, T2 culture-generic 54, T3 place or
+ethnic name 17, T4 everyday or register word 455 (memakai, air, mencatat, menjelang). The 546-word list measures the
+shift from Wikipedia-style to student writing, not culture as such. The review also picked 133 T1/T3 words from the
+full student vocabulary that the z cut-off missed (songket, ulos, ngaben, subak, pempek, tongkonan).
+
+Curated list: T1 and T3 seed words kept if in ≥ 3 student passages and in IDK-MRC passages at most a third as often.
+This gives 65 T1 (batik, gamelan, reog, tumpeng, ...) and 24 T3 (bali, betawi, sasak, nias, ...). Rerun with
+`culture_tokens.py --tiers T1` (also `T1,T3` and `T1,T2,T3`); tables in
+[culture_tokens_T1.md](culture_tokens_T1.md), [culture_tokens_T1_T3.md](culture_tokens_T1_T3.md),
+[culture_tokens_T1_T2_T3.md](culture_tokens_T1_T2_T3.md).
+
+| list | student answers with such a word | span-extraction model gap | Gemma gap | Pipeline 1 gap |
+|---|---|---|---|---|
+| T1 (65) | 24 of 937 | −12.02 [−26.11, +3.33] | −4.54 [−20.08, +9.59] | −7.80 [−22.86, +6.25] |
+| T1+T3 (89) | 36 | −0.89 [−14.54, +12.85] | −1.79 [−14.72, +9.52] | −4.17 [−16.32, +7.51] |
+| T1+T2+T3 (143) | 72 | −3.17 [−12.99, +6.82] | −2.16 [−10.34, +5.65] | −2.81 [−10.88, +4.99] |
+
+- Few answers contain such words (IDK-MRC: 2 to 14), so no score gap is significant.
+- Gemma is lower too on every curated list. The earlier "Gemma +2.64" came from the broad list. Defensible: the LLM is
+  hurt less than the span-extraction model on the T1 list, as a pattern only.
 
 ## 13. Interpretability of the span-extraction model (Kaggle, done)
 
@@ -971,4 +995,23 @@ Re-decoding reproduces experiment 09's top span for 99.5–99.8% of questions pe
 
 Reading: on short answers the span-extraction model is less sure of where culture-specific answers start and end,
 weights the culture words less, and decides later in the network. The LLM on student passages does not show this
-gap (section 12), which supports routing student passages to the LLM.
+gap (section 12), which supports routing student passages to the LLM. *(Revised in 13b.)*
+
+### 13b. Same analysis with the curated list (2026-12-29)
+
+`interp_analysis.py --tiers ...`, same Kaggle outputs, local CPU only. Tables in [interp_T1.md](interp_T1.md),
+[interp_T1_T3.md](interp_T1_T3.md), [interp_T1_T2_T3.md](interp_T1_T2_T3.md).
+
+| list | probability of exact gold span, culture − other, student (seeds 13 / 42 / 87) | mean answer words, culture / other | IG per-word ratio, culture / content (student; IDK-MRC) |
+|---|---|---|---|
+| T1 | −0.19 [−0.28, −0.07] / −0.14 [−0.25, +0.00] / −0.11 [−0.22, +0.01] | 3.4 / 3.3 | 0.88; 0.78 |
+| T1+T3 | −0.11 / −0.05 / −0.05 (CIs cross 0) | 3.9 / 3.3 | 1.11; 1.12 |
+| T1+T2+T3 | −0.14 / −0.12 / −0.09 (all CIs below 0) | 4.4 / 3.2 | 1.00; 0.76 |
+
+- With T1 the answers are as long as the others (3.4 vs 3.3 words) and the gap is larger than with the broad list,
+  so length does not explain it. By length (T1, student): 1 word −0.31 (n = 3), 2–3 words −0.13 (n = 15).
+- Specific cultural concepts get less attribution per word (0.88 student, 0.78 IDK-MRC). Place names get average or
+  more, which lifts the ratio for T1+T3.
+- Revised reading: the span-extraction model is consistently less sure of exact boundaries when the answer contains
+  a specific cultural concept, in all three seeds and not because of length. Score gaps on so few questions are too
+  uncertain to call, and the LLM is hurt less, not unaffected.
