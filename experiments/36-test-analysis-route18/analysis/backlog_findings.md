@@ -1,6 +1,6 @@
 # Post-gold findings and report backlog
 
-As of 2026-12-28. Analysis only: no training, no API calls, and no tuning on test gold.
+As of 2026-12-28 (Part II, sections 10–13: 2026-12-29, not yet in the report). Analysis only: no training, no API calls, and no tuning on test gold.
 Test passages are split by our pre-gold segmenter ("idk" = IDK-MRC passage, "new" = student passage).
 
 ## Summary
@@ -702,6 +702,7 @@ The report is revised once, after these are agreed on issue #38. Until then neit
 | 42 | Section 4.1: remove the sentence saying both CSVs were reproduced on Kaggle without the test key and therefore have no verified leaderboard ID ("... mereproduksi kedua CSV di Kaggle tanpa kunci uji ... tidak memiliki ID leaderboard terverifikasi"). Found in the newer draft "udah bener itu kok.pdf" on Google Drive (page 4, subsection 4.1 "Pembanding tradisional dan end-to-end"); its source is not in the repo. Keep the sentence before it, which says the baseline test scores were computed from the local archive after the test key was released | Required (Naufal) | Open |
 | 43 | Drive draft section 4.1 (LightGBM): drop "maksimal delapan kata" and the length detail; write "Dari dua kalimat teratas, LambdaRank memilih rentang dengan skor tertinggi berdasarkan 56 fitur" (baseline, not a presented model; section 6) | Required (Naufal) | Open |
 | 44 | Use established English terms in italics instead of literal translations, one term per concept, across the whole report (glossary table in section 6: threshold, ensemble, di-tune, mixture of experts, temperature, 5-fold grouped cross-validation, training/held-out fold, dev/train/validation set, answerable/unanswerable, baseline, gold, BiDAF terms from the paper). Unit of data: *question* everywhere, replacing soal/pertanyaan/data (decided by Naufal) | Required (Naufal) | Open |
+| 45 | **Part II, not yet in the report.** Add one corroborating reason from the model papers next to each component choice, in the paragraph that introduces it (section 10), without the nuance (seed luck, overlapping intervals). Needs ~6 lines cut elsewhere to stay at 12 pages | Approved by Naufal | Open |
 
 ## 8. Why the pipelines split by passage source (evidence available before the test gold)
 
@@ -765,3 +766,190 @@ reasoning about how to present them.
   validation; Claude Opus replacing Gemma (29) was not submitted.
 - Negative results reported (feature-based span selection, span refiner, reranker).
 
+
+---
+
+# Part II: after the overhaul (not yet in the report)
+
+Everything above (sections 1–9, decisions 1–44) is already in the overhauled report
+(`report/overhaul/udah_bener_itu_kok.tex`, commits 6f5dae0 and 0aba284; Aldo's final version is
+`report/scele-final` 5c010bf). Everything below was written on 2026-12-29 and has **not** been compiled into
+the LaTeX or the PDF.
+
+## 10. Why each component: justification next to the text it supports (decision 45)
+
+Naufal's decision: each component gets the reason from its paper or technical report that agrees with what we
+measured, placed in the paragraph that introduces that component, not in a separate justification section. The
+caveats (single-seed screens, overlapping intervals, proposed advantages that do not always hold) are left out;
+the report has no room for that discussion, and every choice was made on validation results anyway.
+
+Each entry below names the report location (section and the sentence it follows), our evidence, the reason from
+the paper, and the sentence to add.
+
+### 10a. Model › Span-extraction model: XLM-RoBERTa large (first paragraph, after "... *pretrained* pada teks 100 bahasa.")
+
+- Evidence: best in the encoder screen, +2.1 F1 over mDeBERTa-v3-base and +10.7 over IndoBERT-base, most of the
+  gain on answerable questions (experiment 08).
+- Paper: pretrained on 2.5 TB of filtered CommonCrawl (CC-100) in 100 languages, Indonesian among the largest; model
+  capacity and data scale offset the cost of covering many languages, and XLM-R beats mBERT and approaches
+  monolingual models (Conneau et al., 2020).
+
+```latex
+XLM-R dilatih pada 2,5 TB teks CommonCrawl dalam 100 bahasa, dengan bahasa Indonesia sebagai salah satu bahasa
+terbesar, dan kapasitas model yang besar mengimbangi biaya mencakup banyak bahasa~\citep{conneau2020unsupervised}.
+```
+
+### 10b. Rancangan Eksperimen › Urutan pekerjaan (after "... sehingga XLM-R-large menjadi \sem{} bersama.")
+
+- Evidence: mDeBERTa-v3-base +3.0 over mBERT, mBERT +5.6 over IndoBERT-base; ALBERT (IndoBERT-lite-large) did not
+  learn the task under the shared configuration (experiment 08).
+- Paper: mDeBERTa-v3 uses disentangled attention with ELECTRA-style replaced-token detection and beats XLM-R-base on
+  XNLI (He et al., 2023). ALBERT shares parameters across layers, so ALBERT-large has 18M parameters and scores below
+  BERT-large in its own paper (Lan et al., 2019).
+
+```latex
+Hasil ini sejalan dengan laporan teknis masing-masing: mDeBERTa-v3 memakai \textit{disentangled attention} dan
+\textit{replaced token detection} dan mengungguli XLM-R-base pada XNLI~\citep{he2023debertav3}, sedangkan ALBERT
+berbagi parameter antarlapis sehingga ALBERT-large hanya memiliki 18 juta parameter dan berada di bawah
+BERT-large~\citep{Lan2019}.
+```
+
+### 10c. Model › Span-extraction model of Pipeline 1 (after "Tiga \textit{seed} (13, 42, 87) digabung setelah dekode.")
+
+- Evidence: the three-seed ensemble removes +1.09 points of seed variance on test (section 2e).
+- Paper: averaging independently trained networks reduces variance (Lakshminarayanan et al., 2017).
+
+```latex
+\textit{Ensemble} model yang dilatih terpisah mengurangi variansi prediksi~\citep{lakshminarayanan2017simple}.
+```
+
+### 10d. Model › Span-extraction model of Pipelines 2 and 3 (after "... bobot \textit{epoch} 4--10 dirata-ratakan (\textit{weight averaging}).")
+
+- Evidence: SQuAD 2.0 checkpoint +1.78 F1 [0.64, 2.91] over the general checkpoint with the same schedule; weight
+  averaging +1.04 F1 [0.25, 1.82] over the selected epoch (experiment 14).
+- Paper: SQuAD 2.0 adds over 50,000 unanswerable questions written to look answerable (Rajpurkar et al., 2018), the
+  structure of IDK-MRC; English intermediate-task training, with SQuAD among the most useful tasks, improves
+  XLM-R-large on other languages (Phang et al., 2020). Averaging weights finds wider optima that generalise better
+  (Izmailov et al., 2018) at no inference cost (Wortsman et al., 2022).
+
+```latex
+SQuAD~2.0 memuat lebih dari 50.000 \q{} \unans{} yang ditulis agar tampak dapat dijawab~\citep{rajpurkar2018know},
+struktur yang sama dengan IDK-MRC, dan pelatihan antara pada tugas bahasa Inggris seperti SQuAD meningkatkan
+XLM-R-large pada bahasa lain~\citep{phang2020english}. Rata-rata bobot di sepanjang pelatihan menghasilkan optimum
+yang lebih lebar dan generalisasi yang lebih baik tanpa biaya inferensi
+tambahan~\citep{izmailov2018averaging,wortsman2022soups}.
+```
+
+### 10e. Model › Pipeline 1, Tahap 2: LLM pada bacaan mahasiswa (after the first sentence)
+
+- Evidence: span-extraction model alone 40.9 on student passages, routing to the LLM +24.3; the span-extraction
+  model loses 6.7 points on answers with culture-salient words, Gemma does not (section 12).
+- Paper: larger, more diversely pretrained models are more robust out of distribution (Hendrycks et al., 2020).
+  The matching step exists because the metric scores exact spans and generative models paraphrase.
+
+```latex
+Model dengan \textit{pretraining} yang lebih besar dan beragam lebih tahan terhadap data di luar distribusi
+pelatihan~\citep{hendrycks2020pretrained}; bacaan mahasiswa berada di luar distribusi data \textit{fine-tuning} \sem.
+```
+
+### 10f. Model › Pipelines 2/3, Duel dua rentang (after "... diajukan dua kali dengan urutan dibalik")
+
+- Evidence: the choice changed on 17 of 249 validation pairs when the order was reversed.
+- Paper: LLM judges favour one position; the recommended remedy is to swap the order and hide identities
+  (Zheng et al., 2023).
+
+```latex
+... karena LLM sebagai penilai cenderung memihak salah satu posisi~\citep{zheng2023judging} ...
+```
+
+### 10g. New bib entries
+
+rajpurkar2018know, phang2020english, conneau2020unsupervised, Lan2019, putri2022idk and wilie2020indonlu are already
+in `references.bib`. Before merging, check two figures against the papers: Indonesian's size in CC-100 (Conneau et
+al., 2020, appendix) and ALBERT-large vs BERT-large (Lan et al., 2019, Table 2).
+
+```bibtex
+@inproceedings{he2023debertav3,
+  title = {{DeBERTaV3}: Improving {DeBERTa} using {ELECTRA}-Style Pre-Training with Gradient-Disentangled Embedding Sharing},
+  author = {He, Pengcheng and Gao, Jianfeng and Chen, Weizhu},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2023},
+  url = {https://arxiv.org/abs/2111.09543}
+}
+@inproceedings{izmailov2018averaging,
+  title = {Averaging Weights Leads to Wider Optima and Better Generalization},
+  author = {Izmailov, Pavel and Podoprikhin, Dmitrii and Garipov, Timur and Vetrov, Dmitry and Wilson, Andrew Gordon},
+  booktitle = {Proceedings of the Conference on Uncertainty in Artificial Intelligence (UAI)},
+  year = {2018},
+  url = {https://arxiv.org/abs/1803.05407}
+}
+@inproceedings{wortsman2022soups,
+  title = {Model Soups: Averaging Weights of Multiple Fine-Tuned Models Improves Accuracy without Increasing Inference Time},
+  author = {Wortsman, Mitchell and Ilharco, Gabriel and Gadre, Samir Yitzhak and Roelofs, Rebecca and Gontijo-Lopes, Raphael and Morcos, Ari S. and Namkoong, Hongseok and Farhadi, Ali and Carmon, Yair and Kornblith, Simon and Schmidt, Ludwig},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning (ICML)},
+  year = {2022},
+  url = {https://arxiv.org/abs/2203.05482}
+}
+@inproceedings{lakshminarayanan2017simple,
+  title = {Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles},
+  author = {Lakshminarayanan, Balaji and Pritzel, Alexander and Blundell, Charles},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year = {2017},
+  url = {https://arxiv.org/abs/1612.01474}
+}
+@inproceedings{hendrycks2020pretrained,
+  title = {Pretrained Transformers Improve Out-of-Distribution Robustness},
+  author = {Hendrycks, Dan and Liu, Xiaoyuan and Wallace, Eric and Dziedzic, Adam and Krishnan, Rishabh and Song, Dawn},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2020},
+  doi = {10.18653/v1/2020.acl-main.244},
+  url = {https://aclanthology.org/2020.acl-main.244/}
+}
+@inproceedings{zheng2023judging,
+  title = {Judging {LLM}-as-a-Judge with {MT}-Bench and Chatbot Arena},
+  author = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  year = {2023},
+  url = {https://arxiv.org/abs/2306.05685}
+}
+```
+
+## 11. Where is the gold among the boundary candidates?
+
+Full tables: [candidate_rank.md](candidate_rank.md) (script `candidate_rank.py`). Candidates are the mistake probe's
+(section 2f); test gold read for analysis only. 1,480 test questions with a non-empty Pipeline 1 answer and
+answerable gold.
+
+- The gold is among the candidates for **89.9%**; Pipeline 1's answer is already exact for 75.1%.
+- Rank of the gold under the probe: 1st 75.7%, **2nd 8.4%**, 3rd–10th 5.2%, absent 10.1%. Under the
+  span-extraction model's probability: 1st 58.4%, 2nd 12.4%. The probe moves only 9 more questions to rank 1;
+  the gold usually sits one place below, so the probe finds the region but cannot pick between the two nearest
+  boundaries. This is why the oracle reaches 90.13 while the probe gains +0.24.
+- Token cosine to the gold on wrong answers: Pipeline 1's answer 0.56, best candidate 0.78, other candidates
+  0.41. Pipeline 1's answer is the closest candidate in only 14.7% of wrong cases.
+- When the gold is absent (149), the answer is usually elsewhere in the passage (74 have cosine below 0.2): content
+  errors, not boundary errors.
+- The pre-gold pool shows the same pattern (gold present 89.0%, probe rank 1 for 74.5%).
+
+## 12. Culture-salient tokens
+
+Full tables: [culture_tokens.md](culture_tokens.md) (script `culture_tokens.py`).
+
+- Lexicon: weighted log-odds (informative Dirichlet prior) of student passages vs IDK-MRC training passages,
+  546 words with z ≥ 3. Top: adat, desa, warga, kayu, tradisi, upacara, kain, perahu, nasi, motif, batik, bumbu,
+  tempe. The TF-IDF top 100 overlaps by 75. A lexical proxy: it also catches register words (sedangkan, sementara).
+- Student passages, gold answer contains a culture-salient word: span-extraction model **−6.69** [−12.47, −0.93]
+  and lower confidence (0.31 vs 0.38); Gemma +2.64 [−1.56, 6.88]; Pipeline 1 final +0.36. The weakness is the
+  encoder's, and routing to the LLM removes it.
+- IDK-MRC passages, same split: span-extraction model −16.21, Pipeline 1 final −11.00, where Pipeline 1 still
+  relies on the span-extraction model.
+- XLM-R tokenisation is not the cause: at matched training-corpus frequency, culture-salient words are split into
+  fewer pieces than other content words.
+
+## 13. Interpretability of the span-extraction model (planned, Kaggle)
+
+Kernel `naufalzafranfadil/pbm-mrc-36-interp` (private, T4, inference only; `kaggle_interp/run.py`). Mounts the three
+Pipeline 1 checkpoints from `pbm-mrc-09-xlmr` and the test questions without gold. Outputs: full start/end logits for
+the three seeds, the span head applied to every layer (logit lens), and integrated-gradients attribution of the
+chosen span to each word of the question and passage (seed 13). Gold is joined locally to compare attribution and
+layer behaviour for culture-salient vs other words. Not launched yet: waiting for the board reservation on `main`.

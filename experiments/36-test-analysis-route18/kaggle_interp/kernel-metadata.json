@@ -1,0 +1,13 @@
+{
+ "id": "naufalzafranfadil/pbm-mrc-36-interp",
+ "title": "pbm-mrc-36-interp",
+ "code_file": "run.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": ["naufalzafranfadil/pbm-mrc-proj"],
+ "competition_sources": [],
+ "kernel_sources": ["naufalzafranfadil/pbm-mrc-09-xlmr"]
+}
