@@ -1019,6 +1019,8 @@ gap (section 12), which supports routing student passages to the LLM. *(Revised 
 
 ## 14. Report edits for Part II (drafted 2026-12-29, in the report 2026-12-30)
 
+**Name: Overhaul 2** (git tag `overhaul-2`). Decided 2026-12-30 as the final report; all later changes start from it.
+
 Applied to `report/overhaul/udah_bener_itu_kok.tex` (12 pages plus references, checked locally); the separate
 `_partII.tex` draft was removed. The six new bib entries from 10g are in `report/overhaul/references.bib`. The
 submitted-version baseline agreed in #38 is commit 0aba284; diff against it to review.
