@@ -1017,12 +1017,14 @@ gap (section 12), which supports routing student passages to the LLM. *(Revised 
   a specific cultural concept, in all three seeds and not because of length. Score gaps on so few questions are too
   uncertain to call, and the LLM is hurt less, not unaffected.
 
-## 14. Draft report edits for Part II (2026-12-29, not yet in the report)
+## 14. Report edits for Part II (drafted 2026-12-29, in the report 2026-12-30)
 
-Draft: [report/overhaul/udah_bener_itu_kok_partII.tex](../../../report/overhaul/udah_bener_itu_kok_partII.tex), a copy
-of the current report with the edits below; compiles to 12 pages plus references (checked locally). The six new
-bib entries from 10g are added to `report/overhaul/references.bib`. `udah_bener_itu_kok.tex` is unchanged; diff
-the two files to review.
+Applied to `report/overhaul/udah_bener_itu_kok.tex` (12 pages plus references, checked locally); the separate
+`_partII.tex` draft was removed. The six new bib entries from 10g are in `report/overhaul/references.bib`. The
+submitted-version baseline agreed in #38 is commit 0aba284; diff against it to review.
+
+Also fixed while applying: the duel item said Gemma 31B sees only the two spans. Per Aldo's review (#38), Gemma
+reads the passage, the question and the two spans without their source.
 
 Added:
 - 10a, 10b, 10d, 10e, 10f as one sentence each, shortened from the drafts above.
