@@ -1065,3 +1065,7 @@ Added at the text each supports (citations checked against arXiv, the Hugging Fa
 Cut to fit: BiDAF hyperparameters, the causal caveat in the abstain paragraph shortened, the "larger LLM did not
 help" sentence in the conclusion, boundary-feature encoder clause (as in Aldo's version), refiner and probe
 wording, API limitation shortened, "24.743 kandidat".
+- Tahap 4 selector and mistake probe: like the calibrator in selective QA, a small classifier over the QA model's
+  softmax probabilities and answer length (Kamath et al., 2020, a scikit-learn random forest; logistic regression and an
+  MLP were slightly worse). Hidden-state probing papers (Alain and Bengio; Belinkov) are not cited: our probe reads
+  outputs, not representations. Cut to fit: "membatalkan pemangkasan" from the probe's list of edits.
